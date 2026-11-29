@@ -34,7 +34,7 @@ adapter must be live and tested by early 2027; the provider choice is a founder 
 
 | # | Milestone | Scope | Size |
 | --- | --- | --- | --- |
-| B1 | Launcher home | The six-area menu from the reference screenshot (Inventory, Purchasing, Accounts, POS, Reports, Setup) as the first screen, with shortcuts to the daily actions | S (started) |
+| B1 | Launcher home | The six-area menu from the reference screenshot (Inventory, Purchasing, Accounts, POS, Reports, Setup) as the first screen, with shortcuts to the daily actions | S (DONE 2026-11-29: six area cards under the dashboard figures, links to existing screens only) |
 | B2 | POS sale screen | Barcode scan or search, quantity keys, split tender, hold and recall, receipt print, X and Z reports, shift open and close, offline queue | L |
 | B3 | Approvals inbox | Waiting list, approve or reject with reason, the rules screen | M |
 | B4 | Bank reconciliation | Import statement, suggested matches, manual match, reconciled-to-date report | M |

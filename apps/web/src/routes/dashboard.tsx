@@ -5,6 +5,7 @@ import { useApi } from "@/api/use-api";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/auth/use-session";
 import { money } from "@/routes/accounts/queries";
+import { Launcher } from "@/routes/launcher";
 import { useBusiness } from "@/shell/use-business";
 
 /** The owner's daily view from concept v2: six figures for today, read from the ledgers (P2.1). */
@@ -106,6 +107,7 @@ export function DashboardPage() {
           </article>
         ))}
       </section>
+      <Launcher />
     </div>
   );
 }

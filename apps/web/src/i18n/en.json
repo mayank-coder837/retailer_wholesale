@@ -135,6 +135,40 @@
       "lowStock": "Low-stock items"
     }
   },
+  "launcher": {
+    "title": "Where do you want to go?",
+    "area": {
+      "inventory": "Inventory",
+      "purchasing": "Purchasing",
+      "sales": "Sales",
+      "accounts": "Accounts",
+      "reports": "Reports",
+      "setup": "Setup"
+    },
+    "link": {
+      "items": "Items",
+      "stock": "Stock on hand",
+      "documents": "Adjustments and transfers",
+      "negative": "Negative stock",
+      "bills": "Purchase bills and orders",
+      "parties": "Suppliers and customers",
+      "ageing": "Ageing",
+      "invoices": "Sales invoices and orders",
+      "customers": "Customers",
+      "pricing": "Price lists",
+      "vouchers": "Vouchers",
+      "cheques": "Post-dated cheques",
+      "trialBalance": "Trial balance",
+      "periods": "Fiscal periods",
+      "profitLoss": "Profit and loss",
+      "balanceSheet": "Balance sheet",
+      "dayBook": "Day book",
+      "vat": "VAT return",
+      "catalog": "Catalog setup",
+      "import": "Import data",
+      "roles": "Who can do what"
+    }
+  },
   "roles": {
     "title": "Roles and permissions",
     "forbidden": "You do not have permission to view roles.",

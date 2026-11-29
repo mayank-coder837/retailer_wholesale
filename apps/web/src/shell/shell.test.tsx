@@ -72,6 +72,23 @@ describe("App shell", () => {
     expect(screen.getByTestId("kpi-lowStock")).toHaveTextContent("3");
   });
 
+  it("shows the launcher: six areas, each link going to a real screen", async () => {
+    const { api } = shopApi({ signedIn: true });
+    render(<App api={api} />);
+    await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
+
+    const areas = screen.getAllByTestId(/^launcher-/);
+    expect(areas).toHaveLength(6);
+    const stock = within(screen.getByTestId("launcher-inventory")).getByRole("link", {
+      name: "Stock on hand",
+    });
+    expect(stock.getAttribute("href")).toMatch(/\/inventory\/stock$/);
+    const cheques = within(screen.getByTestId("launcher-accounts")).getByRole("link", {
+      name: "Post-dated cheques",
+    });
+    expect(cheques.getAttribute("href")).toMatch(/\/accounts\/cheques$/);
+  });
+
   it("restores a web session with the refresh cookie and shows the dashboard", async () => {
     const { api, calls } = shopApi({ signedIn: true });
     render(<App api={api} />);
