@@ -66,6 +66,7 @@ from app.modules.catalog.schemas import (
     UnitIn,
     VariantChoice,
 )
+from app.modules.costcentres.models import CostCentre
 from app.modules.counting.models import ReorderLevel, StockCount, StockCountLine
 from app.modules.documents.models import Document, DocumentLine, LineDirection
 from app.modules.einvoice.models import EInvoiceSubmission
@@ -902,6 +903,20 @@ async def _reminder(session: AsyncSession, seed: TenantSeed) -> Any:
     return row.id
 
 
+async def _cost_centre(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = CostCentre(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        code="MAIN",
+        name_en="Main shop",
+        name_ar="المتجر",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _import_batch(session: AsyncSession, seed: TenantSeed) -> Any:
     batch = ImportBatch(
         id=new_id(),
@@ -1077,6 +1092,7 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "einvoice_submission": _einvoice_submission,
     "reminder_policy": _reminder_policy,
     "reminder": _reminder,
+    "cost_centre": _cost_centre,
     "approval_request": _approval_request,
     "bank_statement_line": _bank_statement_line,
 }

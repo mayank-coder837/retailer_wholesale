@@ -58,8 +58,24 @@ def test_expand_patterns_and_reject_typos() -> None:
         expand(["sales_invoce.*"])
 
 
-def test_default_roles_are_the_six_from_the_roadmap() -> None:
-    assert set(roles()) == {"owner", "manager", "salesperson", "warehouse", "accountant", "cashier"}
+def test_default_roles_are_the_six_from_the_roadmap_and_the_view_only_accountant() -> None:
+    assert set(roles()) == {
+        "owner",
+        "manager",
+        "salesperson",
+        "warehouse",
+        "accountant",
+        "cashier",
+        "auditor",
+    }
+
+
+def test_the_view_only_accountant_sees_and_exports_but_changes_nothing() -> None:
+    auditor = roles()["auditor"]
+    assert {"report.view", "report.export", "journal.view", "sales_invoice.export", "audit.view"} <= auditor
+    changing = {"create", "edit", "delete", "approve", "post", "cancel", "reverse"}
+    assert not {code for code in auditor if code.split(".")[1] in changing}
+    assert not {"role.view", "membership.view", "sync.view", "backup.view"} & auditor
 
 
 def test_owner_has_everything_and_manager_cannot_manage_roles() -> None:

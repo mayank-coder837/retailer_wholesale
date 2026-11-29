@@ -167,9 +167,8 @@ async def test_a_batch_the_cloud_refuses_changes_nothing_and_does_not_move_the_p
     async with app_sessionmaker() as s, s.begin():
         await apply_context(s, tenant_id=tenant, node_id=node)
         batch = await service.pending(s, tenant, node, limit=5)
-    good = batch[0]
     bad = Entry(
-        good.seq + 1000,
+        batch[-1].seq + 1000,
         node,
         "business",
         uuid.uuid4(),

@@ -665,3 +665,10 @@ async def book_line_of(
 
 
 BookLine = ledger.BookLine  # for callers in other modules (bank reconciliation)
+
+
+async def cost_centre_movement(
+    session: AsyncSession, business_id: uuid.UUID, date_from: date, date_to: date
+) -> dict[uuid.UUID | None, dict[uuid.UUID, Decimal]]:
+    """Per cost centre, what each account moved in the period (cost centres, P2.7)."""
+    return await ledger.movement_by_cost_centre(session, business_id, date_from, date_to)

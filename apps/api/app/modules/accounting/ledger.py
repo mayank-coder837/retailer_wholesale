@@ -77,10 +77,16 @@ async def write_entry(
     )
     session.add(entry)
     await session.flush()
+    cost_centre_id = (
+        await session.scalar(select(Document.cost_centre_id).where(Document.id == header.source_document_id))
+        if header.source_document_id is not None
+        else None
+    )
     rows = [
         JournalLine(
             tenant_id=header.tenant_id,
             entry_id=entry.id,
+            cost_centre_id=cost_centre_id,
             business_id=header.business_id,
             entry_date=header.entry_date,
             line_no=n,
@@ -507,3 +513,30 @@ async def book_line(
     if row is None:
         return None
     return row[0], row[1], BookLine(*row[2:])
+
+
+async def movement_by_cost_centre(
+    session: AsyncSession, business_id: uuid.UUID, date_from: date, date_to: date
+) -> dict[uuid.UUID | None, dict[uuid.UUID, Decimal]]:
+    """What each account moved in a period, per cost centre (``None``: lines with no cost centre), debit
+    positive. A cancelled document and its mirror are hidden, like in every ledger."""
+    rows = await session.execute(
+        select(
+            JournalLine.cost_centre_id,
+            JournalLine.account_id,
+            func.sum(JournalLine.debit - JournalLine.credit),
+        )
+        .join(JournalEntry, JournalEntry.id == JournalLine.entry_id)
+        .outerjoin(Document, Document.id == JournalEntry.source_document_id)
+        .where(
+            JournalLine.business_id == business_id,
+            JournalLine.entry_date >= date_from,
+            JournalLine.entry_date <= date_to,
+            _not_cancelled_pair(),
+        )
+        .group_by(JournalLine.cost_centre_id, JournalLine.account_id)
+    )
+    out: dict[uuid.UUID | None, dict[uuid.UUID, Decimal]] = {}
+    for centre, account, amount in rows:
+        out.setdefault(centre, {})[account] = amount or ZERO
+    return out

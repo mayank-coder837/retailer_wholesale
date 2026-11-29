@@ -196,3 +196,8 @@ async def cash_flow(
         closing_cash=sum((closing.get(i, ZERO) for i in cash_ids), ZERO),
         reconciles=flow.net_change == flow.cash_change,
     )
+
+
+async def statement_accounts(session: AsyncSession, business_id: uuid.UUID) -> list[statements.Account]:
+    """The chart as the statements read it (for other modules that lay out a profit and loss)."""
+    return await _accounts(session, business_id)

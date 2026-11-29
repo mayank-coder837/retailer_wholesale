@@ -76,6 +76,14 @@
         "receipt.view", "receipt.create", "receipt.post",
         "pdc.view", "pdc.create"
       ]
+    },
+    {
+      "system_key": "auditor",
+      "name_en": "Accountant (view only)",
+      "name_ar": "محاسب (عرض فقط)",
+      "description": "An outside accountant or auditor: sees and exports everything of the books, changes nothing.",
+      "include": ["*.view", "*.export"],
+      "exclude": ["role.view", "membership.view", "sync.view", "backup.view"]
     }
   ]
 }

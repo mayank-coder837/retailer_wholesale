@@ -8946,6 +8946,119 @@
         }
       }
     },
+    "/exports/{report}": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Export Report",
+        "description": "A report as an Excel or CSV file. Period reports need ``from`` and ``to``; others ``as_of`` (default\ntoday).",
+        "operationId": "export_report",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "report",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Report"
+            }
+          },
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(xlsx|csv)$",
+              "default": "xlsx",
+              "title": "Format"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To"
+            }
+          },
+          {
+            "name": "as_of",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "As Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/imports/kinds": {
       "get": {
         "tags": [
@@ -11108,6 +11221,291 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/cost-centres": {
+      "get": {
+        "tags": [
+          "cost centres"
+        ],
+        "summary": "List Cost Centres",
+        "operationId": "list_cost_centres",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Archived"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CostCentreOut"
+                  },
+                  "title": "Response List Cost Centres"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "cost centres"
+        ],
+        "summary": "Create Cost Centre",
+        "operationId": "create_cost_centre",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostCentreIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cost-centres/{cost_centre_id}": {
+      "patch": {
+        "tags": [
+          "cost centres"
+        ],
+        "summary": "Update Cost Centre",
+        "operationId": "update_cost_centre",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "cost_centre_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Cost Centre Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostCentrePatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostCentreOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documents/{document_id}/cost-centre": {
+      "put": {
+        "tags": [
+          "cost centres"
+        ],
+        "summary": "Set Document Cost Centre",
+        "description": "Tags a draft (or clears the tag). Every journal line the document posts then carries it.",
+        "operationId": "set_document_cost_centre",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetDocumentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/profit-by-cost-centre": {
+      "get": {
+        "tags": [
+          "cost centres"
+        ],
+        "summary": "Profit By Cost Centre",
+        "description": "Profit and loss split by cost centre; the centres add up to the business's profit for the period.",
+        "operationId": "profit_by_cost_centre",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfitByCentreOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/einvoice/documents/{document_id}/submit": {
@@ -15273,6 +15671,80 @@
         "type": "object",
         "title": "CategoryPatch"
       },
+      "CentreProfitOut": {
+        "properties": {
+          "cost_centre_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Centre Id",
+            "description": "Empty: lines of documents with no cost centre"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "sales": {
+            "type": "string",
+            "title": "Sales"
+          },
+          "cost_of_goods_sold": {
+            "type": "string",
+            "title": "Cost Of Goods Sold"
+          },
+          "gross_profit": {
+            "type": "string",
+            "title": "Gross Profit"
+          },
+          "other_income": {
+            "type": "string",
+            "title": "Other Income"
+          },
+          "expenses": {
+            "type": "string",
+            "title": "Expenses"
+          },
+          "net_profit": {
+            "type": "string",
+            "title": "Net Profit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_centre_id",
+          "code",
+          "name_en",
+          "name_ar",
+          "sales",
+          "cost_of_goods_sold",
+          "gross_profit",
+          "other_income",
+          "expenses",
+          "net_profit"
+        ],
+        "title": "CentreProfitOut"
+      },
       "ChallengeIn": {
         "properties": {
           "nonce": {
@@ -15803,6 +16275,133 @@
         ],
         "title": "CorrectedOut",
         "description": "Where a document stands for Cancel and Reverse: its status, its reversal when there is one, the\ndocument it reverses (a reversal), and the cancelled document whose number it reuses (a reissue)."
+      },
+      "CostCentreIn": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Code"
+          },
+          "name_en": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name En"
+          },
+          "name_ar": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "code",
+          "name_en",
+          "name_ar"
+        ],
+        "title": "CostCentreIn"
+      },
+      "CostCentreOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "code",
+          "name_en",
+          "name_ar",
+          "archived_at"
+        ],
+        "title": "CostCentreOut"
+      },
+      "CostCentrePatch": {
+        "properties": {
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived"
+          }
+        },
+        "type": "object",
+        "title": "CostCentrePatch"
       },
       "CountIn": {
         "properties": {
@@ -21596,6 +22195,46 @@
         "title": "ProductUnitPatch",
         "description": "The factor is fixed once a unit is added (L3: lines converted with it keep their meaning)."
       },
+      "ProfitByCentreOut": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "centres": {
+            "items": {
+              "$ref": "#/components/schemas/CentreProfitOut"
+            },
+            "type": "array",
+            "title": "Centres"
+          },
+          "net_profit": {
+            "type": "string",
+            "title": "Net Profit",
+            "description": "The centres added up: equals the business's profit for the period"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "date_from",
+          "date_to",
+          "centres",
+          "net_profit"
+        ],
+        "title": "ProfitByCentreOut"
+      },
       "ProfitLossOut": {
         "properties": {
           "business_id": {
@@ -25079,6 +25718,28 @@
           "business_id"
         ],
         "title": "SendNowIn"
+      },
+      "SetDocumentIn": {
+        "properties": {
+          "cost_centre_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Centre Id",
+            "description": "Empty removes it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_centre_id"
+        ],
+        "title": "SetDocumentIn"
       },
       "SettingIn": {
         "properties": {

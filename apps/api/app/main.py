@@ -24,6 +24,7 @@ from app.modules.ai import router as ai_router
 from app.modules.approvals import router as approvals_router
 from app.modules.banking import router as banking_router
 from app.modules.catalog import router as catalog_router
+from app.modules.costcentres import router as costcentres_router
 from app.modules.counting import router as counting_router
 from app.modules.documents import router as documents_router
 from app.modules.einvoice import router as einvoice_router
@@ -121,6 +122,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(banking_router.router)
     app.include_router(approvals_router.router)
     app.include_router(counting_router.router)
+    app.include_router(costcentres_router.router)
     app.include_router(einvoice_router.router)
     app.include_router(reminders_router.router)
     app.include_router(sync_router.router)

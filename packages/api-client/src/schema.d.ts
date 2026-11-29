@@ -2043,6 +2043,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exports/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Report
+         * @description A report as an Excel or CSV file. Period reports need ``from`` and ``to``; others ``as_of`` (default
+         *     today).
+         */
+        get: operations["export_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/imports/kinds": {
         parameters: {
             query?: never;
@@ -2677,6 +2698,81 @@ export interface paths {
         put?: never;
         /** Draft Po */
         post: operations["reorder_draft_po"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cost-centres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cost Centres */
+        get: operations["list_cost_centres"];
+        put?: never;
+        /** Create Cost Centre */
+        post: operations["create_cost_centre"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cost-centres/{cost_centre_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Cost Centre */
+        patch: operations["update_cost_centre"];
+        trace?: never;
+    };
+    "/documents/{document_id}/cost-centre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Document Cost Centre
+         * @description Tags a draft (or clears the tag). Every journal line the document posts then carries it.
+         */
+        put: operations["set_document_cost_centre"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/profit-by-cost-centre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profit By Cost Centre
+         * @description Profit and loss split by cost centre; the centres add up to the business's profit for the period.
+         */
+        get: operations["profit_by_cost_centre"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4328,6 +4424,32 @@ export interface components {
             /** Archived */
             archived?: boolean | null;
         };
+        /** CentreProfitOut */
+        CentreProfitOut: {
+            /**
+             * Cost Centre Id
+             * @description Empty: lines of documents with no cost centre
+             */
+            cost_centre_id: string | null;
+            /** Code */
+            code: string | null;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Sales */
+            sales: string;
+            /** Cost Of Goods Sold */
+            cost_of_goods_sold: string;
+            /** Gross Profit */
+            gross_profit: string;
+            /** Other Income */
+            other_income: string;
+            /** Expenses */
+            expenses: string;
+            /** Net Profit */
+            net_profit: string;
+        };
         /** ChallengeIn */
         ChallengeIn: {
             /**
@@ -4503,6 +4625,50 @@ export interface components {
             reversal_date?: string | null;
             reversal_of?: components["schemas"]["LinkedDocOut"] | null;
             reissue_of?: components["schemas"]["LinkedDocOut"] | null;
+        };
+        /** CostCentreIn */
+        CostCentreIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+        };
+        /** CostCentreOut */
+        CostCentreOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Archived At */
+            archived_at: string | null;
+        };
+        /** CostCentrePatch */
+        CostCentrePatch: {
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Archived */
+            archived?: boolean | null;
         };
         /** CountIn */
         CountIn: {
@@ -6729,6 +6895,31 @@ export interface components {
             /** Is Sales Default */
             is_sales_default?: boolean | null;
         };
+        /** ProfitByCentreOut */
+        ProfitByCentreOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Centres */
+            centres: components["schemas"]["CentreProfitOut"][];
+            /**
+             * Net Profit
+             * @description The centres added up: equals the business's profit for the period
+             */
+            net_profit: string;
+        };
         /** ProfitLossOut */
         ProfitLossOut: {
             /**
@@ -7981,6 +8172,14 @@ export interface components {
              * Format: uuid
              */
             business_id: string;
+        };
+        /** SetDocumentIn */
+        SetDocumentIn: {
+            /**
+             * Cost Centre Id
+             * @description Empty removes it
+             */
+            cost_centre_id: string | null;
         };
         /** SettingIn */
         SettingIn: {
@@ -14229,6 +14428,41 @@ export interface operations {
             };
         };
     };
+    export_report: {
+        parameters: {
+            query: {
+                business_id: string;
+                format?: string;
+                from?: string | null;
+                to?: string | null;
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                report: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_import_kinds: {
         parameters: {
             query?: never;
@@ -15551,6 +15785,172 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DraftPoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_cost_centres: {
+        parameters: {
+            query: {
+                business_id: string;
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCentreOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostCentreIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCentreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cost_centre_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostCentrePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCentreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_document_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profit_by_cost_centre: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfitByCentreOut"];
                 };
             };
             /** @description Validation Error */

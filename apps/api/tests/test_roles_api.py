@@ -164,8 +164,9 @@ async def test_signup_seeds_six_roles_and_makes_the_user_owner(client: AsyncClie
         "warehouse",
         "accountant",
         "cashier",
+        "auditor",
     ], "default roles come first, in seed order"
-    assert len(shop.roles) == 6
+    assert len(shop.roles) == 7
     assert [(a["role_name_en"], a["business_id"]) for a in members[0]["assignments"]] == [("Owner", None)]
 
 

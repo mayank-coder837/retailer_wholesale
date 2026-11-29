@@ -76,6 +76,11 @@ class Document(TenantScoped, Base):
             ["tenant_id", "business_id", "to_warehouse_id"],
             ["warehouse.tenant_id", "warehouse.business_id", "warehouse.id"],
         ),
+        ForeignKeyConstraint(
+            ["tenant_id", "business_id", "cost_centre_id"],
+            ["cost_centre.tenant_id", "cost_centre.business_id", "cost_centre.id"],
+            name="fk_document_cost_centre",
+        ),
         CheckConstraint(_in("doc_type", tuple(PREFIXES)), name="doc_type"),
         CheckConstraint(_in("status", DocumentStatus), name="status"),
         CheckConstraint("(status = 'draft') = (number IS NULL)", name="numbered_when_posted"),
@@ -136,6 +141,7 @@ class Document(TenantScoped, Base):
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     warehouse_id: Mapped[uuid.UUID | None]  # inventory documents: the warehouse (transfers: from)
     to_warehouse_id: Mapped[uuid.UUID | None]  # warehouse transfers: to
+    cost_centre_id: Mapped[uuid.UUID | None]  # P2.7: every journal line this document posts carries it
     reason: Mapped[str | None] = mapped_column(String(200))  # stock adjustments: damaged, count, found…
     due_date: Mapped[date | None] = mapped_column(Date)  # bills: when the payable falls due
     supplier_ref: Mapped[str | None] = mapped_column(String(60))  # the supplier's own bill number
