@@ -336,3 +336,10 @@ async def test_suspended_member_is_refused(client: AsyncClient, owner_engine: As
 
     assert response.status_code == 403
     assert response.json()["code"] == "membership_inactive"
+
+
+def test_default_role_names_are_readable_arabic() -> None:
+    """The seed once held double-encoded Arabic (migration 0032 repairs tenants made before the fix)."""
+    for role in default_roles():
+        assert not role.name_ar.startswith(("Ø", "Ù")), role.system_key
+        assert any("؀" <= ch <= "ۿ" for ch in role.name_ar), role.system_key

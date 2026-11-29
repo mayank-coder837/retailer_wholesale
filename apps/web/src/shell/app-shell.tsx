@@ -156,7 +156,7 @@ function SignedInShell() {
           id="app-menu"
           className={cn(
             menuOpen ? "flex" : "hidden",
-            "shrink-0 flex-col gap-5 p-4",
+            "shrink-0 flex-col gap-5 bg-sidebar p-4 md:border-e",
             // The menu takes a share of the screen between two limits, instead of a fixed width.
             "md:sticky md:top-0 md:flex md:h-screen md:w-[clamp(14rem,17vw,19rem)] md:overflow-y-auto md:p-[clamp(1rem,1.5vw,1.5rem)]",
           )}

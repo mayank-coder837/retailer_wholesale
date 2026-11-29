@@ -170,6 +170,10 @@
   "resources": {
     "audit": "Audit log",
     "backup": "Backups",
+    "import": "Data import",
+    "ai_assistant": "Assistant",
+    "sync": "Cloud sync",
+    "proforma_invoice": "Proforma invoices",
     "promotion": "Promotions",
     "unit": "Units of measure",
     "tenant": "Account settings",
