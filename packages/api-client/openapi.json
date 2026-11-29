@@ -12029,6 +12029,409 @@
         }
       }
     },
+    "/pos/registers": {
+      "post": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Create Register",
+        "operationId": "create_pos_register",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "List Registers",
+        "operationId": "list_pos_registers",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RegisterOut"
+                  },
+                  "title": "Response List Pos Registers"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pos/shifts": {
+      "post": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Open Shift",
+        "operationId": "open_pos_shift",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenShiftIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "List Shifts",
+        "operationId": "list_pos_shifts",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShiftOut"
+                  },
+                  "title": "Response List Pos Shifts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pos/registers/{register_id}/shift": {
+      "get": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Current Shift",
+        "description": "The open shift of a register with its running figures, or nothing.",
+        "operationId": "current_pos_shift",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "register_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Register Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ShiftSummaryOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Current Pos Shift"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pos/shifts/{shift_id}": {
+      "get": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Get Shift",
+        "operationId": "get_pos_shift",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "shift_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Shift Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftSummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pos/shifts/{shift_id}/close": {
+      "post": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Close Shift",
+        "description": "Closes the till with what was counted: the difference to what it should hold is kept on the shift.",
+        "operationId": "close_pos_shift",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "shift_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Shift Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseShiftIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftSummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pos/sales": {
+      "post": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Sale",
+        "description": "Rings up a sale: a posted sales invoice and a receipt for each way of paying. Send an\nIdempotency-Key so a\nretry from a till that lost its connection cannot ring the sale twice.",
+        "operationId": "pos_sale",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PosSaleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PosSaleOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/sync/push": {
       "post": {
         "tags": [
@@ -15862,6 +16265,28 @@
           "desktop"
         ],
         "title": "ClientKind"
+      },
+      "CloseShiftIn": {
+        "properties": {
+          "counted_cash": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Counted Cash",
+            "description": "What is in the till now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "counted_cash"
+        ],
+        "title": "CloseShiftIn"
       },
       "ConflictOut": {
         "properties": {
@@ -19791,6 +20216,33 @@
         "title": "OpenSalesLineOut",
         "description": "What is still to do on a posted line: to order, deliver, invoice or return."
       },
+      "OpenShiftIn": {
+        "properties": {
+          "register_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Register Id"
+          },
+          "opening_float": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Opening Float",
+            "default": "0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "register_id"
+        ],
+        "title": "OpenShiftIn"
+      },
       "PackSummary": {
         "properties": {
           "code": {
@@ -21017,6 +21469,145 @@
           "enabled"
         ],
         "title": "PolicyOut"
+      },
+      "PosSaleIn": {
+        "properties": {
+          "shift_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Shift Id"
+          },
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id",
+            "description": "A named customer (the rest can stay on account). Empty: a walk-in, paid in full"
+          },
+          "price_mode": {
+            "$ref": "#/components/schemas/PriceMode",
+            "default": "vat_inclusive"
+          },
+          "narration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narration"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/SalesLineIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Lines"
+          },
+          "tenders": {
+            "items": {
+              "$ref": "#/components/schemas/TenderIn"
+            },
+            "type": "array",
+            "maxItems": 6,
+            "title": "Tenders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shift_id",
+          "lines"
+        ],
+        "title": "PosSaleIn"
+      },
+      "PosSaleOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Id"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Number"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "tax_total": {
+            "type": "string",
+            "title": "Tax Total"
+          },
+          "cash_applied": {
+            "type": "string",
+            "title": "Cash Applied"
+          },
+          "card_applied": {
+            "type": "string",
+            "title": "Card Applied"
+          },
+          "on_account": {
+            "type": "string",
+            "title": "On Account"
+          },
+          "change_given": {
+            "type": "string",
+            "title": "Change Given"
+          },
+          "receipts": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptRef"
+            },
+            "type": "array",
+            "title": "Receipts"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/SalesWarningOut"
+            },
+            "type": "array",
+            "title": "Warnings",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "invoice_id",
+          "invoice_number",
+          "total",
+          "tax_total",
+          "cash_applied",
+          "card_applied",
+          "on_account",
+          "change_given",
+          "receipts"
+        ],
+        "title": "PosSaleOut"
       },
       "PostIn": {
         "properties": {
@@ -23663,6 +24254,42 @@
         ],
         "title": "QuoteOut"
       },
+      "ReceiptRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "method",
+          "amount"
+        ],
+        "title": "ReceiptRef"
+      },
       "ReconciliationOut": {
         "properties": {
           "business_id": {
@@ -23862,6 +24489,155 @@
         },
         "type": "object",
         "title": "RefreshIn"
+      },
+      "RegisterIn": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warehouse Id",
+            "description": "Stock for this till's sales comes out of here"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "cash_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cash Account Id",
+            "description": "The till: a cash account"
+          },
+          "card_account_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Account Id",
+            "description": "Where card payments land: a bank account. Empty: this till takes no cards"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "branch_id",
+          "warehouse_id",
+          "code",
+          "name",
+          "cash_account_id"
+        ],
+        "title": "RegisterIn"
+      },
+      "RegisterOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warehouse Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cash_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cash Account Id"
+          },
+          "card_account_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Account Id"
+          },
+          "walk_in_party_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Walk In Party Id"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "branch_id",
+          "warehouse_id",
+          "code",
+          "name",
+          "cash_account_id",
+          "card_account_id",
+          "walk_in_party_id",
+          "archived_at"
+        ],
+        "title": "RegisterOut"
       },
       "ReleasedNumberOut": {
         "properties": {
@@ -25772,6 +26548,167 @@
         ],
         "title": "SettingIn"
       },
+      "ShiftOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "register_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Register Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "opened_by": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Opened By"
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Opened At"
+          },
+          "opening_float": {
+            "type": "string",
+            "title": "Opening Float"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "closed_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed By"
+          },
+          "expected_cash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Cash"
+          },
+          "counted_cash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted Cash"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference",
+            "description": "Counted less expected; negative: the till is short"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "register_id",
+          "business_id",
+          "opened_by",
+          "opened_at",
+          "opening_float",
+          "status",
+          "closed_at",
+          "closed_by",
+          "expected_cash",
+          "counted_cash",
+          "difference"
+        ],
+        "title": "ShiftOut"
+      },
+      "ShiftSummaryOut": {
+        "properties": {
+          "shift": {
+            "$ref": "#/components/schemas/ShiftOut"
+          },
+          "sales": {
+            "type": "integer",
+            "title": "Sales"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "cash": {
+            "type": "string",
+            "title": "Cash",
+            "description": "Cash kept from sales (after change)"
+          },
+          "card": {
+            "type": "string",
+            "title": "Card"
+          },
+          "on_account": {
+            "type": "string",
+            "title": "On Account",
+            "description": "Sold to a named customer and left unpaid"
+          },
+          "change_given": {
+            "type": "string",
+            "title": "Change Given"
+          },
+          "expected_cash": {
+            "type": "string",
+            "title": "Expected Cash",
+            "description": "Opening float plus cash kept: what the till should hold"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shift",
+          "sales",
+          "total",
+          "cash",
+          "card",
+          "on_account",
+          "change_given",
+          "expected_cash"
+        ],
+        "title": "ShiftSummaryOut"
+      },
       "Side": {
         "type": "string",
         "enum": [
@@ -27121,6 +28058,37 @@
           "default_locale"
         ],
         "title": "TenantOut"
+      },
+      "TenderIn": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "card"
+            ],
+            "title": "Method"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount",
+            "description": "Cash: what the customer handed over (may exceed the total). Card: exact."
+          }
+        },
+        "type": "object",
+        "required": [
+          "method",
+          "amount"
+        ],
+        "title": "TenderIn"
       },
       "TokenOut": {
         "properties": {

@@ -88,6 +88,7 @@ from app.modules.parties.schemas import (
 from app.modules.pdc import service as pdc_service
 from app.modules.pdc.models import PdcDirection, PdcIntendedBill
 from app.modules.pdc.schemas import IntendedBillIn, PdcIn
+from app.modules.pos.models import PosRegister, PosSale, PosShift
 from app.modules.pricing import service as pricing
 from app.modules.pricing.engine import PromotionKind
 from app.modules.pricing.models import PriceListItem, PromotionScope
@@ -917,6 +918,57 @@ async def _cost_centre(session: AsyncSession, seed: TenantSeed) -> Any:
     return row.id
 
 
+async def _pos_register(session: AsyncSession, seed: TenantSeed) -> Any:
+    branch_id, warehouse_id = await _any_warehouse(session, seed)
+    row = PosRegister(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        branch_id=branch_id,
+        warehouse_id=warehouse_id,
+        code="T1",
+        name="Till",
+        cash_account_id=await cash_account(session, seed),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _pos_shift(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PosShift(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        register_id=await _pos_register(session, seed),
+        business_id=seed.business_id,
+        opened_by=seed.user_id,
+        opened_at=datetime(2026, 12, 2, 8, 0),
+        opening_float=Decimal("100.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _pos_sale(session: AsyncSession, seed: TenantSeed) -> Any:
+    party = await _new_party(session, seed)
+    row = PosSale(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        shift_id=await _pos_shift(session, seed),
+        business_id=seed.business_id,
+        invoice_id=await _draft_with_allocation(session, seed),
+        party_id=party.id,
+        total=Decimal("10.0000"),
+        cash_applied=Decimal("10.0000"),
+        card_applied=Decimal("0.0000"),
+        change_given=Decimal("0.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _import_batch(session: AsyncSession, seed: TenantSeed) -> Any:
     batch = ImportBatch(
         id=new_id(),
@@ -1093,6 +1145,9 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "reminder_policy": _reminder_policy,
     "reminder": _reminder,
     "cost_centre": _cost_centre,
+    "pos_register": _pos_register,
+    "pos_shift": _pos_shift,
+    "pos_sale": _pos_sale,
     "approval_request": _approval_request,
     "bank_statement_line": _bank_statement_line,
 }

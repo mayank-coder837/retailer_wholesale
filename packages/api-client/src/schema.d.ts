@@ -2943,6 +2943,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pos/registers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Registers */
+        get: operations["list_pos_registers"];
+        put?: never;
+        /** Create Register */
+        post: operations["create_pos_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shifts */
+        get: operations["list_pos_shifts"];
+        put?: never;
+        /** Open Shift */
+        post: operations["open_pos_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/registers/{register_id}/shift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Shift
+         * @description The open shift of a register with its running figures, or nothing.
+         */
+        get: operations["current_pos_shift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Shift */
+        get: operations["get_pos_shift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/shifts/{shift_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Shift
+         * @description Closes the till with what was counted: the difference to what it should hold is kept on the shift.
+         */
+        post: operations["close_pos_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sale
+         * @description Rings up a sale: a posted sales invoice and a receipt for each way of paying. Send an
+         *     Idempotency-Key so a
+         *     retry from a till that lost its connection cannot ring the sale twice.
+         */
+        post: operations["pos_sale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sync/push": {
         parameters: {
             query?: never;
@@ -4505,6 +4620,14 @@ export interface components {
          * @enum {string}
          */
         ClientKind: "web" | "desktop";
+        /** CloseShiftIn */
+        CloseShiftIn: {
+            /**
+             * Counted Cash
+             * @description What is in the till now
+             */
+            counted_cash: number | string;
+        };
         /** ConflictOut */
         ConflictOut: {
             /**
@@ -6045,6 +6168,19 @@ export interface components {
             /** Vat Rate */
             vat_rate: string;
         };
+        /** OpenShiftIn */
+        OpenShiftIn: {
+            /**
+             * Register Id
+             * Format: uuid
+             */
+            register_id: string;
+            /**
+             * Opening Float
+             * @default 0
+             */
+            opening_float: number | string;
+        };
         /** PackSummary */
         PackSummary: {
             /** Code */
@@ -6498,6 +6634,61 @@ export interface components {
             min_amount: string;
             /** Id */
             id?: string | null;
+        };
+        /** PosSaleIn */
+        PosSaleIn: {
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /**
+             * Party Id
+             * @description A named customer (the rest can stay on account). Empty: a walk-in, paid in full
+             */
+            party_id?: string | null;
+            /** @default vat_inclusive */
+            price_mode: components["schemas"]["PriceMode"];
+            /** Narration */
+            narration?: string | null;
+            /** Lines */
+            lines: components["schemas"]["SalesLineIn"][];
+            /** Tenders */
+            tenders?: components["schemas"]["TenderIn"][];
+        };
+        /** PosSaleOut */
+        PosSaleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Total */
+            total: string;
+            /** Tax Total */
+            tax_total: string;
+            /** Cash Applied */
+            cash_applied: string;
+            /** Card Applied */
+            card_applied: string;
+            /** On Account */
+            on_account: string;
+            /** Change Given */
+            change_given: string;
+            /** Receipts */
+            receipts: components["schemas"]["ReceiptRef"][];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: components["schemas"]["SalesWarningOut"][];
         };
         /** PostIn */
         PostIn: {
@@ -7397,6 +7588,20 @@ export interface components {
              */
             price_mode: components["schemas"]["PriceMode"];
         };
+        /** ReceiptRef */
+        ReceiptRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string | null;
+            /** Method */
+            method: string;
+            /** Amount */
+            amount: string;
+        };
         /** ReconciliationOut */
         ReconciliationOut: {
             /**
@@ -7485,6 +7690,78 @@ export interface components {
              * @description Desktop sends it here; web uses the cookie
              */
             refresh_token?: string | null;
+        };
+        /** RegisterIn */
+        RegisterIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             * @description Stock for this till's sales comes out of here
+             */
+            warehouse_id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             * @description The till: a cash account
+             */
+            cash_account_id: string;
+            /**
+             * Card Account Id
+             * @description Where card payments land: a bank account. Empty: this till takes no cards
+             */
+            card_account_id?: string | null;
+        };
+        /** RegisterOut */
+        RegisterOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             */
+            cash_account_id: string;
+            /** Card Account Id */
+            card_account_id: string | null;
+            /** Walk In Party Id */
+            walk_in_party_id: string | null;
+            /** Archived At */
+            archived_at: string | null;
         };
         /** ReleasedNumberOut */
         ReleasedNumberOut: {
@@ -8193,6 +8470,78 @@ export interface components {
             /** Value */
             value: unknown;
         };
+        /** ShiftOut */
+        ShiftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Register Id
+             * Format: uuid
+             */
+            register_id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Opened By
+             * Format: uuid
+             */
+            opened_by: string;
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Opening Float */
+            opening_float: string;
+            /** Status */
+            status: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Closed By */
+            closed_by: string | null;
+            /** Expected Cash */
+            expected_cash: string | null;
+            /** Counted Cash */
+            counted_cash: string | null;
+            /**
+             * Difference
+             * @description Counted less expected; negative: the till is short
+             */
+            difference: string | null;
+        };
+        /** ShiftSummaryOut */
+        ShiftSummaryOut: {
+            shift: components["schemas"]["ShiftOut"];
+            /** Sales */
+            sales: number;
+            /** Total */
+            total: string;
+            /**
+             * Cash
+             * @description Cash kept from sales (after change)
+             */
+            cash: string;
+            /** Card */
+            card: string;
+            /**
+             * On Account
+             * @description Sold to a named customer and left unpaid
+             */
+            on_account: string;
+            /** Change Given */
+            change_given: string;
+            /**
+             * Expected Cash
+             * @description Opening float plus cash kept: what the till should hold
+             */
+            expected_cash: string;
+        };
         /**
          * Side
          * @enum {string}
@@ -8737,6 +9086,19 @@ export interface components {
             status: string;
             /** Default Locale */
             default_locale: string;
+        };
+        /** TenderIn */
+        TenderIn: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "card";
+            /**
+             * Amount
+             * @description Cash: what the customer handed over (may exceed the total). Card: exact.
+             */
+            amount: number | string;
         };
         /** TokenOut */
         TokenOut: {
@@ -16269,6 +16631,264 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReminderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pos_registers: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_pos_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pos_shifts: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenShiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                register_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSummaryOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseShiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pos_sale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PosSaleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosSaleOut"];
                 };
             };
             /** @description Validation Error */

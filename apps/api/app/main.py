@@ -36,6 +36,7 @@ from app.modules.parties import router as parties_router
 from app.modules.pdc import router as pdc_router
 from app.modules.platform import attachments
 from app.modules.platform import router as platform_router
+from app.modules.pos import router as pos_router
 from app.modules.pricing import router as pricing_router
 from app.modules.purchasing import router as purchasing_router
 from app.modules.reminders import router as reminders_router
@@ -125,6 +126,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(costcentres_router.router)
     app.include_router(einvoice_router.router)
     app.include_router(reminders_router.router)
+    app.include_router(pos_router.router)
     app.include_router(sync_router.router)
     app.include_router(documents_router.router)
     app.include_router(pairing.router)
