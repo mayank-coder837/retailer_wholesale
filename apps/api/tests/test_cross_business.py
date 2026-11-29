@@ -81,6 +81,15 @@ async def test_files_on_a_document_of_another_business_are_refused(client: Async
     assert (await client.get(f"/attachments/{attachment}/content", headers=b.h)).status_code == 200
 
 
+async def test_a_file_cannot_claim_a_document_is_of_another_type(client: AsyncClient) -> None:
+    b = await books(client, "xb4@shop.ae")
+    journal = await b.invoice("100", "INV-1")
+    wrong = await upload(client, b.shop.owner, journal["id"], entity_type="sales_invoice")
+    assert (wrong.status_code, wrong.json()["code"]) == (404, "document_not_found")
+    right = await upload(client, b.shop.owner, journal["id"], entity_type="journal")
+    assert right.status_code == 201
+
+
 async def test_every_response_carries_the_protective_headers(client: AsyncClient) -> None:
     response = await client.get("/health")
     assert response.headers["x-content-type-options"] == "nosniff"

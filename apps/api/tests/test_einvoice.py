@@ -10,7 +10,9 @@ from httpx import AsyncClient
 from app.modules.documents.printing import PrintDoc, PrintLine, PrintParty
 from app.modules.einvoice import invoice_xml
 from app.modules.einvoice.invoice_xml import InvalidEInvoiceError
+from tests.api_helpers import bearer
 from tests.test_pricing_api import ok
+from tests.test_roles_api import add_member, login
 from tests.test_sales_api import seller
 
 CBC = "{urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2}"
@@ -163,3 +165,17 @@ async def test_a_draft_or_an_invoice_without_a_seller_trn_is_refused(client: Asy
     )
     refused = await client.post(f"/einvoice/documents/{draft['id']}/submit", headers=s.h)
     assert (refused.status_code, refused.json()["code"]) == (409, "not_printable")
+
+
+async def test_the_view_only_accountant_reads_e_invoices_but_cannot_send_them(client: AsyncClient) -> None:
+    s = await seller(client, "einv-audit@shop.ae")
+    await ok(await client.patch(f"/parties/{s.customer}", json={"trn": "100000000000011"}, headers=s.h))
+    inv = await s.post(s.doc("sales_invoice", [s.line("3", unit_price="10.50")], price_mode="vat_inclusive"))
+    sent = await ok(await client.post(f"/einvoice/documents/{inv['id']}/submit", headers=s.h), 201)
+    await add_member(client, s.shop, "auditor@firm.ae", "auditor")
+    auditor = bearer(await login(client, "auditor@firm.ae"))
+    assert (await client.get(f"/einvoice/submissions/{sent['id']}/xml", headers=auditor)).status_code == 200
+    assert (await client.get(f"/einvoice/submissions/{sent['id']}", headers=auditor)).status_code == 200
+    assert (await client.post(f"/einvoice/documents/{inv['id']}/submit", headers=auditor)).status_code == 403
+    again = await client.post(f"/einvoice/submissions/{sent['id']}/resend", headers=auditor)
+    assert again.status_code == 403

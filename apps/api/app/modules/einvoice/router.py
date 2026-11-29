@@ -17,9 +17,13 @@ router = APIRouter(prefix="/einvoice", tags=["e-invoicing"])
 Signed = Annotated[PermissionSet, Depends(get_permissions)]
 
 
-async def _allowed(perms: PermissionSet, session: TenantSessionDep, document_id: uuid.UUID) -> None:
+async def _allowed(
+    perms: PermissionSet, session: TenantSessionDep, document_id: uuid.UUID, action: str = "export"
+) -> None:
+    """Reading an e-invoice needs ``export``; sending one to the provider needs ``post`` (the view-only
+    accountant holds every ``export`` but must not be able to send)."""
     doc = await documents.get_document(session, document_id)
-    perms.require(f"{doc.doc_type}.export", doc.business_id, doc.branch_id)
+    perms.require(f"{doc.doc_type}.{action}", doc.business_id, doc.branch_id)
 
 
 @router.post(
@@ -34,7 +38,7 @@ async def submit(
 ) -> SubmissionOut:
     """Builds the structured invoice of a posted sales invoice or return and sends it through the provider
     adapter. Calling it again re-sends one that has not been accepted."""
-    await _allowed(perms, session, document_id)
+    await _allowed(perms, session, document_id, "post")
     row = await service.submit_document(
         session, principal.tenant_id, document_id, provider=settings.einvoice_provider
     )
@@ -72,7 +76,7 @@ async def resend(
     submission_id: uuid.UUID, perms: Signed, session: TenantSessionDep, settings: SettingsDep
 ) -> SubmissionOut:
     row = await service.get_submission(session, submission_id)
-    await _allowed(perms, session, row.document_id)
+    await _allowed(perms, session, row.document_id, "post")
     return SubmissionOut.model_validate(
         await service.resend(session, submission_id, provider=settings.einvoice_provider)
     )

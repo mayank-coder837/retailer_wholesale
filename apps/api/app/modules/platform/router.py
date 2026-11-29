@@ -83,6 +83,8 @@ async def _require_on_entity(
     code = f"{entity_type}.{action}"
     if entity_type in PREFIXES:
         doc = await documents.get_document(session, entity_id)
+        if doc.doc_type != entity_type:  # a file claiming to hang on a quotation must hang on a quotation
+            raise documents.DocumentNotFoundError(document_id=str(entity_id))
         perms.require(code, doc.business_id, doc.branch_id)
     elif entity_type == "pdc":
         cheque = await pdc.get_pdc(session, entity_id)
