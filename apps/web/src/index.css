@@ -1,52 +1,78 @@
 @import "tailwindcss";
+@import "@fontsource-variable/manrope";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The "Ember" design (Figma, concept 01): warm cream surfaces, near-black ink, one amber accent, white cards
+ * with large radii and pill-shaped controls, Manrope type. Light values are read from the Figma frame
+ * (cream #F4F3EC, ink #232720, amber #FCA24D, deep amber #D78640, pale amber #FFD098, browns #634321 / #251A0E,
+ * sage #9EADA0, card radius 20px). Values marked "derived" were worked out from those (contrast checked) and are
+ * to be replaced if the designer specifies them.
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #f4f3ec;
+  --foreground: #232720;
+  --card: #ffffff;
+  --card-foreground: #232720;
+  --muted: #ebeadf; /* derived: the cream one step darker, for quiet panels */
+  --muted-foreground: #5e695f; /* derived: the sage #9EADA0 darkened to read on cream (contrast 5:1) */
+  --primary: #232720;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #232720;
+  --accent: #fca24d;
+  --accent-foreground: #251a0e;
+  --accent-soft: #ffd098;
+  --border: #dedcce; /* derived */
+  --ring: #d78640;
   --success: oklch(0.6 0.15 150);
   --destructive: oklch(0.577 0.245 27.325);
-  --radius: 0.625rem;
+  --radius: 1.25rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --ring: oklch(0.556 0 0);
+    /* derived from the dark Ember frames: the same ink as the surface, cream as the text, the same amber */
+    --background: #171915;
+    --foreground: #f4f3ec;
+    --card: #20231d;
+    --card-foreground: #f4f3ec;
+    --muted: #272a23;
+    --muted-foreground: #a7b2a9;
+    --primary: #f4f3ec;
+    --primary-foreground: #232720;
+    --secondary: #20231d;
+    --secondary-foreground: #f4f3ec;
+    --accent: #fca24d;
+    --accent-foreground: #251a0e;
+    --accent-soft: #634321;
+    --border: #ffffff1f;
+    --ring: #fca24d;
   }
 }
 
 @theme inline {
+  --font-sans:
+    "Manrope Variable", "Segoe UI", Tahoma, system-ui, -apple-system, "Noto Sans Arabic", sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
   --color-border: var(--border);
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-destructive: var(--destructive);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius) - 6px);
   --radius-lg: var(--radius);
 }
 
@@ -55,6 +81,6 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 }
