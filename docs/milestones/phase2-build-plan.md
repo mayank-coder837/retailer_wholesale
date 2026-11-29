@@ -6,8 +6,8 @@ to `docs/open-questions.md` with a clearly marked, configurable default and buil
 No external account is needed for any of it: provider integrations (WhatsApp, e-invoicing ASP, payment gateways) are
 built behind an interface with a recording "outbox" implementation, so the real provider is one adapter later.
 
-**Progress (2026-11-27):** P2.1, P2.2 and P2.3 are built, tested and pushed (API 765 passed, web 149 passed).
-Next: P2.4 approvals. Open questions raised so far: R20 (year-end close style), R21 (bank matching looseness).
+**Progress (2026-11-29):** P2.1, P2.2, P2.3, P2.4, P2.6 and P2.9 are built, tested and pushed (API 794 passed, web 149 passed).
+Next: P2.11 reminders, P2.12 exports and accountant access, P2.7 cost centres, P2.10 POS. Open questions so far: R20 to R26.
 The conflict-list screen, bank reconciliation screens and approval screens are API-first; screens wait for the
 founder's Figma UI.
 

@@ -17,9 +17,9 @@ from app.modules.banking import matching
 from app.modules.banking.models import BankStatement, BankStatementLine
 from app.modules.banking.schemas import (
     AutoMatchOut,
+    BankReconciliationOut,
     BookLineOut,
     ImportedOut,
-    BankReconciliationOut,
     StatementDetailOut,
     StatementLineOut,
     StatementOut,

@@ -14,10 +14,10 @@ from app.modules.banking import service
 from app.modules.banking.matching import BadStatementError
 from app.modules.banking.schemas import (
     AutoMatchOut,
+    BankReconciliationOut,
     BookLineOut,
     ImportedOut,
     MatchIn,
-    BankReconciliationOut,
     StatementDetailOut,
     StatementLineOut,
     StatementOut,
