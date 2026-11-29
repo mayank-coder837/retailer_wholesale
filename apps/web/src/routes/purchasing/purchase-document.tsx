@@ -87,7 +87,7 @@ export function PurchaseDocumentPage() {
     <div className="flex max-w-5xl flex-col gap-5">
       <BackToPurchases />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">
+        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">
           {t(`purchasing.types.${d.doc_type}`)}{" "}
           <span className="font-mono" dir="ltr">
             {d.number ?? ""}
@@ -221,7 +221,7 @@ export function PurchaseDocumentPage() {
         </table>
       )}
       <dl
-        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm"
+        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm bg-card"
         aria-label={t("purchasing.doc.totals")}
       >
         <dt>{t("purchasing.doc.subtotal")}</dt>

@@ -32,7 +32,7 @@ export function PdcPage() {
 
   return (
     <div className="flex max-w-4xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("accounts.title")}</h1>
       <AccountsNav />
       {pdc.isPending && <p>{t("common.loading")}</p>}
       {pdc.isError && (
@@ -226,7 +226,7 @@ function Actions({ p }: { p: Pdc }) {
         </div>
       ) : (
         <form
-          className="flex flex-col gap-3 rounded-lg border p-4"
+          className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
           aria-label={t(`pdc.do.${mode}`)}
           onSubmit={(e) => {
             e.preventDefault();

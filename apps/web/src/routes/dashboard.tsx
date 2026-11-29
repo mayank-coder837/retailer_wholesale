@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
+import { cn } from "@/lib/utils";
 import { useSession } from "@/auth/use-session";
 import { money } from "@/routes/accounts/queries";
 import { useBusiness } from "@/shell/use-business";
@@ -61,7 +62,7 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="text-2xl font-bold leading-9">
+        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">
           {t("dashboard.welcome", { name: me.data?.user.full_name ?? "" })}
         </h1>
         <p className="text-muted-foreground">
@@ -71,10 +72,32 @@ export function DashboardPage() {
       </header>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={t("dashboard.subtitle")}>
         {KPIS.map((kpi) => (
-          <article key={kpi} className="rounded-lg border p-4" data-testid={`kpi-${kpi}`}>
-            <h2 className="text-sm text-muted-foreground">{t(`dashboard.kpi.${kpi}`)}</h2>
-            <p className="mt-2 text-3xl font-semibold tabular-nums">{value(kpi)}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{note(kpi)}</p>
+          <article
+            key={kpi}
+            className={cn(
+              "rounded-lg p-6",
+              // The one amber card: what the owner looks at first.
+              kpi === "salesToday" ? "bg-accent text-accent-foreground" : "bg-card",
+            )}
+            data-testid={`kpi-${kpi}`}
+          >
+            <h2
+              className={cn(
+                "text-sm font-medium",
+                kpi === "salesToday" ? "text-accent-foreground/75" : "text-muted-foreground",
+              )}
+            >
+              {t(`dashboard.kpi.${kpi}`)}
+            </h2>
+            <p className="mt-3 text-4xl font-medium tabular-nums tracking-tight">{value(kpi)}</p>
+            <p
+              className={cn(
+                "mt-2 min-h-4 text-xs",
+                kpi === "salesToday" ? "text-accent-foreground/75" : "text-muted-foreground",
+              )}
+            >
+              {note(kpi)}
+            </p>
           </article>
         ))}
       </section>

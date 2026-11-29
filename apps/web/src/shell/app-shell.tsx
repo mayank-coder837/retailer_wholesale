@@ -39,8 +39,12 @@ function MenuLink({ to, onPick, children }: { to: string; onPick: () => void; ch
     <Link
       to={to}
       onClick={onPick}
-      className="rounded-md px-3 py-2 hover:bg-muted"
-      activeProps={{ className: "bg-secondary font-semibold", "aria-current": "page" }}
+      className="rounded-full px-4 py-2.5 font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground"
+      activeProps={{
+        className:
+          "bg-primary font-semibold text-primary-foreground hover:bg-primary hover:text-primary-foreground",
+        "aria-current": "page",
+      }}
     >
       {children}
     </Link>
@@ -132,9 +136,10 @@ function SignedInShell() {
   return (
     <BusinessContext.Provider value={businessValue}>
       <div className="flex min-h-screen flex-col md:flex-row">
-        <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-3 md:hidden">
-          <Link to="/dashboard" className="text-lg font-bold">
+        <div className="flex items-center justify-between px-4 py-3 md:hidden">
+          <Link to="/dashboard" className="text-lg font-extrabold tracking-tight">
             {product.name}
+            <span aria-hidden className="mt-0.5 block h-[3px] w-5 rounded-full bg-accent" />
           </Link>
           <Button
             variant="outline"
@@ -150,12 +155,13 @@ function SignedInShell() {
           id="app-menu"
           className={cn(
             menuOpen ? "flex" : "hidden",
-            "shrink-0 flex-col gap-4 border-b bg-muted/40 p-4",
-            "md:sticky md:top-0 md:flex md:h-screen md:w-60 md:overflow-y-auto md:border-e md:border-b-0",
+            "shrink-0 flex-col gap-5 p-4",
+            "md:sticky md:top-0 md:flex md:h-screen md:w-64 md:overflow-y-auto md:p-5",
           )}
         >
-          <Link to="/dashboard" className="hidden text-lg font-bold md:block">
+          <Link to="/dashboard" className="hidden px-2 text-xl font-extrabold tracking-tight md:block">
             {product.name}
+            <span aria-hidden className="mt-1 block h-[3px] w-6 rounded-full bg-accent" />
           </Link>
           <nav aria-label={t("nav.main")} className="flex flex-col gap-1 text-sm">
             {NAV.map((item) => (
@@ -167,7 +173,7 @@ function SignedInShell() {
           {/* Settings sit at the bottom, above the server status: daily work stays on top. */}
           <div className="mt-auto flex flex-col gap-4">
             <nav aria-label={t("nav.settings")} className="flex flex-col gap-1 text-sm">
-              <p className="px-3 text-xs font-medium uppercase text-muted-foreground">{t("nav.settings")}</p>
+              <p className="px-4 text-xs font-semibold text-muted-foreground">{t("nav.settings")}</p>
               {SETTINGS.map((item) => (
                 <MenuLink key={item.to} to={item.to} onPick={closeMenu}>
                   {t(`nav.${item.key}`)}
@@ -184,7 +190,7 @@ function SignedInShell() {
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
+          <header className="flex flex-wrap items-center gap-3 px-4 py-4 md:px-6">
             {businessValue.businesses.length > 0 && (
               <label className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">{t("shell.business")}</span>

@@ -30,9 +30,24 @@ Values read straight from the Figma frame are listed above. Values **derived** (
 the whole dark palette) are marked in `index.css`; they were worked out from the Figma colours with contrast checked
 and should be replaced if the designer specifies them.
 
-## Not done yet
+## Decision (founder, 2026-11-30)
 
-- Screen layouts in the Ember style (header with the "today" pill, icon rail navigation, big-number rows, amber
-  highlight card). Needs the designer's screens for SmartBiz, or a decision to adapt the CRM frames.
-- A pass over every screen for the new radius (some tables and forms were drawn for a 10px radius).
-- Arabic (right-to-left) check of the icon rail and pills.
+The Figma frames are an *idea*, not a layout to copy: the app keeps its own layout and takes the theme (colours,
+shapes, type). Screens are not rebuilt in the CRM layout.
+
+## Revamp done
+
+- Buttons are pills (ink for the main action, amber variant for the one thing to do next, white outlined for the
+  rest); inputs and selects are white pills; textareas keep a rounded rectangle.
+- Sidebar: no panel or divider, ink (light theme) or cream (dark theme) pill for the current page, the wordmark with
+  a short amber underline. The top bar has no rule under it.
+- Section menus (Accounts, Inventory, Sales types) are pills with the current one filled.
+- Page titles are 30px Medium, bordered panels are white cards, and the dashboard's "Sales today" is the one amber
+  card.
+- Checked in Arabic (right to left) on the dashboard and Sales: the menu moves to the right, pills mirror, Arabic
+  glyphs join correctly (system Arabic font). Found and fixed: the dashboard cheque count had no Arabic plural forms.
+
+## Still to do
+
+- Look at every other screen once in both languages and both themes (tables, entry forms, reports).
+- Replace the derived dark colours if the designer gives exact ones.

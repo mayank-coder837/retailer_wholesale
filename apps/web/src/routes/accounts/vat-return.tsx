@@ -60,7 +60,7 @@ export function VatReturnPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("accounts.title")}</h1>
       <AccountsNav />
       <div className="flex flex-wrap items-end gap-4">
         <div role="group" aria-label={t("vat.period")} className="flex flex-wrap gap-1">
@@ -187,7 +187,7 @@ function Outcome({ payable, period }: { payable: string; period: Period }) {
   const zero = money(payable) === "0.00";
   const key = zero ? "nil" : refundable ? "refundable" : "payable";
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg border p-4">
+    <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg border p-4 bg-card">
       <p>
         <span className="block text-sm text-muted-foreground">
           {t("vat.periodShown", { from: period.from, to: period.to })}

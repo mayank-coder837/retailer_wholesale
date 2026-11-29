@@ -43,7 +43,7 @@ export function PurchasesPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("purchasing.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("purchasing.title")}</h1>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("purchasing.new")}>
         {STARTABLE.map((kind) => (
           <Button key={kind} asChild variant="outline">

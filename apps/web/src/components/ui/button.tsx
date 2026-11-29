@@ -4,20 +4,22 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+// Pills, as in the Ember design: the main action is an ink pill, amber marks the one thing to do next.
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:border-transparent disabled:bg-muted disabled:text-muted-foreground",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        outline: "border bg-background hover:bg-muted",
+        default: "bg-primary text-primary-foreground hover:bg-primary/85",
+        accent: "bg-accent text-accent-foreground hover:bg-accent/85",
+        secondary: "border bg-card text-secondary-foreground hover:bg-muted",
+        outline: "border bg-card hover:bg-muted",
         ghost: "hover:bg-muted",
       },
       size: {
-        default: "h-9 px-4 py-2",
-        sm: "h-8 px-3",
-        lg: "h-10 px-6",
+        default: "h-10 px-5",
+        sm: "h-8 px-4",
+        lg: "h-11 px-7",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

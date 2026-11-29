@@ -17,7 +17,7 @@ export function ThisPcPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <h1 className="text-2xl font-bold leading-9">{t("thisPc.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("thisPc.title")}</h1>
       {role === "main" && <MainPc />}
       {role === "office" && <OfficePc />}
       {!role && <p className="text-muted-foreground">{t("thisPc.browser")}</p>}
@@ -27,7 +27,7 @@ export function ThisPcPage() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 rounded-lg border p-5" aria-label={title}>
+    <section className="flex flex-col gap-3 rounded-lg border p-5 bg-card" aria-label={title}>
       <h2 className="text-lg font-semibold">{title}</h2>
       {children}
     </section>

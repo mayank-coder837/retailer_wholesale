@@ -284,7 +284,9 @@ export function VoucherEntryPage({ kind }: { kind: VoucherType }) {
         submit(true);
       }}
     >
-      <h1 className="text-2xl font-bold leading-9">{t(`accounts.voucherTypes.${kind}`)}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">
+        {t(`accounts.voucherTypes.${kind}`)}
+      </h1>
       <AccountsNav />
       <div className="grid gap-3 sm:grid-cols-4">
         <Field label={t("accounts.voucher.date")}>
@@ -373,7 +375,7 @@ export function VoucherEntryPage({ kind }: { kind: VoucherType }) {
           const account = lineAccount(l);
           const needsParty = !single && !!account?.account_type && CONTROL.includes(account.account_type);
           return (
-            <div key={l.key} className="flex flex-col gap-2 rounded-lg border p-3">
+            <div key={l.key} className="flex flex-col gap-2 rounded-lg border p-3 bg-card">
               <div className="flex flex-wrap items-end gap-2">
                 {single && PARTY_ROLE[kind] && !WITH_PARTY.includes(kind) && (
                   <PartyPicker
@@ -510,7 +512,7 @@ export function VoucherEntryPage({ kind }: { kind: VoucherType }) {
         {(p) => (
           <textarea
             {...p}
-            className={cn(inputClass, "h-16 py-2")}
+            className={cn(inputClass, "h-16 rounded-lg py-2")}
             value={narration}
             onChange={(e) => setNarration(e.target.value)}
           />
@@ -518,7 +520,7 @@ export function VoucherEntryPage({ kind }: { kind: VoucherType }) {
       </Field>
 
       <dl
-        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm"
+        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm bg-card"
         aria-label={t("accounts.voucher.totals")}
       >
         {single ? (

@@ -127,7 +127,7 @@ export function CorrectionPanel({ docId }: { docId: string }) {
       )}
       {mode !== null && (
         <form
-          className="flex flex-col gap-3 rounded-lg border p-4"
+          className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
           aria-label={t(`corrections.${mode}`)}
           onSubmit={(e) => {
             e.preventDefault();

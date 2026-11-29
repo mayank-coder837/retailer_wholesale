@@ -33,7 +33,7 @@ export function ProductPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold leading-9">{localName(p, i18n.language)}</h1>
+        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{localName(p, i18n.language)}</h1>
         <p className="text-sm text-muted-foreground">
           <span dir="ltr" className="font-mono">
             {p.sku}

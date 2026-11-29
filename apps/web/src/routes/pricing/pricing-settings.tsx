@@ -18,7 +18,7 @@ export function PricingSettingsPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold leading-9">{t("pricing.settingsTitle")}</h1>
+        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("pricing.settingsTitle")}</h1>
         <p className="text-sm text-muted-foreground">{t("pricing.settingsHint")}</p>
       </div>
       <PriceLists businessId={current.id} currency={current.base_currency} />
@@ -77,7 +77,7 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
       )}
       <form
         aria-label={t("pricing.addList")}
-        className="flex flex-col gap-3 rounded-lg border p-4"
+        className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
         onSubmit={(e) => {
           e.preventDefault();
           add.mutate();

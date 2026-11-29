@@ -34,7 +34,7 @@ export function AgeingPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("accounts.title")}</h1>
       <AccountsNav />
       <div role="group" aria-label={t("ageing.side")} className="flex flex-wrap gap-1">
         {(["receivables", "payables"] as const).map((s) => (

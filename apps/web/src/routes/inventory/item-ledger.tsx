@@ -22,7 +22,7 @@ export function ItemLedgerPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">
         {item ? (
           <>
             <CodeTag>{item.sku}</CodeTag>

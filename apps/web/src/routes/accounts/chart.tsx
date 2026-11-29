@@ -55,7 +55,7 @@ export function ChartPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("accounts.title")}</h1>
         <Button onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
           {t("accounts.chart.new")}
         </Button>
@@ -165,7 +165,7 @@ function NewAccount({
 
   return (
     <form
-      className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2"
+      className="grid gap-3 rounded-lg border p-4 sm:grid-cols-2 bg-card"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -273,7 +273,7 @@ function RolesSection({ businessId, accounts }: { businessId: string; accounts: 
   });
 
   return (
-    <details className="rounded-lg border p-4">
+    <details className="rounded-lg border p-4 bg-card">
       <summary className="cursor-pointer font-semibold">{t("accounts.roles.title")}</summary>
       <p className="mt-2 text-sm text-muted-foreground">{t("accounts.roles.hint")}</p>
       {change.isError && (

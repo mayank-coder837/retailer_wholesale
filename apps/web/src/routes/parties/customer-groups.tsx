@@ -85,7 +85,7 @@ export function CustomerGroups({ businessId }: { businessId: string }) {
       )}
       <form
         aria-label={t("parties.addGroupTitle")}
-        className="flex flex-col gap-3 rounded-lg border p-4"
+        className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
         onSubmit={(e) => {
           e.preventDefault();
           if (form.en.trim() && form.ar.trim()) add.mutate();

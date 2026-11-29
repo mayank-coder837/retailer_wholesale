@@ -211,7 +211,7 @@ export function StockEntryPage({ kind }: { kind: StockDocType }) {
         submit(true);
       }}
     >
-      <h1 className="text-2xl font-bold leading-9">{t(`inventory.docTypes.${kind}`)}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t(`inventory.docTypes.${kind}`)}</h1>
       <InventoryNav />
       <div className="grid gap-3 sm:grid-cols-4">
         <Field label={t("inventory.doc.date")}>
@@ -337,7 +337,7 @@ export function StockEntryPage({ kind }: { kind: StockDocType }) {
         {(p) => (
           <textarea
             {...p}
-            className={cn(inputClass, "h-16 py-2")}
+            className={cn(inputClass, "h-16 rounded-lg py-2")}
             value={narration}
             onChange={(e) => setNarration(e.target.value)}
           />
@@ -432,7 +432,7 @@ function StockLine({
   }, [needsDefaults, chosen, onChange]);
 
   return (
-    <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3">
+    <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3 bg-card">
       <Field label={t("inventory.doc.item")} className="min-w-80 flex-1">
         {(p) => (
           <div className="flex gap-1">

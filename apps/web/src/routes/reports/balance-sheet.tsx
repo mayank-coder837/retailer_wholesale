@@ -17,7 +17,7 @@ export function BalanceSheetPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("reports.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("reports.title")}</h1>
       <ReportsNav />
       <Field label={t("reports.asOf")} className="w-56">
         {(p) => (

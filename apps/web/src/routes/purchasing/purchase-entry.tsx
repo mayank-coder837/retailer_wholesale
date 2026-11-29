@@ -351,7 +351,7 @@ function PurchaseEntryPage({
       }}
     >
       <BackToPurchases />
-      <h1 className="text-2xl font-bold leading-9">{t(`purchasing.types.${kind}`)}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t(`purchasing.types.${kind}`)}</h1>
       {start && (
         <p className="text-sm text-muted-foreground">
           {t("purchasing.entry.from")}{" "}
@@ -530,7 +530,7 @@ function PurchaseEntryPage({
         {(p) => (
           <textarea
             {...p}
-            className={cn(inputClass, "h-16 py-2")}
+            className={cn(inputClass, "h-16 rounded-lg py-2")}
             value={narration}
             onChange={(e) => setNarration(e.target.value)}
           />
@@ -538,7 +538,7 @@ function PurchaseEntryPage({
       </Field>
 
       <dl
-        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm"
+        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm bg-card"
         aria-label={t("purchasing.doc.totals")}
       >
         <dt>{t("purchasing.doc.subtotal")}</dt>
@@ -692,7 +692,7 @@ function PurchaseLine({
 
   if (line.kind === "expense") {
     return (
-      <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3">
+      <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3 bg-card">
         <Field label={t("purchasing.entry.expenseAccount")} className="min-w-72 flex-1">
           {(p) => (
             <select
@@ -740,7 +740,7 @@ function PurchaseLine({
 
   const open = line.source;
   return (
-    <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3">
+    <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3 bg-card">
       {open ? (
         <div className="flex min-w-72 flex-1 flex-col gap-1 text-sm">
           <span className="font-medium">{t("inventory.doc.item")}</span>

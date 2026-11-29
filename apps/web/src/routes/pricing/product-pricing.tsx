@@ -61,7 +61,7 @@ function UnitPrices({ product }: { product: Product }) {
   });
   return (
     <div
-      className="flex flex-col gap-2 rounded-lg border p-4"
+      className="flex flex-col gap-2 rounded-lg border p-4 bg-card"
       role="group"
       aria-label={t("pricing.unitPrices")}
     >
@@ -150,7 +150,7 @@ function ListPrice({
   return (
     <form
       aria-label={t("pricing.addListPrice")}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
       onSubmit={(e) => {
         e.preventDefault();
         setSaved(false);
@@ -294,7 +294,7 @@ function NewPromotion({
   return (
     <form
       aria-label={t("pricing.addPromotion")}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
       onSubmit={(e) => {
         e.preventDefault();
         setSaved(false);
@@ -438,7 +438,7 @@ function PriceCheck({
   return (
     <form
       aria-label={t("pricing.check")}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
       onSubmit={(e) => {
         e.preventDefault();
         check.mutate();

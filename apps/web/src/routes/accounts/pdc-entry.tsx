@@ -88,7 +88,7 @@ export function PdcEntryPage({ direction }: { direction: PdcDirection }) {
 
   return (
     <div className="flex max-w-4xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("accounts.title")}</h1>
       <AccountsNav />
       <form
         className="flex flex-col gap-4"

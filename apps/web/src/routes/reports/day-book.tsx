@@ -38,7 +38,7 @@ export function DayBookPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("reports.title")}</h1>
+      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("reports.title")}</h1>
       <ReportsNav />
       <PeriodPicker preset={preset} custom={custom} onPreset={setPreset} onCustom={setCustom} />
       {!period && <p className="text-muted-foreground">{t("reports.pickDates")}</p>}
