@@ -40,6 +40,7 @@ from app.modules.accounting.models import Role as LedgerRole
 from app.modules.accounting.posting import VoucherType
 from app.modules.accounting.schemas import AccountIn, AllocationIn, VoucherIn, VoucherLineIn
 from app.modules.ai.models import AiAction
+from app.modules.approvals.models import ApprovalRequest, ApprovalRule
 from app.modules.banking.models import BankStatement, BankStatementLine
 from app.modules.catalog import products as catalog_products
 from app.modules.catalog import service as catalog
@@ -65,7 +66,7 @@ from app.modules.catalog.schemas import (
     UnitIn,
     VariantChoice,
 )
-from app.modules.documents.models import DocumentLine, LineDirection
+from app.modules.documents.models import Document, DocumentLine, LineDirection
 from app.modules.identity.models import Membership, Role, RoleAssignment, RolePermission, UserAccount
 from app.modules.imports.models import ImportBatch
 from app.modules.inventory import documents as stock_documents
@@ -775,6 +776,38 @@ async def _bank_statement_line(session: AsyncSession, seed: TenantSeed) -> Any:
     return line.id
 
 
+async def _approval_rule(session: AsyncSession, seed: TenantSeed) -> Any:
+    rule = ApprovalRule(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        doc_type="journal",
+        threshold=Decimal("1000.0000"),
+    )
+    session.add(rule)
+    await session.flush()
+    return rule.id
+
+
+async def _approval_request(session: AsyncSession, seed: TenantSeed) -> Any:
+    document_id = await _draft_with_allocation(session, seed)
+    doc = await session.get(Document, document_id)
+    assert doc is not None
+    request = ApprovalRequest(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        document_id=doc.id,
+        doc_type=doc.doc_type,
+        requested_by=seed.user_id,
+        doc_total=doc.total,
+        doc_updated_at=doc.updated_at,
+    )
+    session.add(request)
+    await session.flush()
+    return request.id
+
+
 async def _import_batch(session: AsyncSession, seed: TenantSeed) -> Any:
     batch = ImportBatch(
         id=new_id(),
@@ -943,6 +976,8 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "sync_state": _sync_state,
     "sync_conflict": _sync_conflict,
     "bank_statement": _bank_statement,
+    "approval_rule": _approval_rule,
+    "approval_request": _approval_request,
     "bank_statement_line": _bank_statement_line,
 }
 

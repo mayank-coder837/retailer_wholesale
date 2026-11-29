@@ -21,6 +21,7 @@ from app.core.request_id import RequestIdMiddleware
 from app.core.storage import LocalStorage
 from app.modules.accounting import router as accounting_router
 from app.modules.ai import router as ai_router
+from app.modules.approvals import router as approvals_router
 from app.modules.banking import router as banking_router
 from app.modules.catalog import router as catalog_router
 from app.modules.documents import router as documents_router
@@ -115,6 +116,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(imports_router.router)
     app.include_router(ai_router.router)
     app.include_router(banking_router.router)
+    app.include_router(approvals_router.router)
     app.include_router(sync_router.router)
     app.include_router(documents_router.router)
     app.include_router(pairing.router)

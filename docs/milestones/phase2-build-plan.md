@@ -11,12 +11,18 @@ Next: P2.4 approvals. Open questions raised so far: R20 (year-end close style), 
 The conflict-list screen, bank reconciliation screens and approval screens are API-first; screens wait for the
 founder's Figma UI.
 
+**Re-ordered (2026-11-29):** P2.5 landed cost, P2.8 multi-currency and the serial-number part of P2.13 change how
+stock is costed or how documents post. A value-only stock move that the replay (posting rule 28) does not know about
+would drift stock value from the inventory account, so they wait for the accountant's rules (R23, R24) instead of
+being guessed. Built next, in this order: P2.6 stock counts and reorder, P2.9 e-invoicing, P2.11 reminders, P2.12
+exports and accountant access, P2.7 cost centres, P2.10 POS. Then P2.5, P2.8, P2.13 serials once answered.
+
 | # | Milestone | Scope (basic version) | Depends on |
 | --- | --- | --- | --- |
 | P2.1 | Dashboard figures (DONE) | One read endpoint for the six tiles (sales today, receivables, after PDCs, cheques due this week, cash and bank, low stock); tiles wired | reports, PDC |
 | P2.2 | Year-end close + cash flow (DONE) | Close a fiscal year (income and expense to retained earnings, one reversible closing entry), cash-flow statement (indirect, from ledgers) | accounting |
 | P2.3 | Bank reconciliation (DONE) | Import a bank statement (CSV/Excel), auto-match to ledger lines by amount, date and reference, manual match, reconciled-to-date | accounting, imports |
-| P2.4 | Approval workflows | Rules (discount over X%, PO over AED Y, credit override, stock adjustment); a document waits for an approver; audited | permissions |
+| P2.4 | Approval workflows (DONE) | Rules (discount over X%, PO over AED Y, credit override, stock adjustment); a document waits for an approver; audited | permissions |
 | P2.5 | Landed cost | Spread freight, duty and clearing onto received items by value, qty or weight; revalues stock | inventory, purchasing |
 | P2.6 | Stock counts + reorder | Count sheet, variance posted as an adjustment with approval; min/max and sales-velocity reorder list to a draft PO | inventory, P2.4 |
 | P2.7 | Cost centres | Tag lines with a cost centre; profit by cost centre | accounting |
