@@ -76,6 +76,7 @@ class PrintLine:
     vat_rate: Decimal
     vat: Decimal
     total: Decimal
+    tax_code: str | None = None  # SR, ZR, EX, OS, RC-S… (the e-invoice names the tax category from it)
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,6 +134,11 @@ def render(doc: PrintDoc, lang: str = "en") -> str:
 
 
 async def print_html(session: AsyncSession, doc_id: uuid.UUID, lang: str) -> str:
+    return render(await load_print_doc(session, doc_id), lang)
+
+
+async def load_print_doc(session: AsyncSession, doc_id: uuid.UUID) -> PrintDoc:
+    """What a tax document says (also the source of the e-invoice): a posted invoice or return."""
     # The modules that own the data read it (one door).
     from app.modules.catalog import products as catalog
     from app.modules.documents import service as documents
@@ -168,6 +174,7 @@ async def print_html(session: AsyncSession, doc_id: uuid.UUID, lang: str) -> str
                 vat_rate=line.vat_rate,
                 vat=line.vat_amount,
                 total=line.line_total,
+                tax_code=line.tax_code,
             )
         )
     registered = doc.invoice_kind != "invoice"
@@ -175,27 +182,24 @@ async def print_html(session: AsyncSession, doc_id: uuid.UUID, lang: str) -> str
         kind = "tax_credit_note" if registered else "credit_note"
     else:
         kind = doc.invoice_kind or "tax_invoice"
-    return render(
-        PrintDoc(
-            kind=kind,
-            number=doc.number,
-            doc_date=doc.doc_date,
-            due_date=doc.due_date,
-            currency=doc.currency,
-            supplier=PrintParty(
-                business.legal_name_en,
-                business.legal_name_ar,
-                business.trn if business.vat_registered else None,
-                [x for x in (branch.address,) if x],
-            ),
-            customer=PrintParty(party.name_en, party.name_ar, party.trn, customer_address),
-            lines=lines,
-            net_total=out.subtotal,
-            vat_total=out.tax_total,
-            round_off=out.round_off,
-            total=out.total,
-            inclusive=out.price_mode == "vat_inclusive",
-            original_invoice=await documents.source_number(session, doc.id),
+    return PrintDoc(
+        kind=kind,
+        number=doc.number,
+        doc_date=doc.doc_date,
+        due_date=doc.due_date,
+        currency=doc.currency,
+        supplier=PrintParty(
+            business.legal_name_en,
+            business.legal_name_ar,
+            business.trn if business.vat_registered else None,
+            [x for x in (branch.address,) if x],
         ),
-        lang,
+        customer=PrintParty(party.name_en, party.name_ar, party.trn, customer_address),
+        lines=lines,
+        net_total=out.subtotal,
+        vat_total=out.tax_total,
+        round_off=out.round_off,
+        total=out.total,
+        inclusive=out.price_mode == "vat_inclusive",
+        original_invoice=await documents.source_number(session, doc.id),
     )

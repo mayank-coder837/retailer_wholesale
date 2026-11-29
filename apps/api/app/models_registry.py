@@ -7,7 +7,9 @@ from app.modules.ai import models as ai_models  # noqa: F401
 from app.modules.approvals import models as approvals_models  # noqa: F401
 from app.modules.banking import models as banking_models  # noqa: F401
 from app.modules.catalog import models as catalog_models  # noqa: F401
+from app.modules.counting import models as counting_models  # noqa: F401
 from app.modules.documents import models as documents_models  # noqa: F401
+from app.modules.einvoice import models as einvoice_models  # noqa: F401
 from app.modules.identity import models as identity_models  # noqa: F401
 from app.modules.imports import models as imports_models  # noqa: F401
 from app.modules.inventory import models as inventory_models  # noqa: F401

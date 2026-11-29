@@ -19,7 +19,7 @@ from app.modules.banking.schemas import (
     AutoMatchOut,
     BookLineOut,
     ImportedOut,
-    ReconciliationOut,
+    BankReconciliationOut,
     StatementDetailOut,
     StatementLineOut,
     StatementOut,
@@ -307,7 +307,7 @@ def vars_of(line: accounting.BookLine) -> dict[str, object]:
 
 async def reconciliation(
     session: AsyncSession, business_id: uuid.UUID, account_id: uuid.UUID, as_of: date | None
-) -> ReconciliationOut:
+) -> BankReconciliationOut:
     await _bank_account(session, business_id, account_id)
     latest = (
         await session.scalars(
@@ -335,7 +335,7 @@ async def reconciliation(
     adjusted_bank = None if closing is None else closing + unmatched_book
     adjusted_book = book_balance + unmatched_statement
     difference = None if adjusted_bank is None else adjusted_bank - adjusted_book
-    return ReconciliationOut(
+    return BankReconciliationOut(
         business_id=business_id,
         account_id=account_id,
         as_of=day,

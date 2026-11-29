@@ -65,7 +65,7 @@ class AutoMatchOut(BaseModel):
     unmatched_statement_lines: int
 
 
-class ReconciliationOut(BaseModel):
+class BankReconciliationOut(BaseModel):
     """Statement against books: the two adjusted balances agree when everything is explained."""
 
     business_id: uuid.UUID

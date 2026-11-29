@@ -98,7 +98,7 @@ class DashboardOut(BaseModel):
     cheques_due_amount: Decimal
     cash_bank: Decimal = Field(description="Balance of all cash and bank accounts")
     low_stock_items: int = Field(
-        description="Items with a negative balance (a reorder level comes with P2.6)"
+        description="Items at or below their reorder minimum, or with a negative balance"
     )
 
 

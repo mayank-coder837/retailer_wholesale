@@ -66,7 +66,9 @@ from app.modules.catalog.schemas import (
     UnitIn,
     VariantChoice,
 )
+from app.modules.counting.models import ReorderLevel, StockCount, StockCountLine
 from app.modules.documents.models import Document, DocumentLine, LineDirection
+from app.modules.einvoice.models import EInvoiceSubmission
 from app.modules.identity.models import Membership, Role, RoleAssignment, RolePermission, UserAccount
 from app.modules.imports.models import ImportBatch
 from app.modules.inventory import documents as stock_documents
@@ -90,7 +92,7 @@ from app.modules.pricing.engine import PromotionKind
 from app.modules.pricing.models import PriceListItem, PromotionScope
 from app.modules.pricing.schemas import PriceListIn, PriceListItemIn, PromotionIn
 from app.modules.tenancy import service as tenancy
-from app.modules.tenancy.models import Emirate, Node, NodeKind
+from app.modules.tenancy.models import Emirate, Node, NodeKind, Warehouse
 from app.modules.tenancy.schemas import BranchIn, BusinessIn, WarehouseIn
 
 PASSWORD = "correct horse battery"
@@ -808,6 +810,72 @@ async def _approval_request(session: AsyncSession, seed: TenantSeed) -> Any:
     return request.id
 
 
+async def _any_warehouse(session: AsyncSession, seed: TenantSeed) -> tuple[uuid.UUID, uuid.UUID]:
+    warehouse = (
+        await session.scalars(select(Warehouse).where(Warehouse.business_id == seed.business_id))
+    ).first()
+    assert warehouse is not None
+    return warehouse.branch_id, warehouse.id
+
+
+async def _stock_count(session: AsyncSession, seed: TenantSeed) -> Any:
+    branch_id, warehouse_id = await _any_warehouse(session, seed)
+    count = StockCount(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        branch_id=branch_id,
+        warehouse_id=warehouse_id,
+        count_date=date(2026, 11, 30),
+    )
+    session.add(count)
+    await session.flush()
+    return count.id
+
+
+async def _stock_count_line(session: AsyncSession, seed: TenantSeed) -> Any:
+    count_id = await _stock_count(session, seed)
+    variant_id = await _variant(session, seed)
+    line = StockCountLine(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        count_id=count_id,
+        variant_id=variant_id,
+        system_qty=Decimal("5.000000"),
+    )
+    session.add(line)
+    await session.flush()
+    return line.id
+
+
+async def _reorder_level(session: AsyncSession, seed: TenantSeed) -> Any:
+    level = ReorderLevel(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        variant_id=await _variant(session, seed),
+        min_qty=Decimal("5.000000"),
+    )
+    session.add(level)
+    await session.flush()
+    return level.id
+
+
+async def _einvoice_submission(session: AsyncSession, seed: TenantSeed) -> Any:
+    document_id = await _draft_with_allocation(session, seed)
+    row = EInvoiceSubmission(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        document_id=document_id,
+        number="INV-1",
+        xml="<Invoice/>",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _import_batch(session: AsyncSession, seed: TenantSeed) -> Any:
     batch = ImportBatch(
         id=new_id(),
@@ -977,6 +1045,10 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "sync_conflict": _sync_conflict,
     "bank_statement": _bank_statement,
     "approval_rule": _approval_rule,
+    "stock_count": _stock_count,
+    "stock_count_line": _stock_count_line,
+    "reorder_level": _reorder_level,
+    "einvoice_submission": _einvoice_submission,
     "approval_request": _approval_request,
     "bank_statement_line": _bank_statement_line,
 }

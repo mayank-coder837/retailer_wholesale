@@ -121,7 +121,7 @@
     "unavailable": "Not available to you",
     "chequeCount_one": "{{count}} cheque",
     "chequeCount_other": "{{count}} cheques",
-    "lowStockHint": "Items with negative stock",
+    "lowStockHint": "At or below the reorder level, or negative",
     "kpi": {
       "salesToday": "Sales today",
       "receivables": "Receivables",

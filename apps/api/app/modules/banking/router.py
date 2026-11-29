@@ -17,7 +17,7 @@ from app.modules.banking.schemas import (
     BookLineOut,
     ImportedOut,
     MatchIn,
-    ReconciliationOut,
+    BankReconciliationOut,
     StatementDetailOut,
     StatementLineOut,
     StatementOut,
@@ -121,6 +121,6 @@ async def reconciliation(
     session: TenantSessionDep,
     business_id: uuid.UUID,
     as_of: date | None = None,
-) -> ReconciliationOut:
+) -> BankReconciliationOut:
     perms.require_see("account.view", business_id)
     return await service.reconciliation(session, business_id, account_id, as_of)

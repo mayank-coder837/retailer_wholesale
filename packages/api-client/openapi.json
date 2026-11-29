@@ -9168,7 +9168,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__imports__schemas__ReconciliationOut"
+                  "$ref": "#/components/schemas/ReconciliationOut"
                 }
               }
             }
@@ -10131,7 +10131,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__banking__schemas__ReconciliationOut"
+                  "$ref": "#/components/schemas/BankReconciliationOut"
                 }
               }
             }
@@ -10547,6 +10547,806 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RequestOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts": {
+      "post": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Start Count",
+        "description": "Freezes what the books say for the warehouse (or the chosen items) as the sheet to count against.",
+        "operationId": "start_stock_count",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "List Counts",
+        "operationId": "list_stock_counts",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CountOut"
+                  },
+                  "title": "Response List Stock Counts"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{count_id}": {
+      "get": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Get Count",
+        "operationId": "get_stock_count",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "count_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Count Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{count_id}/counted": {
+      "put": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Record",
+        "operationId": "record_stock_count",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "count_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Count Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{count_id}/finish": {
+      "post": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Finish",
+        "description": "The differences become a draft stock adjustment (post it like any other; approval if a rule asks).",
+        "operationId": "finish_stock_count",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "count_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Count Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stock-counts/{count_id}/cancel": {
+      "post": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel_stock_count",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "count_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Count Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reorder/levels": {
+      "get": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "List Levels",
+        "operationId": "list_reorder_levels",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReorderLevelOut"
+                  },
+                  "title": "Response List Reorder Levels"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Put Level",
+        "operationId": "put_reorder_level",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderLevelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReorderLevelOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reorder/levels/{level_id}": {
+      "delete": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Delete Level",
+        "operationId": "delete_reorder_level",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "level_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Level Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reorder/suggestions": {
+      "get": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Suggestions",
+        "description": "Items at or below their minimum: how much to order, how fast they sell, what they last cost.",
+        "operationId": "reorder_suggestions",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SuggestionOut"
+                  },
+                  "title": "Response Reorder Suggestions"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reorder/draft-purchase-order": {
+      "post": {
+        "tags": [
+          "stock counts"
+        ],
+        "summary": "Draft Po",
+        "operationId": "reorder_draft_po",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DraftPoIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DraftPoOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/einvoice/documents/{document_id}/submit": {
+      "post": {
+        "tags": [
+          "e-invoicing"
+        ],
+        "summary": "Submit",
+        "description": "Builds the structured invoice of a posted sales invoice or return and sends it through the provider\nadapter. Calling it again re-sends one that has not been accepted.",
+        "operationId": "submit_einvoice",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/einvoice/submissions": {
+      "get": {
+        "tags": [
+          "e-invoicing"
+        ],
+        "summary": "List Submissions",
+        "operationId": "list_einvoices",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "submission_status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Submission Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SubmissionOut"
+                  },
+                  "title": "Response List Einvoices"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/einvoice/submissions/{submission_id}": {
+      "get": {
+        "tags": [
+          "e-invoicing"
+        ],
+        "summary": "Get Submission",
+        "operationId": "get_einvoice",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "submission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Submission Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/einvoice/submissions/{submission_id}/xml": {
+      "get": {
+        "tags": [
+          "e-invoicing"
+        ],
+        "summary": "Get Xml",
+        "operationId": "einvoice_xml",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "submission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Submission Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/einvoice/submissions/{submission_id}/resend": {
+      "post": {
+        "tags": [
+          "e-invoicing"
+        ],
+        "summary": "Resend",
+        "operationId": "resend_einvoice",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "submission_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Submission Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionOut"
                 }
               }
             }
@@ -13021,6 +13821,99 @@
         ],
         "title": "BalanceSheetOut"
       },
+      "BankReconciliationOut": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Account Id"
+          },
+          "as_of": {
+            "type": "string",
+            "format": "date",
+            "title": "As Of"
+          },
+          "statement_closing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statement Closing",
+            "description": "The latest statement's closing balance, if it has one"
+          },
+          "book_balance": {
+            "type": "string",
+            "title": "Book Balance"
+          },
+          "unmatched_statement_total": {
+            "type": "string",
+            "title": "Unmatched Statement Total",
+            "description": "In the bank, not yet in the books (signed)"
+          },
+          "unmatched_book_total": {
+            "type": "string",
+            "title": "Unmatched Book Total",
+            "description": "In the books, not yet in the bank (signed)"
+          },
+          "adjusted_bank": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted Bank",
+            "description": "Statement closing + what is in the books but not the bank"
+          },
+          "adjusted_book": {
+            "type": "string",
+            "title": "Adjusted Book",
+            "description": "Book balance + what is in the bank but not the books"
+          },
+          "difference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Difference"
+          },
+          "reconciled": {
+            "type": "boolean",
+            "title": "Reconciled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "account_id",
+          "as_of",
+          "statement_closing",
+          "book_balance",
+          "unmatched_statement_total",
+          "unmatched_book_total",
+          "adjusted_bank",
+          "adjusted_book",
+          "difference",
+          "reconciled"
+        ],
+        "title": "BankReconciliationOut",
+        "description": "Statement against books: the two adjusted balances agree when everything is explained."
+      },
       "BarcodeIn": {
         "properties": {
           "variant_id": {
@@ -14644,6 +15537,258 @@
         "title": "CorrectedOut",
         "description": "Where a document stands for Cancel and Reverse: its status, its reversal when there is one, the\ndocument it reverses (a reversal), and the cancelled document whose number it reuses (a reissue)."
       },
+      "CountIn": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warehouse Id"
+          },
+          "count_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Count Date"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "variant_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "title": "Variant Ids",
+            "description": "Only these items; empty: everything with stock in the warehouse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "branch_id",
+          "warehouse_id",
+          "count_date"
+        ],
+        "title": "CountIn"
+      },
+      "CountLineOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "base_unit": {
+            "type": "string",
+            "title": "Base Unit"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "batch_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch No"
+          },
+          "system_qty": {
+            "type": "string",
+            "title": "System Qty",
+            "description": "In the books when the count started"
+          },
+          "counted_qty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted Qty"
+          },
+          "variance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variance",
+            "description": "Counted less system; empty until counted"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "variant_id",
+          "sku",
+          "name_en",
+          "name_ar",
+          "base_unit",
+          "batch_id",
+          "batch_no",
+          "system_qty",
+          "counted_qty",
+          "variance"
+        ],
+        "title": "CountLineOut"
+      },
+      "CountOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warehouse Id"
+          },
+          "count_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Count Date"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "adjustment_document_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjustment Document Id"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CountLineOut"
+            },
+            "type": "array",
+            "title": "Lines",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "branch_id",
+          "warehouse_id",
+          "count_date",
+          "status",
+          "note",
+          "adjustment_document_id"
+        ],
+        "title": "CountOut"
+      },
+      "CountedLine": {
+        "properties": {
+          "line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Line Id"
+          },
+          "counted_qty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Counted Qty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line_id",
+          "counted_qty"
+        ],
+        "title": "CountedLine"
+      },
       "CreditCheckIn": {
         "properties": {
           "business_id": {
@@ -15403,7 +16548,7 @@
           "low_stock_items": {
             "type": "integer",
             "title": "Low Stock Items",
-            "description": "Items with a negative balance (a reorder level comes with P2.6)"
+            "description": "Items at or below their reorder minimum, or with a negative balance"
           }
         },
         "type": "object",
@@ -15753,6 +16898,74 @@
         ],
         "title": "DocumentStatus"
       },
+      "DraftPoIn": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warehouse Id"
+          },
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id",
+            "description": "The supplier"
+          },
+          "doc_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Doc Date"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/PoLineIn"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "branch_id",
+          "warehouse_id",
+          "party_id",
+          "doc_date",
+          "lines"
+        ],
+        "title": "DraftPoIn"
+      },
+      "DraftPoOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "lines"
+        ],
+        "title": "DraftPoOut"
+      },
       "EffectiveSetting": {
         "properties": {
           "key": {
@@ -15877,6 +17090,22 @@
           "payload"
         ],
         "title": "EntryIO"
+      },
+      "FinishIn": {
+        "properties": {
+          "uncounted": {
+            "type": "string",
+            "enum": [
+              "skip",
+              "zero"
+            ],
+            "title": "Uncounted",
+            "description": "Lines nobody counted: leave them alone, or treat them as none left",
+            "default": "skip"
+          }
+        },
+        "type": "object",
+        "title": "FinishIn"
       },
       "FiscalPeriodOut": {
         "properties": {
@@ -16009,6 +17238,46 @@
           "periods"
         ],
         "title": "FiscalYearOut"
+      },
+      "FoundLine": {
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "counted_qty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Counted Qty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "counted_qty"
+        ],
+        "title": "FoundLine",
+        "description": "An item counted that was not on the sheet (stock the books do not know about)."
       },
       "HTTPValidationError": {
         "properties": {
@@ -18697,6 +19966,52 @@
         ],
         "title": "PermissionOut"
       },
+      "PoLineIn": {
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "qty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty",
+            "description": "Default: the suggested quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price",
+            "description": "Default: the last purchase cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id"
+        ],
+        "title": "PoLineIn"
+      },
       "PostIn": {
         "properties": {
           "override_lock_reason": {
@@ -21302,6 +22617,103 @@
         ],
         "title": "QuoteOut"
       },
+      "ReconciliationOut": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "imported": {
+            "type": "boolean",
+            "title": "Imported",
+            "description": "An opening trial balance has been imported (and not undone)"
+          },
+          "batch_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Batch Id"
+          },
+          "opening_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opening Date"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ReconciliationRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "file_debit": {
+            "type": "string",
+            "title": "File Debit"
+          },
+          "file_credit": {
+            "type": "string",
+            "title": "File Credit"
+          },
+          "books_debit": {
+            "type": "string",
+            "title": "Books Debit"
+          },
+          "books_credit": {
+            "type": "string",
+            "title": "Books Credit"
+          },
+          "equity_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equity Code"
+          },
+          "equity_balance": {
+            "type": "string",
+            "title": "Equity Balance",
+            "description": "Opening balance equity on the opening date; 0.00 when all ties"
+          },
+          "ties": {
+            "type": "boolean",
+            "title": "Ties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "imported",
+          "batch_id",
+          "opening_date",
+          "rows",
+          "file_debit",
+          "file_credit",
+          "books_debit",
+          "books_credit",
+          "equity_code",
+          "equity_balance",
+          "ties"
+        ],
+        "title": "ReconciliationOut"
+      },
       "ReconciliationRowOut": {
         "properties": {
           "account_id": {
@@ -21365,6 +22777,28 @@
         ],
         "title": "ReconciliationRowOut"
       },
+      "RecordIn": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/CountedLine"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Lines"
+          },
+          "found": {
+            "items": {
+              "$ref": "#/components/schemas/FoundLine"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Found"
+          }
+        },
+        "type": "object",
+        "title": "RecordIn"
+      },
       "RefreshIn": {
         "properties": {
           "refresh_token": {
@@ -21416,6 +22850,99 @@
           "cancelled_document_id"
         ],
         "title": "ReleasedNumberOut"
+      },
+      "ReorderLevelIn": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "min_qty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Min Qty",
+            "description": "At or below this, reorder"
+          },
+          "max_qty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Qty",
+            "description": "Order back up to this (default: twice the minimum)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "variant_id",
+          "min_qty"
+        ],
+        "title": "ReorderLevelIn"
+      },
+      "ReorderLevelOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "min_qty": {
+            "type": "string",
+            "title": "Min Qty"
+          },
+          "max_qty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Qty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "variant_id",
+          "min_qty",
+          "max_qty"
+        ],
+        "title": "ReorderLevelOut"
       },
       "RequestIn": {
         "properties": {
@@ -23980,6 +25507,183 @@
         ],
         "title": "StockWarning"
       },
+      "SubmissionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "external_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Id"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "document_id",
+          "number",
+          "status",
+          "provider",
+          "external_id",
+          "response",
+          "attempts",
+          "submitted_at",
+          "created_at"
+        ],
+        "title": "SubmissionOut"
+      },
+      "SuggestionOut": {
+        "properties": {
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "base_unit": {
+            "type": "string",
+            "title": "Base Unit"
+          },
+          "on_hand": {
+            "type": "string",
+            "title": "On Hand"
+          },
+          "min_qty": {
+            "type": "string",
+            "title": "Min Qty"
+          },
+          "max_qty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Qty"
+          },
+          "suggested_qty": {
+            "type": "string",
+            "title": "Suggested Qty",
+            "description": "How much to order to get back to the maximum"
+          },
+          "sold_30d": {
+            "type": "string",
+            "title": "Sold 30D",
+            "description": "Issued in the last 30 days: how fast it sells"
+          },
+          "unit_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost",
+            "description": "Last purchase cost, else average; empty if never bought"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "sku",
+          "name_en",
+          "name_ar",
+          "base_unit",
+          "on_hand",
+          "min_qty",
+          "max_qty",
+          "suggested_qty",
+          "sold_30d",
+          "unit_cost"
+        ],
+        "title": "SuggestionOut"
+      },
       "SupplierProfileIn": {
         "properties": {
           "business_id": {
@@ -25637,196 +27341,6 @@
           "is_default"
         ],
         "title": "WarehouseOut"
-      },
-      "app__modules__banking__schemas__ReconciliationOut": {
-        "properties": {
-          "business_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Business Id"
-          },
-          "account_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Account Id"
-          },
-          "as_of": {
-            "type": "string",
-            "format": "date",
-            "title": "As Of"
-          },
-          "statement_closing": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Statement Closing",
-            "description": "The latest statement's closing balance, if it has one"
-          },
-          "book_balance": {
-            "type": "string",
-            "title": "Book Balance"
-          },
-          "unmatched_statement_total": {
-            "type": "string",
-            "title": "Unmatched Statement Total",
-            "description": "In the bank, not yet in the books (signed)"
-          },
-          "unmatched_book_total": {
-            "type": "string",
-            "title": "Unmatched Book Total",
-            "description": "In the books, not yet in the bank (signed)"
-          },
-          "adjusted_bank": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Adjusted Bank",
-            "description": "Statement closing + what is in the books but not the bank"
-          },
-          "adjusted_book": {
-            "type": "string",
-            "title": "Adjusted Book",
-            "description": "Book balance + what is in the bank but not the books"
-          },
-          "difference": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Difference"
-          },
-          "reconciled": {
-            "type": "boolean",
-            "title": "Reconciled"
-          }
-        },
-        "type": "object",
-        "required": [
-          "business_id",
-          "account_id",
-          "as_of",
-          "statement_closing",
-          "book_balance",
-          "unmatched_statement_total",
-          "unmatched_book_total",
-          "adjusted_bank",
-          "adjusted_book",
-          "difference",
-          "reconciled"
-        ],
-        "title": "ReconciliationOut",
-        "description": "Statement against books: the two adjusted balances agree when everything is explained."
-      },
-      "app__modules__imports__schemas__ReconciliationOut": {
-        "properties": {
-          "business_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Business Id"
-          },
-          "imported": {
-            "type": "boolean",
-            "title": "Imported",
-            "description": "An opening trial balance has been imported (and not undone)"
-          },
-          "batch_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Batch Id"
-          },
-          "opening_date": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Opening Date"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/ReconciliationRowOut"
-            },
-            "type": "array",
-            "title": "Rows"
-          },
-          "file_debit": {
-            "type": "string",
-            "title": "File Debit"
-          },
-          "file_credit": {
-            "type": "string",
-            "title": "File Credit"
-          },
-          "books_debit": {
-            "type": "string",
-            "title": "Books Debit"
-          },
-          "books_credit": {
-            "type": "string",
-            "title": "Books Credit"
-          },
-          "equity_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Equity Code"
-          },
-          "equity_balance": {
-            "type": "string",
-            "title": "Equity Balance",
-            "description": "Opening balance equity on the opening date; 0.00 when all ties"
-          },
-          "ties": {
-            "type": "boolean",
-            "title": "Ties"
-          }
-        },
-        "type": "object",
-        "required": [
-          "business_id",
-          "imported",
-          "batch_id",
-          "opening_date",
-          "rows",
-          "file_debit",
-          "file_credit",
-          "books_debit",
-          "books_credit",
-          "equity_code",
-          "equity_balance",
-          "ties"
-        ],
-        "title": "ReconciliationOut"
       }
     },
     "securitySchemes": {

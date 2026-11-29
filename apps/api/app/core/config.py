@@ -69,6 +69,10 @@ class Settings(BaseSettings):
     sync_password: SecretStr | None = None
     sync_interval_s: float = Field(default=15.0, ge=1.0)
 
+    # E-invoicing (P2.9): which provider adapter submits invoices. "recording" keeps them without sending
+    # (no accredited provider is chosen yet).
+    einvoice_provider: str = "recording"
+
     # Local runtime (M0.6, ADR 0008). Set by the desktop app's service configuration on the main PC.
     web_dir: Path | None = None  # built SPA served by the API (same origin for main and office PCs)
     secrets_file: Path | None = None  # DPAPI-encrypted JSON: jwt_secret, db_password (Windows)

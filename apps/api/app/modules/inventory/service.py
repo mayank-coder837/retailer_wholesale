@@ -437,3 +437,41 @@ async def post_stock_document(
         session, draft.id, node_id=node_id, user_id=user_id, may_override_lock=False, override_reason=None
     )
     return doc.id
+
+
+async def on_hand_by_variant(session: AsyncSession, business_id: uuid.UUID) -> dict[uuid.UUID, Decimal]:
+    """Quantity in stock per item across every warehouse (base units)."""
+    rows = await session.execute(
+        select(StockBalance.variant_id, func.sum(StockBalance.qty_base))
+        .where(StockBalance.business_id == business_id)
+        .group_by(StockBalance.variant_id)
+    )
+    return {variant_id: qty or ZERO for variant_id, qty in rows}
+
+
+async def issued_since(
+    session: AsyncSession, business_id: uuid.UUID, since: date
+) -> dict[uuid.UUID, Decimal]:
+    """Quantity issued (sold or consumed) per item from a date on, in base units: the sales velocity."""
+    rows = await session.execute(
+        select(StockMove.variant_id, -func.sum(StockMove.qty_base))
+        .where(
+            StockMove.business_id == business_id,
+            StockMove.move_type == MoveType.ISSUE.value,
+            StockMove.move_date >= since,
+        )
+        .group_by(StockMove.variant_id)
+    )
+    return {variant_id: qty or ZERO for variant_id, qty in rows}
+
+
+async def unit_costs(
+    session: AsyncSession, business_id: uuid.UUID, variant_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, Decimal]:
+    """The last purchase cost of each item, else its average cost (items with neither are left out)."""
+    rows = await session.execute(
+        select(AverageCost.variant_id, AverageCost.last_purchase_cost, AverageCost.avg_cost).where(
+            AverageCost.business_id == business_id, AverageCost.variant_id.in_(variant_ids)
+        )
+    )
+    return {v: cost for v, last, avg in rows if (cost := last or avg)}

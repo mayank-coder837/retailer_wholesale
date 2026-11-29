@@ -24,10 +24,10 @@ exports and accountant access, P2.7 cost centres, P2.10 POS. Then P2.5, P2.8, P2
 | P2.3 | Bank reconciliation (DONE) | Import a bank statement (CSV/Excel), auto-match to ledger lines by amount, date and reference, manual match, reconciled-to-date | accounting, imports |
 | P2.4 | Approval workflows (DONE) | Rules (discount over X%, PO over AED Y, credit override, stock adjustment); a document waits for an approver; audited | permissions |
 | P2.5 | Landed cost | Spread freight, duty and clearing onto received items by value, qty or weight; revalues stock | inventory, purchasing |
-| P2.6 | Stock counts + reorder | Count sheet, variance posted as an adjustment with approval; min/max and sales-velocity reorder list to a draft PO | inventory, P2.4 |
+| P2.6 | Stock counts + reorder (DONE) | Count sheet, variance posted as an adjustment with approval; min/max and sales-velocity reorder list to a draft PO | inventory, P2.4 |
 | P2.7 | Cost centres | Tag lines with a cost centre; profit by cost centre | accounting |
 | P2.8 | Multi-currency | Foreign-currency invoices and bills, rates, realised FX gain/loss at settlement, revaluation | sales, purchasing, accounting |
-| P2.9 | E-invoicing (PINT-AE) | Build the structured invoice (XML), validate, queue to an ASP adapter, status; ASP not chosen so a recording adapter | VAT invoices |
+| P2.9 | E-invoicing (PINT-AE) (DONE) | Build the structured invoice (XML), validate, queue to an ASP adapter, status; ASP not chosen so a recording adapter | VAT invoices |
 | P2.10 | Retail POS | Fast sale screen, cash/card split, shift open and close, offline queue with idempotent sync, receipt print | sales, sync |
 | P2.11 | Collection reminders | Overdue statement and reminder messages queued to a messaging adapter (WhatsApp/email), schedule | ageing, outbox |
 | P2.12 | Accountant access + exports | Invite an external accountant; saved views; Excel/PDF export of reports; scheduled report e-mail | permissions, reports |
