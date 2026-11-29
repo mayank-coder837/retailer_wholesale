@@ -91,6 +91,7 @@ from app.modules.pricing import service as pricing
 from app.modules.pricing.engine import PromotionKind
 from app.modules.pricing.models import PriceListItem, PromotionScope
 from app.modules.pricing.schemas import PriceListIn, PriceListItemIn, PromotionIn
+from app.modules.reminders.models import Reminder, ReminderPolicy
 from app.modules.tenancy import service as tenancy
 from app.modules.tenancy.models import Emirate, Node, NodeKind, Warehouse
 from app.modules.tenancy.schemas import BranchIn, BusinessIn, WarehouseIn
@@ -876,6 +877,31 @@ async def _einvoice_submission(session: AsyncSession, seed: TenantSeed) -> Any:
     return row.id
 
 
+async def _reminder_policy(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = ReminderPolicy(id=new_id(), tenant_id=seed.tenant_id, business_id=seed.business_id)
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _reminder(session: AsyncSession, seed: TenantSeed) -> Any:
+    party = await _new_party(session, seed)
+    row = Reminder(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        party_id=party.id,
+        channel="whatsapp",
+        language="en",
+        body="Dear customer",
+        overdue_total=Decimal("10.0000"),
+        status="sent",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _import_batch(session: AsyncSession, seed: TenantSeed) -> Any:
     batch = ImportBatch(
         id=new_id(),
@@ -1049,6 +1075,8 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "stock_count_line": _stock_count_line,
     "reorder_level": _reorder_level,
     "einvoice_submission": _einvoice_submission,
+    "reminder_policy": _reminder_policy,
+    "reminder": _reminder,
     "approval_request": _approval_request,
     "bank_statement_line": _bank_statement_line,
 }

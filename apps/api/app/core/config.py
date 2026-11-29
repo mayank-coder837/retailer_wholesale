@@ -72,6 +72,8 @@ class Settings(BaseSettings):
     # E-invoicing (P2.9): which provider adapter submits invoices. "recording" keeps them without sending
     # (no accredited provider is chosen yet).
     einvoice_provider: str = "recording"
+    # Reminders and other messages (P2.11): which adapter sends WhatsApp and e-mail ("recording": none sent).
+    messaging_provider: str = "recording"
 
     # Local runtime (M0.6, ADR 0008). Set by the desktop app's service configuration on the main PC.
     web_dir: Path | None = None  # built SPA served by the API (same origin for main and office PCs)

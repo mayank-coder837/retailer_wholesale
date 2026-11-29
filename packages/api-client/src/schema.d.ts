@@ -2772,6 +2772,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reminders/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Policy */
+        get: operations["get_reminder_policy"];
+        /** Put Policy */
+        put: operations["put_reminder_policy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run
+         * @description The automatic run: each customer reaching a new overdue stage is reminded once. Safe to repeat.
+         */
+        post: operations["run_reminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/parties/{party_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Now
+         * @description Remind one customer now about everything overdue, whatever the policy says.
+         */
+        post: operations["send_reminder_now"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reminders */
+        get: operations["list_reminders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sync/push": {
         parameters: {
             query?: never;
@@ -6172,6 +6247,92 @@ export interface components {
              */
             unit_price?: number | string | null;
         };
+        /** PolicyIn */
+        PolicyIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Enabled
+             * @description Off: nothing is sent by the automatic run (manual sends still work)
+             */
+            enabled: boolean;
+            /**
+             * Stages Days
+             * @description Days after the oldest due date on which to remind (each once per overdue spell)
+             * @default [
+             *       1,
+             *       7,
+             *       14,
+             *       30
+             *     ]
+             */
+            stages_days: number[];
+            /**
+             * Channel
+             * @default whatsapp
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "ar";
+            /**
+             * Min Amount
+             * @description Do not chase less than this overdue
+             * @default 0
+             */
+            min_amount: number | string;
+        };
+        /** PolicyOut */
+        PolicyOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Enabled
+             * @description Off: nothing is sent by the automatic run (manual sends still work)
+             */
+            enabled: boolean;
+            /**
+             * Stages Days
+             * @description Days after the oldest due date on which to remind (each once per overdue spell)
+             * @default [
+             *       1,
+             *       7,
+             *       14,
+             *       30
+             *     ]
+             */
+            stages_days: number[];
+            /**
+             * Channel
+             * @default whatsapp
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "ar";
+            /**
+             * Min Amount
+             * @description Do not chase less than this overdue
+             * @default 0
+             */
+            min_amount: string;
+            /** Id */
+            id?: string | null;
+        };
         /** PostIn */
         PostIn: {
             /**
@@ -7153,6 +7314,55 @@ export interface components {
              */
             was_sent: boolean;
         };
+        /** ReminderOut */
+        ReminderOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Channel */
+            channel: string;
+            /** Recipient */
+            recipient: string | null;
+            /** Language */
+            language: string;
+            /** Body */
+            body: string;
+            /** Automatic */
+            automatic: boolean;
+            /** Stage Days */
+            stage_days: number | null;
+            /** Oldest Due Date */
+            oldest_due_date: string | null;
+            /** Overdue Total */
+            overdue_total: string;
+            /** Status */
+            status: string;
+            /** Provider */
+            provider: string | null;
+            /** External Id */
+            external_id: string | null;
+            /** Detail */
+            detail: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** ReorderLevelIn */
         ReorderLevelIn: {
             /**
@@ -7361,6 +7571,41 @@ export interface components {
             active: boolean;
             /** Allow Self Approval */
             allow_self_approval: boolean;
+        };
+        /** RunIn */
+        RunIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+        };
+        /** RunOut */
+        RunOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Sent */
+            sent: number;
+            /**
+             * Skipped
+             * @description Customers with no number or address to send to
+             */
+            skipped: number;
+            /** Failed */
+            failed: number;
+            /**
+             * Already Reminded
+             * @description Customers whose current stage was reminded before
+             */
+            already_reminded: number;
+            /**
+             * Not Due Yet
+             * @description Overdue, but no stage has been reached yet or under the minimum
+             */
+            not_due_yet: number;
         };
         /** SalesDocIn */
         SalesDocIn: {
@@ -7728,6 +7973,14 @@ export interface components {
             rows: components["schemas"]["StatementRowOut"][];
             /** Total */
             total: string;
+        };
+        /** SendNowIn */
+        SendNowIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
         };
         /** SettingIn */
         SettingIn: {
@@ -15452,6 +15705,170 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reminder_policy: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_reminder_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_reminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_reminder_now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendNowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reminders: {
+        parameters: {
+            query: {
+                business_id: string;
+                party_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"][];
                 };
             };
             /** @description Validation Error */
