@@ -31,25 +31,39 @@
   --radius: 1.25rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* derived from the dark Ember frames: the same ink as the surface, cream as the text, the same amber */
-    --background: #171915;
-    --foreground: #f4f3ec;
-    --card: #20231d;
-    --card-foreground: #f4f3ec;
-    --muted: #272a23;
-    --muted-foreground: #a7b2a9;
-    --primary: #f4f3ec;
-    --primary-foreground: #232720;
-    --secondary: #20231d;
-    --secondary-foreground: #f4f3ec;
-    --accent: #fca24d;
-    --accent-foreground: #251a0e;
-    --accent-soft: #634321;
-    --border: #ffffff1f;
-    --ring: #fca24d;
-  }
+/* Light is the default. Dark is a choice the person makes with the toggle in the top bar (remembered on this
+ * device); the operating system's setting is not followed. */
+:root {
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+  /* derived from the dark Ember frames: the same ink as the surface, cream as the text, the same amber */
+  --background: #171915;
+  --foreground: #f4f3ec;
+  --card: #20231d;
+  --card-foreground: #f4f3ec;
+  --muted: #272a23;
+  --muted-foreground: #a7b2a9;
+  --primary: #f4f3ec;
+  --primary-foreground: #232720;
+  --secondary: #20231d;
+  --secondary-foreground: #f4f3ec;
+  --accent: #fca24d;
+  --accent-foreground: #251a0e;
+  --accent-soft: #634321;
+  --border: #ffffff1f;
+  --ring: #fca24d;
+}
+
+/*
+ * Spacing that follows the screen. Text and spacing are in rem, and the root size grows smoothly with the
+ * viewport (15px on a phone to 17px on a wide monitor); rem keeps it in step with the person's own browser text
+ * size. Layouts use fractions and clamp() ranges rather than fixed pixel widths (see the shell and dashboard).
+ */
+html {
+  font-size: clamp(0.9375rem, 0.8125rem + 0.35vw, 1.0625rem);
 }
 
 @theme inline {

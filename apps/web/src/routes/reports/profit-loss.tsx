@@ -25,7 +25,9 @@ export function ProfitLossPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("reports.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("reports.title")}
+      </h1>
       <ReportsNav />
       <PeriodPicker preset={preset} custom={custom} onPreset={setPreset} onCustom={setCustom} />
       {!period && <p className="text-muted-foreground">{t("reports.pickDates")}</p>}

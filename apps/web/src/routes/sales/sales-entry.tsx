@@ -433,7 +433,9 @@ function SalesEntryPage({
         }}
       >
         <BackToSales />
-        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t(`sales.types.${kind}`)}</h1>
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+          {t(`sales.types.${kind}`)}
+        </h1>
         {start && (
           <p className="text-sm text-muted-foreground">
             {t("sales.entry.from")}{" "}

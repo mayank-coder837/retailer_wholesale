@@ -26,7 +26,9 @@ export function CatalogSettingsPage() {
   const [tab, setTab] = useState<Tab>("units");
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("catalog.setup")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("catalog.setup")}
+      </h1>
       <div role="tablist" className="flex flex-wrap gap-1 border-b pb-2 text-sm">
         {TABS.map((name) => (
           <button

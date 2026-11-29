@@ -48,7 +48,9 @@ export function LoginPage() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm font-semibold">{product.name}</p>
-          <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("login.title")}</h1>
+          <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+            {t("login.title")}
+          </h1>
         </div>
         <LanguageSwitch />
       </div>

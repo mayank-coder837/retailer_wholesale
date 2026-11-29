@@ -211,7 +211,9 @@ export function StockEntryPage({ kind }: { kind: StockDocType }) {
         submit(true);
       }}
     >
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t(`inventory.docTypes.${kind}`)}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t(`inventory.docTypes.${kind}`)}
+      </h1>
       <InventoryNav />
       <div className="grid gap-3 sm:grid-cols-4">
         <Field label={t("inventory.doc.date")}>

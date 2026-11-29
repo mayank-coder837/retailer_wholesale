@@ -49,7 +49,9 @@ export function SalesPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("sales.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("sales.title")}
+      </h1>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("sales.new")}>
         {STARTABLE.map((kind) => (
           <Button key={kind} asChild variant="outline">

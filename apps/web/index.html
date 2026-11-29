@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>%PRODUCT_NAME%</title>
+    <script>
+      // Light is the default; dark only when the person chose it (set before the page paints: no flash).
+      try {
+        if (localStorage.getItem("smartbiz.theme") === "dark") document.documentElement.classList.add("dark");
+      } catch (e) {
+        /* storage blocked: stay light */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

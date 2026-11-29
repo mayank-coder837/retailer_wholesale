@@ -63,7 +63,9 @@ export function NewProductPage() {
         create.mutate();
       }}
     >
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("catalog.newProduct")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("catalog.newProduct")}
+      </h1>
       {create.isError && (
         <p role="alert" className="text-destructive">
           {t(`catalog.errors.${errorCode(create.error)}`, { defaultValue: t("catalog.errors.generic") })}

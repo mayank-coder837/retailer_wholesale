@@ -15,6 +15,10 @@
     "label": "Language",
     "switchTo": "العربية"
   },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
+  },
   "login": {
     "title": "Log in",
     "tagline": "Accounts, stock and sales in one place.",

@@ -62,7 +62,7 @@ export function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
           {t("dashboard.welcome", { name: me.data?.user.full_name ?? "" })}
         </h1>
         <p className="text-muted-foreground">
@@ -70,12 +70,15 @@ export function DashboardPage() {
           {t("dashboard.subtitle")}
         </p>
       </header>
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label={t("dashboard.subtitle")}>
+      <section
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-[clamp(0.75rem,1.2vw,1.5rem)]"
+        aria-label={t("dashboard.subtitle")}
+      >
         {KPIS.map((kpi) => (
           <article
             key={kpi}
             className={cn(
-              "rounded-lg p-6",
+              "rounded-lg p-[clamp(1.1rem,1.8vw,1.75rem)]",
               // The one amber card: what the owner looks at first.
               kpi === "salesToday" ? "bg-accent text-accent-foreground" : "bg-card",
             )}
@@ -89,7 +92,9 @@ export function DashboardPage() {
             >
               {t(`dashboard.kpi.${kpi}`)}
             </h2>
-            <p className="mt-3 text-4xl font-medium tabular-nums tracking-tight">{value(kpi)}</p>
+            <p className="mt-3 text-[clamp(1.75rem,1.2rem+1.4vw,2.5rem)] font-medium tabular-nums tracking-tight">
+              {value(kpi)}
+            </p>
             <p
               className={cn(
                 "mt-2 min-h-4 text-xs",

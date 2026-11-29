@@ -84,7 +84,7 @@ export function SignupPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-6 px-4 py-10">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
           {t("signup.title", { product: product.name })}
         </h1>
         <LanguageSwitch />

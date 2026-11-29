@@ -86,7 +86,9 @@ export function StockPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("inventory.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("inventory.title")}
+      </h1>
       <InventoryNav />
       {valuation.data && (
         <section
@@ -167,7 +169,9 @@ export function NegativeStockPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("inventory.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("inventory.title")}
+      </h1>
       <InventoryNav />
       <p className="text-sm text-muted-foreground">{t("inventory.negative.hint")}</p>
       {negative.isPending && <p>{t("common.loading")}</p>}

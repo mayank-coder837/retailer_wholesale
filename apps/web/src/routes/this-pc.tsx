@@ -17,7 +17,9 @@ export function ThisPcPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
-      <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("thisPc.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("thisPc.title")}
+      </h1>
       {role === "main" && <MainPc />}
       {role === "office" && <OfficePc />}
       {!role && <p className="text-muted-foreground">{t("thisPc.browser")}</p>}

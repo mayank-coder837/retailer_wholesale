@@ -12,6 +12,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { ServerStatus } from "@/shell/server-status";
+import { ThemeToggle } from "@/theme/theme-toggle";
 import { useDesktopShortcuts } from "@/shell/shortcuts";
 import { BusinessContext, rememberedBusinessKey, type Business } from "@/shell/use-business";
 
@@ -156,7 +157,8 @@ function SignedInShell() {
           className={cn(
             menuOpen ? "flex" : "hidden",
             "shrink-0 flex-col gap-5 p-4",
-            "md:sticky md:top-0 md:flex md:h-screen md:w-64 md:overflow-y-auto md:p-5",
+            // The menu takes a share of the screen between two limits, instead of a fixed width.
+            "md:sticky md:top-0 md:flex md:h-screen md:w-[clamp(14rem,17vw,19rem)] md:overflow-y-auto md:p-[clamp(1rem,1.5vw,1.5rem)]",
           )}
         >
           <Link to="/dashboard" className="hidden px-2 text-xl font-extrabold tracking-tight md:block">
@@ -189,8 +191,10 @@ function SignedInShell() {
           </div>
         </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex flex-wrap items-center gap-3 px-4 py-4 md:px-6">
+        {/* The top bar and the page share one column: it grows with the screen, and on a very wide monitor
+            stops at a comfortable width instead of stretching edge to edge. */}
+        <div className="mx-auto flex w-full min-w-0 max-w-[120rem] flex-1 flex-col">
+          <header className="flex flex-wrap items-center gap-3 px-[clamp(1rem,2.2vw,2.5rem)] py-4">
             {businessValue.businesses.length > 0 && (
               <label className="flex items-center gap-2 text-sm">
                 <span className="text-muted-foreground">{t("shell.business")}</span>
@@ -228,12 +232,13 @@ function SignedInShell() {
                 {me.data?.user.full_name}
               </span>
               <LanguageSwitch />
+              <ThemeToggle />
               <Button variant="outline" size="sm" onClick={() => void logout()}>
                 {t("shell.logout")}
               </Button>
             </div>
           </header>
-          <main className="flex-1 p-4 md:p-6">
+          <main className="w-full flex-1 px-[clamp(1rem,2.2vw,2.5rem)] pb-[clamp(1.5rem,3vw,3rem)] pt-2">
             <Outlet />
           </main>
         </div>

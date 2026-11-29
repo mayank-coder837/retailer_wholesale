@@ -43,7 +43,9 @@ export function SalesPrintPage() {
         {t("print.back")}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-medium leading-[1.4] tracking-tight">{t("print.title")}</h1>
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+          {t("print.title")}
+        </h1>
         <div className="flex flex-wrap gap-2">
           <div role="group" aria-label={t("print.language")} className="flex gap-1">
             {(["en", "ar"] as const).map((l) => (

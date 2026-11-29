@@ -47,6 +47,28 @@ shapes, type). Screens are not rebuilt in the CRM layout.
 - Checked in Arabic (right to left) on the dashboard and Sales: the menu moves to the right, pills mirror, Arabic
   glyphs join correctly (system Arabic font). Found and fixed: the dashboard cheque count had no Arabic plural forms.
 
+## Light by default, dark by choice (founder, 2026-11-30)
+
+Light is what everyone gets. Dark is a toggle (sun/moon button in the top bar, labelled in English and Arabic),
+remembered on that device in `localStorage` (`smartbiz.theme`); the operating system's dark setting is ignored.
+A small script in `index.html` applies the saved choice before the page paints, so there is no flash.
+
+## Spacing that follows the screen
+
+From the founder's reference video (`reference/ref.mp4`, CSS units): `rem` for text, `%` for layouts, `vw` for
+full-screen sections. Applied as:
+
+- The root font size is fluid, `clamp(15px … 17px)` on `html` (about 15px on a phone, 17px on a wide monitor), and
+  stays in rem, so all type and spacing (Tailwind's scale is rem) grow with the screen and still follow the person's
+  own browser text size.
+- The menu is a share of the screen between two limits (`clamp(14rem, 17vw, 19rem)`); page padding is
+  `clamp(1rem, 2.2vw, 2.5rem)`; page titles and the dashboard figures use `clamp()` sizes.
+- The dashboard grid fits as many cards as the width allows (`auto-fit`, 17rem minimum) instead of a fixed 2 or 3.
+- The top bar and the page share one column that stops at 120rem on very wide monitors.
+- Checked at 390px (one column, Menu button), 820px (two columns) and 1280px (three columns), in English and Arabic.
+
+Rule for new screens: no fixed pixel widths or paddings for layout; use rem, fractions, `min()`/`clamp()`.
+
 ## Still to do
 
 - Look at every other screen once in both languages and both themes (tables, entry forms, reports).
