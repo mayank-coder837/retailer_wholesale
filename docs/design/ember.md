@@ -1,5 +1,8 @@
 # The Ember ("amber") design
 
+> **Superseded (2026-12-02) by the Command design: see `command.md`.** Kept for the reasoning behind the first
+> round of theming; the colours, fonts and layout below are no longer the app's.
+
 Source: the founder's Figma file `fhpqJCj90BvuYZnhTntbvV`, concept **01 — Ember / Deal workspace** (four frames:
 desktop and mobile, light and dark). The file holds three generic CRM concepts (Ember, Signal, Folio); it does not
 draw SmartBiz screens, so what is taken from it is the **visual language**. Screens still have to be laid out

@@ -34,7 +34,7 @@ adapter must be live and tested by early 2027; the provider choice is a founder 
 
 | # | Milestone | Scope | Size |
 | --- | --- | --- | --- |
-| B1 | Launcher home | The six-area menu from the reference screenshot (Inventory, Purchasing, Accounts, POS, Reports, Setup) as the first screen, with shortcuts to the daily actions | S (DONE 2026-11-29: six area cards under the dashboard figures, links to existing screens only) |
+| B1 | Launcher home | The six-area menu from the reference screenshot (Inventory, Purchasing, Accounts, POS, Reports, Setup) as the first screen, with shortcuts to the daily actions | S (DONE 2026-12-02, reshaped: the home page plus a right-hand "All features" rail of six dropdown groups; see `docs/design/command.md`. Features not built yet open a "coming soon" page and are tagged Soon; add each real screen to `apps/web/src/shell/features.ts` as it lands) |
 | B2 | POS sale screen | Barcode scan or search, quantity keys, split tender, hold and recall, receipt print, X and Z reports, shift open and close, offline queue | L |
 | B3 | Approvals inbox | Waiting list, approve or reject with reason, the rules screen | M |
 | B4 | Bank reconciliation | Import statement, suggested matches, manual match, reconciled-to-date report | M |

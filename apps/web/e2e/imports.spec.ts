@@ -31,6 +31,7 @@ test("customers are imported through the page and the opening balances tie", asy
   await expect(page.getByRole("heading", { name: "Welcome, Import Owner" })).toBeVisible();
 
   // Customers, through the page.
+  await page.getByRole("button", { name: /Behind the scenes/ }).click();
   await page.getByRole("link", { name: "Import data" }).click();
   await page.getByRole("button", { name: "Choose Customers and suppliers" }).click();
   await page.getByLabel("File", { exact: true }).setInputFiles({

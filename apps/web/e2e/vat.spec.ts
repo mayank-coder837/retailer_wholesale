@@ -90,11 +90,11 @@ test("an invoice in the VAT return, opened from its box and printed", async ({ p
   await logIn(page, email);
 
   // This month, by dates: 200.00 at 5% in Dubai.
-  await page.getByRole("link", { name: "Accounts", exact: true }).click();
+  await page.goto("/#/accounts");
   await page.getByRole("link", { name: "VAT return" }).click();
   await page.getByRole("button", { name: "Other dates" }).click();
   await page.getByLabel("From").fill(`${today.slice(0, 8)}01`);
-  await page.getByLabel("To").fill(today);
+  await page.getByLabel("To", { exact: true }).fill(today);
   await expect(page.getByText("VAT payable to the FTA")).toBeVisible();
   await expect(page.getByText("AED 10.00")).toBeVisible();
   const dubai = page.getByRole("row", { name: /^1b/ });
@@ -135,7 +135,7 @@ test("an invoice typed with VAT included posts the VAT the screen showed", async
   const { email } = await trader(request);
   await logIn(page, email);
 
-  await page.getByRole("link", { name: "Sales", exact: true }).click();
+  await page.goto("/#/sales");
   await page.getByRole("link", { name: "New invoice" }).click();
   await page.getByLabel("Customer", { exact: true }).selectOption({ label: "C0001 Gulf Fabrics LLC" });
   await page.getByLabel("Item", { exact: true }).selectOption({ label: "FAB Poplin fabric" });
@@ -153,7 +153,7 @@ test("an invoice typed with VAT included posts the VAT the screen showed", async
   await expect(page.getByLabel("Totals")).toContainText("Subtotal30.00VAT1.50Total31.50");
 
   await page.getByRole("button", { name: "Language" }).click();
-  await page.getByRole("link", { name: "المبيعات", exact: true }).click();
+  await page.goto("/#/sales");
   await page.getByRole("link", { name: "فاتورة جديدة" }).click();
   await expect(page.getByLabel("الأسعار")).toBeVisible();
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/entry-ar.png`, fullPage: true });

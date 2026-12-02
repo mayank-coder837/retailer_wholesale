@@ -32,5 +32,8 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: false,
+    // Screen walkthroughs type and click like a person; with the test files running in parallel they take a few
+    // seconds, so the 5 s default fails them for slowness rather than for a real fault.
+    testTimeout: 15_000,
   },
 });

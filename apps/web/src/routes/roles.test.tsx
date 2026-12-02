@@ -51,8 +51,14 @@ async function logIn() {
   await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
 }
 
+/** Roles live under "Behind the scenes" in the feature rail. */
+async function clickRolesLink() {
+  await userEvent.click(screen.getByRole("button", { name: /Behind the scenes/ }));
+  await userEvent.click(screen.getByRole("link", { name: "Who can do what" }));
+}
+
 async function openRoles() {
-  await userEvent.click(screen.getByRole("link", { name: "Roles and permissions" }));
+  await clickRolesLink();
   await screen.findByRole("heading", { name: "Roles and permissions" });
 }
 
@@ -151,7 +157,7 @@ describe("Login and roles screen", () => {
     const { api } = rolesApi({ "GET /roles": { status: 403, body: { code: "permission_denied" } } });
     render(<App api={api} />);
     await logIn();
-    await userEvent.click(screen.getByRole("link", { name: "Roles and permissions" }));
+    await clickRolesLink();
 
     expect(await screen.findByRole("alert")).toHaveTextContent("You do not have permission to view roles.");
   });

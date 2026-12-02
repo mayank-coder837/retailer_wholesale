@@ -70,7 +70,7 @@ test("a cheque is a memo until it clears; clearing posts the receipt and settles
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Cheque Owner" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Accounts", exact: true }).click();
+  await page.goto("/#/accounts");
   await page.getByRole("link", { name: "Cheques (PDC)" }).click();
   await page.getByRole("link", { name: "Record a cheque received" }).click();
   await page.getByLabel("Customer", { exact: true }).selectOption(customer);
@@ -83,7 +83,7 @@ test("a cheque is a memo until it clears; clearing posts the receipt and settles
   await expect(page.getByText("In hand", { exact: true })).toBeVisible();
 
   // Not in the books: the customer still owes 1,000, with the cheque beside it.
-  await page.getByRole("link", { name: "Ageing" }).click();
+  await page.getByRole("link", { name: "Ageing" }).first().click();
   await expect(page.getByRole("table", { name: "Ageing" })).toContainText(
     "Gulf Fabrics LLC1,000.001,000.001,000.00",
   );
@@ -97,6 +97,6 @@ test("a cheque is a memo until it clears; clearing posts the receipt and settles
   await page.getByRole("link", { name: /RV-\d{4}-00001/ }).click();
   await expect(page.getByRole("heading", { name: /Receipt voucher RV-\d{4}-00001/ })).toBeVisible();
 
-  await page.getByRole("link", { name: "Ageing" }).click();
+  await page.getByRole("link", { name: "Ageing" }).first().click();
   await expect(page.getByText("Nothing is open.")).toBeVisible();
 });

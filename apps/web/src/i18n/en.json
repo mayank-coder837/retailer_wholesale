@@ -133,40 +133,18 @@
       "chequesDue": "Cheques due this week",
       "cashBank": "Cash and bank",
       "lowStock": "Low-stock items"
-    }
-  },
-  "launcher": {
-    "title": "Where do you want to go?",
-    "area": {
-      "inventory": "Inventory",
-      "purchasing": "Purchasing",
-      "sales": "Sales",
-      "accounts": "Accounts",
-      "reports": "Reports",
-      "setup": "Setup"
     },
-    "link": {
-      "items": "Items",
-      "stock": "Stock on hand",
-      "documents": "Adjustments and transfers",
-      "negative": "Negative stock",
-      "bills": "Purchase bills and orders",
-      "parties": "Suppliers and customers",
-      "ageing": "Ageing",
-      "invoices": "Sales invoices and orders",
-      "customers": "Customers",
-      "pricing": "Price lists",
-      "vouchers": "Vouchers",
-      "cheques": "Post-dated cheques",
-      "trialBalance": "Trial balance",
-      "periods": "Fiscal periods",
-      "profitLoss": "Profit and loss",
-      "balanceSheet": "Balance sheet",
-      "dayBook": "Day book",
-      "vat": "VAT return",
-      "catalog": "Catalog setup",
-      "import": "Import data",
-      "roles": "Who can do what"
+    "soldToday": "AED {{amount}} sold so far today",
+    "pinned": "Pinned for you",
+    "attention": {
+      "title": "Needs your attention",
+      "none": "Nothing needs your attention right now.",
+      "lowStock_one": "{{count}} item is low on stock",
+      "lowStock_other": "{{count}} items are low on stock",
+      "cheques_one": "{{count}} cheque is due this week",
+      "cheques_other": "{{count}} cheques are due this week",
+      "receivables": "Customers owe you money: see who is late",
+      "view": "View"
     }
   },
   "roles": {
@@ -1894,5 +1872,168 @@
       "ai_action_not_pending": "This was already decided.",
       "ai_action_not_found": "This action no longer exists."
     }
+  },
+  "rail": {
+    "title": "All features",
+    "search": "Find a feature: receipt, stock, VAT",
+    "jump": "All features",
+    "noMatch": "Nothing matches that. Try a shorter word.",
+    "soon": "Soon",
+    "groups": {
+      "buy": {
+        "title": "Buy",
+        "sub": "Bring goods in"
+      },
+      "stock": {
+        "title": "Stock",
+        "sub": "Know what you hold"
+      },
+      "sell": {
+        "title": "Sell",
+        "sub": "Invoice and take payment"
+      },
+      "collect": {
+        "title": "Collect and pay",
+        "sub": "Money in, money out"
+      },
+      "report": {
+        "title": "Report and file",
+        "sub": "See and prove the numbers"
+      },
+      "behind": {
+        "title": "Behind the scenes",
+        "sub": "People and setup"
+      }
+    },
+    "count_one": "{{count}} screen",
+    "count_other": "{{count}} screens"
+  },
+  "features": {
+    "suppliers": {
+      "title": "Suppliers"
+    },
+    "purchaseOrder": {
+      "title": "Purchase orders"
+    },
+    "purchaseBill": {
+      "title": "Purchase bill",
+      "hint": "Shortcut F9"
+    },
+    "purchaseReturn": {
+      "title": "Purchase return"
+    },
+    "purchaseList": {
+      "title": "All purchases"
+    },
+    "approvals": {
+      "title": "Approvals",
+      "desc": "Documents waiting for a manager: big discounts, large orders and stock fixes."
+    },
+    "items": {
+      "title": "Items",
+      "hint": "Products and units"
+    },
+    "stockOnHand": {
+      "title": "Stock on hand"
+    },
+    "stockAdjustment": {
+      "title": "Stock adjustment"
+    },
+    "branchTransfer": {
+      "title": "Branch transfers"
+    },
+    "stockCount": {
+      "title": "Stock count",
+      "desc": "Count the shelves, review the differences and post the fix after approval."
+    },
+    "barcodeLabels": {
+      "title": "Barcode labels",
+      "desc": "Print price and barcode labels for shelves and bags."
+    },
+    "newInvoice": {
+      "title": "New sales invoice",
+      "hint": "Shortcut F8"
+    },
+    "salesList": {
+      "title": "Sales documents"
+    },
+    "till": {
+      "title": "Open the till",
+      "desc": "Start a shift, sell fast at the counter, take cash or card, and close the day with a count."
+    },
+    "reminders": {
+      "title": "Collection reminders",
+      "desc": "Send polite payment reminders by WhatsApp or e-mail to customers with overdue invoices."
+    },
+    "receipt": {
+      "title": "Receipts",
+      "hint": "Money in from a customer"
+    },
+    "payment": {
+      "title": "Payments",
+      "hint": "Pay a supplier or an expense"
+    },
+    "cheques": {
+      "title": "Post-dated cheques"
+    },
+    "journal": {
+      "title": "Journal voucher"
+    },
+    "ageing": {
+      "title": "Ageing"
+    },
+    "bankMatching": {
+      "title": "Bank matching",
+      "desc": "Match bank statement lines to your books so the bank balance agrees."
+    },
+    "dayBook": {
+      "title": "Day book"
+    },
+    "profitLoss": {
+      "title": "Profit and loss"
+    },
+    "balanceSheet": {
+      "title": "Balance sheet"
+    },
+    "trialBalance": {
+      "title": "Trial balance"
+    },
+    "vatReturn": {
+      "title": "VAT return"
+    },
+    "moreReports": {
+      "title": "More reports"
+    },
+    "employees": {
+      "title": "Employees",
+      "desc": "Staff records, with visa and Emirates ID expiry alerts."
+    },
+    "payroll": {
+      "title": "Payroll and WPS",
+      "desc": "Monthly pay run and the WPS salary file for the bank."
+    },
+    "roles": {
+      "title": "Who can do what"
+    },
+    "importData": {
+      "title": "Import data"
+    },
+    "catalog": {
+      "title": "Catalog setup"
+    },
+    "pricing": {
+      "title": "Price lists"
+    },
+    "assistant": {
+      "title": "Assistant"
+    },
+    "thisPc": {
+      "title": "This PC"
+    }
+  },
+  "soon": {
+    "back": "Back to home",
+    "unknown": "That screen does not exist.",
+    "note": "This screen is in the build plan and is not available yet. Everything else in the list works today."
   }
 }

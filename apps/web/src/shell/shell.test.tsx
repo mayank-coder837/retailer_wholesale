@@ -72,21 +72,71 @@ describe("App shell", () => {
     expect(screen.getByTestId("kpi-lowStock")).toHaveTextContent("3");
   });
 
-  it("shows the launcher: six areas, each link going to a real screen", async () => {
+  it("lists every feature in six dropdown groups on the right, closed until opened", async () => {
     const { api } = shopApi({ signedIn: true });
     render(<App api={api} />);
     await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
 
-    const areas = screen.getAllByTestId(/^launcher-/);
-    expect(areas).toHaveLength(6);
-    const stock = within(screen.getByTestId("launcher-inventory")).getByRole("link", {
-      name: "Stock on hand",
-    });
+    const rail = screen.getByRole("navigation", { name: "All features" });
+    const groups = within(rail).getAllByRole("button", { expanded: false });
+    expect(groups.map((g) => g.textContent?.replace(/\s+/g, " "))).toEqual([
+      expect.stringContaining("Buy"),
+      expect.stringContaining("Stock"),
+      expect.stringContaining("Sell"),
+      expect.stringContaining("Collect and pay"),
+      expect.stringContaining("Report and file"),
+      expect.stringContaining("Behind the scenes"),
+    ]);
+    expect(within(rail).queryByRole("link", { name: "Stock on hand" })).toBeNull();
+
+    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Stock/ }));
+    const stock = within(rail).getByRole("link", { name: "Stock on hand" });
     expect(stock.getAttribute("href")).toMatch(/\/inventory\/stock$/);
-    const cheques = within(screen.getByTestId("launcher-accounts")).getByRole("link", {
-      name: "Post-dated cheques",
+    // A feature that is not built yet still has somewhere to go, and says so.
+    expect(
+      within(rail)
+        .getByRole("link", { name: /Stock count/ })
+        .getAttribute("href"),
+    ).toMatch(/\/soon\/stockCount$/);
+    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Stock/ }));
+    expect(within(rail).queryByRole("link", { name: "Stock on hand" })).toBeNull();
+  });
+
+  it("opens the group that holds the current page and shows what each feature opens", async () => {
+    window.location.hash = "#/accounts/vat-return";
+    const { api } = shopApi({
+      signedIn: true,
+      "GET /vat-returns/draft": { status: 200, body: { boxes: [], lines: [] } },
     });
-    expect(cheques.getAttribute("href")).toMatch(/\/accounts\/cheques$/);
+    render(<App api={api} />);
+    const rail = await screen.findByRole("navigation", { name: "All features" });
+
+    const here = await within(rail).findByRole("link", { name: "VAT return" });
+    expect(here).toHaveAttribute("aria-current", "page");
+    const cheques = screen.queryByRole("link", { name: "Post-dated cheques" });
+    expect(cheques).toBeNull(); // the Collect and pay group stays closed
+  });
+
+  it("filters the rail from the search box, opening every group with a match", async () => {
+    const { api } = shopApi({ signedIn: true });
+    render(<App api={api} />);
+    await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
+
+    await userEvent.type(screen.getByRole("searchbox", { name: /Find a feature/ }), "cheque");
+    const rail = screen.getByRole("navigation", { name: "All features" });
+
+    expect(within(rail).getByRole("link", { name: "Post-dated cheques" })).toBeInTheDocument();
+    expect(within(rail).queryByRole("link", { name: "Suppliers" })).toBeNull();
+  });
+
+  it("opens a 'coming soon' page for a feature that is planned but not built", async () => {
+    window.location.hash = "#/soon/payroll";
+    const { api } = shopApi({ signedIn: true });
+    render(<App api={api} />);
+
+    expect(await screen.findByRole("heading", { name: "Payroll and WPS" })).toBeInTheDocument();
+    expect(screen.getByText(/WPS salary file/)).toBeInTheDocument();
+    expect(screen.getByText(/not available yet/)).toBeInTheDocument();
   });
 
   it("restores a web session with the refresh cookie and shows the dashboard", async () => {
@@ -228,38 +278,40 @@ describe("App shell", () => {
     expect(screen.queryByRole("heading", { name: "Sales invoice (F8)" })).not.toBeInTheDocument();
   });
 
-  it("navigates from the sidebar to the areas", async () => {
+  it("navigates from the feature rail to the screens", async () => {
     const { api } = shopApi({ signedIn: true, "GET /products": { status: 200, body: [] } });
     render(<App api={api} />);
     await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
+    const rail = screen.getByRole("navigation", { name: "All features" });
 
-    await userEvent.click(screen.getByRole("link", { name: "Inventory" }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Stock/ }));
+    await userEvent.click(within(rail).getByRole("link", { name: "Items" }));
     expect(await screen.findByRole("heading", { name: "Products" })).toBeInTheDocument(); // built in M1.2
 
-    await userEvent.click(screen.getByRole("link", { name: "Reports" }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^5\s*Report and file/ }));
+    await userEvent.click(within(rail).getByRole("link", { name: "More reports" }));
     const accounts = await screen.findByRole("region", { name: "Accounts" }); // built in M1.11
     expect(within(accounts).getByRole("link", { name: "Balance sheet" })).toBeInTheDocument();
   });
 
-  it("keeps settings in their own menu and folds the phone menu after a choice", async () => {
+  it("keeps people and setup in their own group, apart from the daily work", async () => {
     const { api } = shopApi({ signedIn: true });
     render(<App api={api} />);
     await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
+    const rail = screen.getByRole("navigation", { name: "All features" });
 
-    const main = screen.getByRole("navigation", { name: "Main menu" });
-    const settings = screen.getByRole("navigation", { name: "Settings" });
-    expect(within(settings).getByRole("link", { name: "Pricing" })).toBeInTheDocument();
-    expect(within(main).queryByRole("link", { name: "Pricing" })).toBeNull();
+    await userEvent.click(within(rail).getByRole("button", { name: /^6\s*Behind the scenes/ }));
+    expect(within(rail).getByRole("link", { name: "Price lists" })).toBeInTheDocument();
+    expect(within(rail).getByRole("link", { name: "Who can do what" })).toBeInTheDocument();
+    // This PC's settings exist only in the desktop app.
+    expect(within(rail).queryByRole("link", { name: "This PC" })).toBeNull();
 
-    const toggle = screen.getByRole("button", { name: "Menu" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    await userEvent.click(toggle);
-    expect(screen.getByRole("button", { name: "Close menu" })).toHaveAttribute("aria-expanded", "true");
-    await userEvent.click(within(main).getByRole("link", { name: "Sales" }));
-    expect(await screen.findByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(within(rail).getByRole("button", { name: /^1\s*Buy/ }));
+    expect(within(rail).queryByRole("link", { name: "Price lists" })).toBeInTheDocument();
+    expect(within(rail).getByRole("link", { name: "Suppliers" })).toBeInTheDocument();
   });
 
-  it("is right-to-left in Arabic", async () => {
+  it("is right-to-left in Arabic, with the rail still on the right", async () => {
     const { api } = shopApi({ signedIn: true });
     render(<App api={api} />);
     await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
@@ -267,8 +319,12 @@ describe("App shell", () => {
     await setLanguage("ar");
 
     expect(await screen.findByRole("heading", { name: "مرحبًا، Fatima Owner" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "لوحة التحكم" })).toBeInTheDocument();
+    const rail = screen.getByRole("navigation", { name: "كل الميزات" });
     expect(document.documentElement).toHaveAttribute("dir", "rtl");
+    // The row is laid out left to right so the rail stays on the right; each side keeps its own direction.
+    expect(rail.closest("[dir='ltr']")).not.toBeNull();
+    expect(screen.getByRole("main")).toHaveAttribute("dir", "rtl");
+    expect(rail.parentElement).toHaveAttribute("dir", "rtl");
   });
 });
 

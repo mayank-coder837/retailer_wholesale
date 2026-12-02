@@ -107,6 +107,6 @@ test("the chart of accounts opens in Arabic, right to left", async ({ page, requ
   await page.getByRole("button", { name: "Language" }).click();
   await page.goto("/#/accounts");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("link", { name: "المبيعات" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "كل الميزات" })).toBeVisible();
   await expect(page.getByRole("link", { name: "دليل الحسابات" })).toBeVisible();
 });
