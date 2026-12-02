@@ -1956,8 +1956,7 @@
       "title": "Sales documents"
     },
     "till": {
-      "title": "Open the till",
-      "desc": "Start a shift, sell fast at the counter, take cash or card, and close the day with a count."
+      "title": "Open the till"
     },
     "reminders": {
       "title": "Collection reminders"
@@ -2231,6 +2230,107 @@
       "nothing_overdue": "This customer has nothing overdue.",
       "reminder_stages_invalid": "Reminder days must be between 1 and 365, each once.",
       "messaging_unknown_provider": "The messaging service is not set up on this server."
+    }
+  },
+  "till": {
+    "title": "The till",
+    "intro": "Open a shift, ring up sales with cash and card, and close the shift with a cash count.",
+    "register": "Till",
+    "setup": {
+      "title": "Set up your first till",
+      "hint": "A till takes its stock from one warehouse, keeps cash in a cash account, and (optionally) takes card payments into a bank account.",
+      "name": "Name",
+      "code": "Code",
+      "warehouse": "Stock comes from",
+      "cashAccount": "Cash account",
+      "cardAccount": "Card payments go to",
+      "noCard": "This till takes no cards",
+      "create": "Create the till"
+    },
+    "open": {
+      "title": "Open a shift on {{name}}",
+      "hint": "Count the cash already in the drawer. This is the opening float.",
+      "float": "Opening float (AED)",
+      "button": "Open the shift"
+    },
+    "xreport": "Shift so far (X report)",
+    "shift": {
+      "opened": "opened {{when}}",
+      "sales": "Sales",
+      "total": "Total sold (AED)",
+      "cash": "Cash kept (AED)",
+      "card": "Card (AED)",
+      "changeGiven": "Change given (AED)",
+      "expectedCash": "Cash that should be in the drawer (AED)"
+    },
+    "search": {
+      "label": "Find an item",
+      "placeholder": "Name, SKU or scan a barcode",
+      "none": "No item matches that.",
+      "chooseVariant": "Choose the variant",
+      "addFailed": "That item could not be added. Check it has an active variant."
+    },
+    "cart": {
+      "title": "This sale",
+      "item": "Item",
+      "qty": "Qty",
+      "price": "Price (excl. VAT)",
+      "amount": "Amount",
+      "remove": "Remove",
+      "removeFor": "Remove {{item}}",
+      "qtyFor": "Quantity of {{item}}",
+      "priceFor": "Price of {{item}}",
+      "noPrice": "type a price",
+      "empty": "Nothing in this sale yet. Find an item above."
+    },
+    "net": "Subtotal",
+    "vat": "VAT",
+    "total": "Total",
+    "estimate": "Amounts here are an estimate; the posted invoice decides.",
+    "pay": {
+      "title": "Payment",
+      "cash": "Cash handed over (AED)",
+      "card": "Card (AED)",
+      "exact": "Exact",
+      "fullCard": "Full amount",
+      "owed": "Still to pay: AED {{amount}}",
+      "change": "Change: AED {{amount}}",
+      "cardTooMuch": "The card amount cannot be more than the total.",
+      "complete": "Complete the sale"
+    },
+    "receipt": {
+      "title": "Sale complete",
+      "invoice": "Invoice",
+      "change": "Give change: AED {{amount}}",
+      "newSale": "New sale"
+    },
+    "close": {
+      "start": "Close the shift",
+      "title": "Close the shift",
+      "hint": "Count the drawer and enter what is there now.",
+      "expected": "Should hold",
+      "counted": "Counted (AED)",
+      "button": "Close and save",
+      "cancel": "Not now",
+      "done": "Shift closed",
+      "exact": "The drawer is exactly right.",
+      "short": "The drawer is short by AED {{amount}}.",
+      "over": "The drawer is over by AED {{amount}}."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "pos_register_not_found": "This till no longer exists.",
+      "pos_shift_not_found": "This shift no longer exists.",
+      "pos_shift_already_open": "This till already has an open shift.",
+      "pos_shift_not_open": "This shift is closed.",
+      "pos_register_code_taken": "Another till already uses that code.",
+      "pos_register_account_invalid": "Pick a cash account for the drawer and a bank account for cards.",
+      "pos_no_card_account": "This till takes no cards.",
+      "pos_card_exceeds_total": "The card amount cannot be more than the total.",
+      "pos_underpaid": "The payment does not cover the total.",
+      "below_minimum_price": "A price is below the item's minimum price.",
+      "idempotency_key_reused": "That sale was already sent with different items. Start a new sale."
     }
   }
 }

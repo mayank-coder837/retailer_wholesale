@@ -1,0 +1,328 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { App } from "@/app";
+import { initI18n, setLanguage } from "@/i18n";
+import { shopApi } from "@/test/shop-api";
+
+const account = (id: string, code: string, name: string, type: string) => ({
+  id,
+  business_id: "b1",
+  code,
+  name_en: name,
+  name_ar: name,
+  parent_id: null,
+  account_type: type,
+  nature: "asset",
+  is_group: false,
+  is_system: false,
+  archived_at: null,
+});
+
+const REGISTER = {
+  id: "reg1",
+  business_id: "b1",
+  branch_id: "br1",
+  warehouse_id: "w1",
+  code: "T1",
+  name: "Till 1",
+  cash_account_id: "cash1",
+  card_account_id: "bank1",
+  walk_in_party_id: null,
+  archived_at: null,
+};
+
+const SHIFT = {
+  id: "sh1",
+  register_id: "reg1",
+  business_id: "b1",
+  opened_by: "u1",
+  opened_at: "2026-12-02T05:00:00Z",
+  opening_float: "100.0000",
+  status: "open",
+  closed_at: null,
+  closed_by: null,
+  expected_cash: null,
+  counted_cash: null,
+  difference: null,
+};
+
+const summary = (over: Record<string, unknown> = {}) => ({
+  shift: SHIFT,
+  sales: 3,
+  total: "260.0000",
+  cash: "160.0000",
+  card: "100.0000",
+  on_account: "0.0000",
+  change_given: "15.0000",
+  expected_cash: "260.0000",
+  ...over,
+});
+
+const PRODUCT = {
+  id: "p1",
+  sku: "TH-40",
+  name_en: "Cotton thread 40/2",
+  name_ar: "خيط قطن",
+  product_type: "stock",
+  base_unit: "roll",
+  category_id: null,
+  brand_id: null,
+  variant_count: 1,
+  archived_at: null,
+  sales_tax_code: null,
+  variants: [{ id: "v1", sku: "TH-40", values: [], custom_fields: {}, archived_at: null }],
+};
+
+const QUOTE = {
+  price: "10.0000",
+  price_source: "price_list:Retail",
+  source: "price_list",
+  source_name: "Retail",
+  converted: false,
+  min_price: null,
+  below_min: false,
+  may_go_below_min: true,
+  price_mode: "vat_exclusive",
+};
+
+function tillApi(overrides: Record<string, unknown> = {}) {
+  return shopApi({
+    signedIn: true,
+    "GET /pos/registers": { status: 200, body: [REGISTER] },
+    "GET /pos/registers/reg1/shift": { status: 200, body: summary() },
+    "GET /products": { status: 200, body: [PRODUCT] },
+    "GET /products/p1": { status: 200, body: PRODUCT },
+    "POST /pricing/quote": { status: 200, body: QUOTE },
+    ...overrides,
+  } as Parameters<typeof shopApi>[0]);
+}
+
+async function addThread() {
+  await userEvent.type(await screen.findByLabelText("Find an item"), "thread");
+  await userEvent.click(await screen.findByRole("button", { name: /Cotton thread 40\/2/ }));
+  await screen.findByTestId("cart-TH-40");
+}
+
+describe("The till", () => {
+  beforeAll(async () => {
+    await initI18n();
+  });
+
+  beforeEach(async () => {
+    await setLanguage("en");
+    window.location.hash = "#/till";
+  });
+
+  it("sets up the first till from a warehouse and a cash account", async () => {
+    const { api, calls } = tillApi({
+      "GET /pos/registers": { status: 200, body: [] },
+      "GET /businesses/b1/branches": {
+        status: 200,
+        body: [{ id: "br1", business_id: "b1", code: "HO", name_en: "Head office", name_ar: "الرئيسي" }],
+      },
+      "GET /branches/br1/warehouses": {
+        status: 200,
+        body: [
+          {
+            id: "w1",
+            business_id: "b1",
+            branch_id: "br1",
+            code: "MAIN",
+            name_en: "Main",
+            name_ar: "الرئيسي",
+          },
+        ],
+      },
+      "GET /accounts": {
+        status: 200,
+        body: [account("cash1", "1100", "Cash", "cash"), account("bank1", "1150", "Bank", "bank")],
+      },
+      "POST /pos/registers": { status: 201, body: REGISTER },
+    });
+    render(<App api={api} />);
+
+    await screen.findByRole("option", { name: "1100 · Cash" });
+    await userEvent.selectOptions(screen.getByLabelText("Card payments go to"), "bank1");
+    await userEvent.click(screen.getByRole("button", { name: "Create the till" }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "POST" && c.path === "/pos/registers")?.body).toEqual({
+        business_id: "b1",
+        branch_id: "br1",
+        warehouse_id: "w1",
+        code: "T1",
+        name: "Till 1",
+        cash_account_id: "cash1",
+        card_account_id: "bank1",
+      }),
+    );
+  });
+
+  it("opens a shift with the cash already in the drawer", async () => {
+    const { api, calls } = tillApi({
+      "GET /pos/registers/reg1/shift": { status: 200, body: null },
+      "POST /pos/shifts": { status: 201, body: SHIFT },
+    });
+    render(<App api={api} />);
+
+    await userEvent.type(await screen.findByLabelText("Opening float (AED)"), "100");
+    await userEvent.click(screen.getByRole("button", { name: "Open the shift" }));
+
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "POST" && c.path === "/pos/shifts")?.body).toEqual({
+        register_id: "reg1",
+        opening_float: "100",
+      }),
+    );
+  });
+
+  it("shows the running X report for the open shift", async () => {
+    const { api } = tillApi();
+    render(<App api={api} />);
+
+    expect(await screen.findByTestId("x-sales")).toHaveTextContent("3");
+    expect(screen.getByTestId("x-total")).toHaveTextContent("260.00");
+    expect(screen.getByTestId("x-expectedCash")).toHaveTextContent("260.00");
+  });
+
+  it("rings up a sale: price from the engine, VAT per line, change, one retry key", async () => {
+    const sale = {
+      id: "s1",
+      invoice_id: "i1",
+      invoice_number: "INV-2026-00500",
+      total: "21.0000",
+      tax_total: "1.0000",
+      cash_applied: "21.0000",
+      card_applied: "0.0000",
+      on_account: "0.0000",
+      change_given: "9.0000",
+      receipts: [],
+      warnings: [],
+    };
+    const { api, calls } = tillApi({ "POST /pos/sales": { status: 201, body: sale } });
+    render(<App api={api} />);
+
+    await addThread();
+    const qty = screen.getByLabelText("Quantity of Cotton thread 40/2");
+    await userEvent.clear(qty);
+    await userEvent.type(qty, "2");
+
+    // 2 x 10.00 = 20.00 + 5% VAT 1.00 = 21.00
+    await waitFor(() => expect(screen.getByTestId("till-total")).toHaveTextContent("21.00"));
+    await userEvent.type(screen.getByLabelText("Cash handed over (AED)"), "30");
+    expect(screen.getByRole("status")).toHaveTextContent("Change: AED 9.00");
+
+    await userEvent.click(screen.getByRole("button", { name: "Complete the sale" }));
+
+    await waitFor(() => expect(calls.some((c) => c.path === "/pos/sales")).toBe(true));
+    const posted = calls.find((c) => c.path === "/pos/sales")!;
+    expect(posted.body).toEqual({
+      shift_id: "sh1",
+      price_mode: "vat_exclusive",
+      lines: [{ variant_id: "v1", unit: "roll", qty: "2", unit_price: "10" }],
+      tenders: [{ method: "cash", amount: "30.00" }],
+    });
+    expect(posted.idempotencyKey).toMatch(/.{8,}/);
+    expect(await screen.findByTestId("change-due")).toHaveTextContent("Give change: AED 9.00");
+    expect(screen.getByText("INV-2026-00500")).toBeInTheDocument();
+  });
+
+  it("will not complete a sale until it is paid in full, and refuses too much on card", async () => {
+    const { api } = tillApi();
+    render(<App api={api} />);
+
+    await addThread();
+    await waitFor(() => expect(screen.getByTestId("till-total")).toHaveTextContent("10.50"));
+    const complete = screen.getByRole("button", { name: "Complete the sale" });
+    expect(complete).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText("Cash handed over (AED)"), "5");
+    expect(screen.getByRole("status")).toHaveTextContent("Still to pay: AED 5.50");
+    expect(complete).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText("Card (AED)"), "20");
+    expect(screen.getByText("The card amount cannot be more than the total.")).toBeInTheDocument();
+    expect(complete).toBeDisabled();
+  });
+
+  it("uses a typed price when the engine has none", async () => {
+    const { api } = tillApi({
+      "POST /pricing/quote": { status: 200, body: { ...QUOTE, price: null } },
+    });
+    render(<App api={api} />);
+
+    await addThread();
+    expect(screen.getByTestId("till-total")).toHaveTextContent("—");
+    await userEvent.type(screen.getByLabelText("Price of Cotton thread 40/2"), "8");
+
+    await waitFor(() => expect(screen.getByTestId("till-total")).toHaveTextContent("8.40"));
+  });
+
+  it("shows the server's reason when a sale is refused", async () => {
+    const { api } = tillApi({
+      "POST /pos/sales": { status: 422, body: { code: "pos_underpaid" } },
+    });
+    render(<App api={api} />);
+
+    await addThread();
+    await waitFor(() => expect(screen.getByTestId("till-total")).toHaveTextContent("10.50"));
+    await userEvent.click(screen.getByRole("button", { name: "Exact" }));
+    await userEvent.click(screen.getByRole("button", { name: "Complete the sale" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("The payment does not cover the total.");
+  });
+
+  it("closes the shift with a count and says how far the drawer is off", async () => {
+    const closed = {
+      ...summary(),
+      shift: { ...SHIFT, status: "closed", counted_cash: "255.0000", difference: "-5.0000" },
+    };
+    const { api, calls } = tillApi({ "POST /pos/shifts/sh1/close": { status: 200, body: closed } });
+    render(<App api={api} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Close the shift" }));
+    await userEvent.type(screen.getByLabelText("Counted (AED)"), "255");
+    await userEvent.click(screen.getByRole("button", { name: "Close and save" }));
+
+    expect(await screen.findByText("The drawer is short by AED 5.00.")).toBeInTheDocument();
+    expect(calls.find((c) => c.path === "/pos/shifts/sh1/close")?.body).toEqual({ counted_cash: "255" });
+  });
+
+  it("keeps the closing result on screen once the till has no open shift", async () => {
+    let isOpen = true;
+    const closed = {
+      ...summary(),
+      shift: { ...SHIFT, status: "closed", counted_cash: "255.0000", difference: "-5.0000" },
+    };
+    const { api } = tillApi({
+      "GET /pos/registers/reg1/shift": () => ({ status: 200, body: isOpen ? summary() : null }),
+      "POST /pos/shifts/sh1/close": () => {
+        isOpen = false;
+        return { status: 200, body: closed };
+      },
+    });
+    render(<App api={api} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Close the shift" }));
+    await userEvent.type(screen.getByLabelText("Counted (AED)"), "255");
+    await userEvent.click(screen.getByRole("button", { name: "Close and save" }));
+
+    // The shift is gone, so a new one can be opened, and the result of the last one is still shown.
+    expect(await screen.findByRole("button", { name: "Open the shift" })).toBeInTheDocument();
+    expect(screen.getByText("The drawer is short by AED 5.00.")).toBeInTheDocument();
+  });
+
+  it("works in Arabic", async () => {
+    await setLanguage("ar");
+    const { api } = tillApi();
+    render(<App api={api} />);
+
+    expect(await screen.findByRole("heading", { name: "الصندوق" })).toBeInTheDocument();
+    expect(await screen.findByLabelText("ابحث عن صنف")).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("main")).getByRole("button", { name: "إغلاق الوردية" }),
+    ).toBeInTheDocument();
+  });
+});

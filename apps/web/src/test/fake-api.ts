@@ -6,6 +6,7 @@ export interface Recorded {
   query: string;
   body: unknown;
   authorization: string | null;
+  idempotencyKey: string | null;
 }
 
 type Handler = (body: unknown) => { status: number; body: unknown };
@@ -43,6 +44,7 @@ export function fakeApi(routes: Record<string, Handler | { status: number; body:
       query: url.search,
       body,
       authorization: input.headers.get("Authorization"),
+      idempotencyKey: input.headers.get("Idempotency-Key"),
     });
     const route = routes[`${input.method} ${url.pathname}`];
     const answer =
