@@ -2013,8 +2013,7 @@
       "title": "أعمار الذمم"
     },
     "bankMatching": {
-      "title": "مطابقة البنك",
-      "desc": "مطابقة سطور كشف البنك مع دفاترك ليتطابق رصيد البنك."
+      "title": "مطابقة البنك"
     },
     "dayBook": {
       "title": "دفتر اليومية"
@@ -2169,6 +2168,63 @@
       "stock_count_not_open": "هذا الجرد منتهٍ أو ملغى بالفعل.",
       "warehouse_not_in_branch": "هذا المستودع لا يتبع الفرع.",
       "count_line_not_in_count": "هناك سطر لا يتبع هذا الجرد."
+    }
+  },
+  "bank": {
+    "title": "مطابقة البنك",
+    "intro": "أدخل كشف حساب البنك وطابق كل سطر مع ما في الدفاتر ليتفق رصيد البنك مع الدفاتر.",
+    "noAccounts": "لا يوجد حساب بنكي بعد. أضف واحدا في دليل الحسابات أولا.",
+    "account": "الحساب البنكي",
+    "reconciliation": "هل يتفق البنك مع الدفاتر؟",
+    "reconciled": "متفق",
+    "notReconciled": "توجد فروقات",
+    "statementClosing": "الرصيد الختامي في الكشف",
+    "bookBalance": "الرصيد في الدفاتر",
+    "adjustedBank": "البنك بعد التسوية",
+    "adjustedBook": "الدفاتر بعد التسوية",
+    "difference": "الفرق",
+    "unmatchedNote": "غير مسجل في الدفاتر بعد: {{bank}} درهم. غير ظاهر في البنك بعد: {{books}} درهم.",
+    "import": "استيراد كشف حساب",
+    "importHint": "ملف CSV أو Excel فيه تاريخ ومبلغ (أو عمودا مدين ودائن) ووصف ومرجع اختياريان. المبلغ الخارج بالسالب.",
+    "file": "ملف الكشف",
+    "opening": "الرصيد الافتتاحي (اختياري)",
+    "closing": "الرصيد الختامي (اختياري)",
+    "importButton": "استيراد الكشف",
+    "imported": "تمت قراءة {{lines}} سطرا، و{{duplicates}} مستورد سابقا، و{{matched}} طُوبق مع الدفاتر.",
+    "statements": "الكشوف",
+    "noStatements": "لم يُستورد كشف لهذا الحساب بعد.",
+    "openLines_zero": "كل الأسطر مطابقة",
+    "openLines_one": "سطر واحد غير مطابق بعد",
+    "openLines_two": "سطران غير مطابقين بعد",
+    "openLines_few": "{{count}} أسطر غير مطابقة بعد",
+    "openLines_many": "{{count}} سطرا غير مطابق بعد",
+    "openLines_other": "{{count}} سطر غير مطابق بعد",
+    "autoMatch": "مطابقة تلقائية",
+    "autoMatched_zero": "لم يُطابق أي سطر",
+    "autoMatched_one": "طُوبق سطر واحد",
+    "autoMatched_two": "طُوبق سطران",
+    "autoMatched_few": "طُوبقت {{count}} أسطر",
+    "autoMatched_many": "طُوبق {{count}} سطرا",
+    "autoMatched_other": "طُوبق {{count}} سطر",
+    "date": "التاريخ",
+    "line": "سطر الكشف",
+    "amount": "المبلغ (درهم)",
+    "match": "المطابقة",
+    "matched": "مطابق",
+    "unmatch": "تراجع",
+    "nothingToMatch": "لا يوجد في الدفاتر بهذا المبلغ",
+    "matchWith": "قيد الدفاتر لسطر الكشف بتاريخ {{date}}",
+    "matchButton": "طابق",
+    "errors": {
+      "generic": "حدث خطأ ما. حاول مرة أخرى.",
+      "permission_denied": "ليست لديك صلاحية لفعل ذلك.",
+      "not_a_bank_account": "هذا الحساب ليس حسابا بنكيا.",
+      "bank_statement_not_found": "لم يعد هذا الكشف موجودا.",
+      "bank_statement_line_not_found": "لم يعد سطر الكشف هذا موجودا.",
+      "bank_line_already_matched": "هذا السطر مطابق بالفعل.",
+      "bank_match_amounts_differ": "المبلغان مختلفان فلا يمكن مطابقتهما.",
+      "bank_match_wrong_account": "هذا القيد يتبع حسابا بنكيا آخر.",
+      "bank_statement_unreadable": "تعذرت قراءة الملف. تأكد أن فيه عمود تاريخ وعمود مبلغ."
     }
   }
 }

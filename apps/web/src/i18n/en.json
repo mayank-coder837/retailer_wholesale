@@ -1981,8 +1981,7 @@
       "title": "Ageing"
     },
     "bankMatching": {
-      "title": "Bank matching",
-      "desc": "Match bank statement lines to your books so the bank balance agrees."
+      "title": "Bank matching"
     },
     "dayBook": {
       "title": "Day book"
@@ -2137,6 +2136,55 @@
       "stock_count_not_open": "This count is already finished or cancelled.",
       "warehouse_not_in_branch": "That warehouse does not belong to the branch.",
       "count_line_not_in_count": "A line does not belong to this count."
+    }
+  },
+  "bank": {
+    "title": "Bank matching",
+    "intro": "Bring in a bank statement and match each line to what is in the books, so the bank balance and the books agree.",
+    "noAccounts": "There is no bank account yet. Add one in the chart of accounts first.",
+    "account": "Bank account",
+    "reconciliation": "Does the bank agree with the books?",
+    "reconciled": "Agrees",
+    "notReconciled": "Differences left",
+    "statementClosing": "Statement closing balance",
+    "bookBalance": "Balance in the books",
+    "adjustedBank": "Bank, adjusted",
+    "adjustedBook": "Books, adjusted",
+    "difference": "Difference",
+    "unmatchedNote": "Not yet in the books: AED {{bank}}. Not yet in the bank: AED {{books}}.",
+    "import": "Import a statement",
+    "importHint": "A CSV or Excel file with a date, an amount (or debit and credit columns), and optionally a description and reference. Money out is negative.",
+    "file": "Statement file",
+    "opening": "Opening balance (optional)",
+    "closing": "Closing balance (optional)",
+    "importButton": "Import statement",
+    "imported": "{{lines}} lines read, {{duplicates}} already imported before, {{matched}} matched to the books.",
+    "statements": "Statements",
+    "noStatements": "No statement imported for this account yet.",
+    "openLines_one": "{{count}} line is not matched yet",
+    "openLines_other": "{{count}} lines are not matched yet",
+    "autoMatch": "Match automatically",
+    "autoMatched_one": "{{count}} line matched",
+    "autoMatched_other": "{{count}} lines matched",
+    "date": "Date",
+    "line": "Statement line",
+    "amount": "Amount (AED)",
+    "match": "Match",
+    "matched": "Matched",
+    "unmatch": "Undo",
+    "nothingToMatch": "Nothing in the books with this amount",
+    "matchWith": "Book entry for the statement line of {{date}}",
+    "matchButton": "Match",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "not_a_bank_account": "That account is not a bank account.",
+      "bank_statement_not_found": "This statement no longer exists.",
+      "bank_statement_line_not_found": "This statement line no longer exists.",
+      "bank_line_already_matched": "This line is already matched.",
+      "bank_match_amounts_differ": "The amounts are different, so they cannot be matched.",
+      "bank_match_wrong_account": "That entry belongs to a different bank account.",
+      "bank_statement_unreadable": "The file could not be read. Check it has a date and an amount column."
     }
   }
 }

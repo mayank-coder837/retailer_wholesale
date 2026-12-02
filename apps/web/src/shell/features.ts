@@ -87,7 +87,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { id: "cheques", icon: "cheque", target: { to: "/accounts/cheques" } },
       { id: "journal", icon: "journal", target: { to: "/vouchers/$kind", kind: "journal" } },
       { id: "ageing", icon: "trend", target: { to: "/accounts/ageing" } },
-      { id: "bankMatching", icon: "bank" },
+      { id: "bankMatching", icon: "bank", target: { to: "/bank" } },
     ],
   },
   {

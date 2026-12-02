@@ -39,6 +39,7 @@ import { SalesEntryRoute } from "@/routes/sales/sales-entry";
 import { SalesPage } from "@/routes/sales/sales";
 import { DashboardPage } from "@/routes/dashboard";
 import { ApprovalsPage } from "@/routes/approvals/approvals";
+import { BankPage } from "@/routes/bank/bank";
 import { CountSheetPage } from "@/routes/counting/count-sheet";
 import { StockCountsPage } from "@/routes/counting/counts";
 import { SoonPage } from "@/routes/soon";
@@ -70,6 +71,11 @@ const dashboardRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/dashboard",
   component: DashboardPage,
+});
+const bankRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/bank",
+  component: BankPage,
 });
 const stockCountsRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -319,6 +325,7 @@ const routeTree = rootRoute.addChildren([
   appRoute.addChildren([
     dashboardRoute,
     approvalsRoute,
+    bankRoute,
     stockCountsRoute,
     stockCountRoute,
     soonRoute,
