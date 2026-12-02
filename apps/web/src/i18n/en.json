@@ -1926,8 +1926,7 @@
       "title": "All purchases"
     },
     "approvals": {
-      "title": "Approvals",
-      "desc": "Documents waiting for a manager: big discounts, large orders and stock fixes."
+      "title": "Approvals"
     },
     "items": {
       "title": "Items",
@@ -2035,5 +2034,71 @@
     "back": "Back to home",
     "unknown": "That screen does not exist.",
     "note": "This screen is in the build plan and is not available yet. Everything else in the list works today."
+  },
+  "approvals": {
+    "title": "Approvals",
+    "intro": "Documents that wait for a manager before they can be posted, and the rules that decide which ones wait.",
+    "inbox": "Approval requests",
+    "filter": "Show",
+    "filters": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "none": {
+      "pending": "Nothing is waiting for approval.",
+      "approved": "No approved requests yet.",
+      "rejected": "No rejected requests.",
+      "all": "No approval requests yet."
+    },
+    "asked": "Asked {{when}}",
+    "statuses": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "reason": "Reason",
+    "reasonLabel": "Reason (optional)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rules": "Approval rules",
+    "rulesIntro": "A document whose total is above the amount waits for approval. One rule per kind of document.",
+    "noRules": "No rules yet: nothing waits for approval.",
+    "above": "Above AED {{amount}}",
+    "selfOk": "The person who asked may approve",
+    "selfNo": "Someone else must approve",
+    "remove": "Remove",
+    "removeRule": "Remove the rule for {{type}}",
+    "addRule": "Add or change a rule",
+    "docType": "Kind of document",
+    "threshold": "Needs approval above (AED)",
+    "allowSelf": "The person who asked may approve",
+    "saveRule": "Save rule",
+    "docTypes": {
+      "quotation": "Quotation",
+      "sales_order": "Sales order",
+      "delivery_note": "Delivery note",
+      "sales_invoice": "Sales invoice",
+      "sales_return": "Sales return",
+      "purchase_order": "Purchase order",
+      "goods_receipt": "Goods receipt",
+      "purchase_bill": "Purchase bill",
+      "purchase_return": "Purchase return",
+      "stock_adjustment": "Stock adjustment",
+      "payment": "Payment voucher",
+      "expense": "Expense voucher"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "cannot_approve_own_request": "Someone else must approve this request.",
+      "approval_request_not_pending": "This request has already been answered.",
+      "approval_request_not_found": "This request no longer exists.",
+      "approval_reason_required": "Give a reason when you reject a request.",
+      "approval_draft_changed": "The draft changed after it was sent for approval. Ask again.",
+      "no_approval_needed": "No rule asks approval for this document.",
+      "approval_not_a_draft": "Only a draft can be sent for approval."
+    }
   }
 }

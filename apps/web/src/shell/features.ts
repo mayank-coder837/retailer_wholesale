@@ -40,7 +40,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       { id: "purchaseReturn", icon: "back", target: { to: "/purchases/new/$kind", kind: "purchase_return" } },
       { id: "purchaseList", icon: "truck", target: { to: "/purchases" } },
-      { id: "approvals", icon: "shield" },
+      { id: "approvals", icon: "shield", target: { to: "/approvals" } },
     ],
   },
   {
