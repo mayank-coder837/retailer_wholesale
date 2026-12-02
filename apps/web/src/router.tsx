@@ -42,6 +42,7 @@ import { ApprovalsPage } from "@/routes/approvals/approvals";
 import { BankPage } from "@/routes/bank/bank";
 import { CountSheetPage } from "@/routes/counting/count-sheet";
 import { StockCountsPage } from "@/routes/counting/counts";
+import { RemindersPage } from "@/routes/reminders/reminders";
 import { SoonPage } from "@/routes/soon";
 import { IndexRedirect } from "@/routes/index-redirect";
 import { StockDocumentsPage } from "@/routes/inventory/documents";
@@ -71,6 +72,11 @@ const dashboardRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/dashboard",
   component: DashboardPage,
+});
+const remindersRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reminders",
+  component: RemindersPage,
 });
 const bankRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -325,6 +331,7 @@ const routeTree = rootRoute.addChildren([
   appRoute.addChildren([
     dashboardRoute,
     approvalsRoute,
+    remindersRoute,
     bankRoute,
     stockCountsRoute,
     stockCountRoute,

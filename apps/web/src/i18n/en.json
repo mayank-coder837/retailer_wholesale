@@ -1960,8 +1960,7 @@
       "desc": "Start a shift, sell fast at the counter, take cash or card, and close the day with a count."
     },
     "reminders": {
-      "title": "Collection reminders",
-      "desc": "Send polite payment reminders by WhatsApp or e-mail to customers with overdue invoices."
+      "title": "Collection reminders"
     },
     "receipt": {
       "title": "Receipts",
@@ -2185,6 +2184,53 @@
       "bank_match_amounts_differ": "The amounts are different, so they cannot be matched.",
       "bank_match_wrong_account": "That entry belongs to a different bank account.",
       "bank_statement_unreadable": "The file could not be read. Check it has a date and an amount column."
+    }
+  },
+  "reminders": {
+    "title": "Collection reminders",
+    "intro": "Remind customers with overdue invoices, on the days you choose, once for each stage.",
+    "recordingNote": "Messages are recorded here until a WhatsApp or e-mail service is connected.",
+    "policy": "When to remind",
+    "enabled": "Send reminders automatically",
+    "stages": "Days after the due date",
+    "stagesHint": "Enter up to 8 different days between 1 and 365, such as 1, 7, 14, 30.",
+    "channel": "Send by",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "language": "Message language",
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "minAmount": "Skip below (AED)",
+    "save": "Save settings",
+    "saved": "Saved.",
+    "run": "Run the reminders",
+    "runHint": "Each customer who reaches a new stage is reminded once. Running it again does not repeat a reminder.",
+    "runNow": "Run reminders now",
+    "runResult": "{{sent}} reminded, {{already}} already reminded at this stage, {{notDue}} not due yet, {{skipped}} without a number or address, {{failed}} failed.",
+    "sendOne": "Remind one customer now",
+    "customer": "Customer",
+    "sendNow": "Send a reminder now",
+    "sentTo": "Reminder recorded for AED {{amount}} overdue.",
+    "history": "What was sent",
+    "noHistory": "No reminders yet.",
+    "customerUnknown": "A customer",
+    "automatic": "Automatic",
+    "manual": "Sent by hand",
+    "statuses": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "nothing_overdue": "This customer has nothing overdue.",
+      "reminder_stages_invalid": "Reminder days must be between 1 and 365, each once.",
+      "messaging_unknown_provider": "The messaging service is not set up on this server."
     }
   }
 }

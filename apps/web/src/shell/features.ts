@@ -75,7 +75,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       },
       { id: "salesList", icon: "history", target: { to: "/sales" } },
       { id: "till", icon: "till" },
-      { id: "reminders", icon: "bell" },
+      { id: "reminders", icon: "bell", target: { to: "/reminders" } },
     ],
   },
   {
