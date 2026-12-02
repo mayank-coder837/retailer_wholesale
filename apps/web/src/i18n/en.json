@@ -1942,8 +1942,7 @@
       "title": "Branch transfers"
     },
     "stockCount": {
-      "title": "Stock count",
-      "desc": "Count the shelves, review the differences and post the fix after approval."
+      "title": "Stock count"
     },
     "barcodeLabels": {
       "title": "Barcode labels",
@@ -2099,6 +2098,45 @@
       "approval_draft_changed": "The draft changed after it was sent for approval. Ask again.",
       "no_approval_needed": "No rule asks approval for this document.",
       "approval_not_a_draft": "Only a draft can be sent for approval."
+    }
+  },
+  "counting": {
+    "title": "Stock counts",
+    "intro": "Count a warehouse against the books. The differences become a draft stock adjustment when you finish.",
+    "start": "Start a count",
+    "warehouse": "Warehouse",
+    "date": "Count date",
+    "note": "Note (optional)",
+    "list": "Counts",
+    "none": "No counts yet.",
+    "countOf": "Count of {{date}}",
+    "back": "All counts",
+    "statuses": {
+      "open": "Counting",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "item": "Item",
+    "books": "In the books",
+    "counted": "Counted",
+    "difference": "Difference",
+    "countedFor": "Counted quantity of {{item}}",
+    "save": "Save counts",
+    "saveFirst": "Save the quantities you typed before you finish.",
+    "uncounted": "Items nobody counted",
+    "skip": "Leave them as they are",
+    "zero": "Treat them as none left",
+    "finish": "Finish and make the adjustment",
+    "cancel": "Cancel this count",
+    "adjustment": "The differences are in a draft stock adjustment.",
+    "openAdjustment": "Open the adjustment",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "stock_count_not_found": "This count no longer exists.",
+      "stock_count_not_open": "This count is already finished or cancelled.",
+      "warehouse_not_in_branch": "That warehouse does not belong to the branch.",
+      "count_line_not_in_count": "A line does not belong to this count."
     }
   }
 }

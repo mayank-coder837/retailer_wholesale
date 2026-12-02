@@ -59,7 +59,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
         icon: "transfer",
         target: { to: "/inventory/documents/new/$kind", kind: "stock_transfer" },
       },
-      { id: "stockCount", icon: "count" },
+      { id: "stockCount", icon: "count", target: { to: "/stock-counts" } },
       { id: "barcodeLabels", icon: "barcode" },
     ],
   },

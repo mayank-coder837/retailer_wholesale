@@ -38,7 +38,7 @@ adapter must be live and tested by early 2027; the provider choice is a founder 
 | B2 | POS sale screen | Barcode scan or search, quantity keys, split tender, hold and recall, receipt print, X and Z reports, shift open and close, offline queue | L |
 | B3 | Approvals inbox | Waiting list, approve or reject with reason, the rules screen | M (DONE 2026-12-02: `/approvals`, linked from the rail; unit-tested, not yet clicked through against the real API) |
 | B4 | Bank reconciliation | Import statement, suggested matches, manual match, reconciled-to-date report | M |
-| B5 | Stock count and reorder | Count sheets on screen and by handheld scan, variance review, reorder list to a draft PO | M |
+| B5 | Stock count and reorder | Count sheets on screen and by handheld scan, variance review, reorder list to a draft PO | M (stock count DONE 2026-12-02: `/stock-counts` list, sheet, finish into a draft adjustment, cancel; checked against the real API. Still to do: handheld scan, the reorder levels and suggestions screen) |
 | B6 | E-invoice status | Status list, resend, rejection reasons | S |
 | B7 | Reminders and statements | Policy screen, staged run review, send, history | M |
 | B8 | Cost centres and sync conflicts | Tag on entry, profit by centre, conflict list with restore | S |

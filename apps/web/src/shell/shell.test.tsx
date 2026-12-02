@@ -95,9 +95,12 @@ describe("App shell", () => {
     // A feature that is not built yet still has somewhere to go, and says so.
     expect(
       within(rail)
-        .getByRole("link", { name: /Stock count/ })
+        .getByRole("link", { name: /Barcode labels/ })
         .getAttribute("href"),
-    ).toMatch(/\/soon\/stockCount$/);
+    ).toMatch(/\/soon\/barcodeLabels$/);
+    expect(within(rail).getByRole("link", { name: "Stock count" }).getAttribute("href")).toMatch(
+      /\/stock-counts$/,
+    );
     await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Stock/ }));
     expect(within(rail).queryByRole("link", { name: "Stock on hand" })).toBeNull();
   });
