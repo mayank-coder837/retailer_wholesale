@@ -13,7 +13,7 @@ installer. Push after every change; one pull request at the end. Questions that 
    2. Sell to a named customer on account: pick a customer; whatever is not paid stays as their bill.
    3. Receipt printing and the Z report printout: print-only layouts (80 mm roll) through the system print dialog.
    4. Hold and recall: a held sale is kept on the server for the shift (table `pos_held_sale`, migration 0033), so any
-      PC at the branch can recall it.
+      the cashier can serve the next customer and recall it later.
    5. Returns at the till: a sales return against an invoice number, refunded in cash from the till (or card).
    6. Offline queue: a sale rung up while the API is unreachable is queued on this PC with its idempotency key and
       sent when the connection is back; the cashier sees how many are waiting.

@@ -17,23 +17,13 @@ import {
   type CartLine,
 } from "@/routes/pos/pos-math";
 import { useParties } from "@/routes/parties/queries";
+import { loadHeld, saveHeld, type CartItem, type HeldSale } from "@/routes/pos/held-sales";
 import { ReceiptSlip, type SlipLine } from "@/routes/pos/slips";
 import { useSell, type PosSale, type Product, type Quote } from "@/routes/pos/queries";
 import { useCodeInfo } from "@/routes/tax/tax";
 import { useBusiness } from "@/shell/use-business";
 
-type Line = {
-  id: number;
-  variantId: string;
-  sku: string;
-  nameEn: string;
-  nameAr: string;
-  unit: string;
-  taxCode: string;
-  qty: string;
-  /** What the cashier typed; until then the price comes from the pricing engine. */
-  priceTyped: string | null;
-};
+type Line = CartItem;
 
 /** "12.5000" shows as "12.5". */
 function trim(value: string): string {
@@ -73,6 +63,7 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
   const [addError, setAddError] = useState(false);
   const [customer, setCustomer] = useState<{ id: string; nameEn: string; nameAr: string } | null>(null);
   const [cq, setCq] = useState("");
+  const [held, setHeld] = useState<HeldSale[]>(() => loadHeld(shiftId));
   const customers = useParties(cq.trim(), "customer");
   const nextId = useRef(1);
   const key = useRef(newKey());
@@ -207,6 +198,30 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
     );
   }
 
+  function updateHeld(next: HeldSale[]) {
+    setHeld(next);
+    saveHeld(shiftId, next);
+  }
+
+  /** Sets the cart aside and clears the screen for the next customer. */
+  function hold() {
+    if (lines.length === 0) return;
+    updateHeld([...held, { id: newKey(), at: new Date().toISOString(), lines, customer }]);
+    setLines([]);
+    setCustomer(null);
+    setCash("");
+    setCard("");
+    setQ("");
+    key.current = newKey();
+  }
+
+  function recall(h: HeldSale) {
+    nextId.current = Math.max(nextId.current, ...h.lines.map((l) => l.id + 1));
+    setLines(h.lines);
+    setCustomer(h.customer);
+    updateHeld(held.filter((x) => x.id !== h.id));
+  }
+
   function newSale() {
     setRung(null);
     setLines([]);
@@ -335,6 +350,50 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
             </div>
           )}
         </div>
+
+        {held.length > 0 && (
+          <div
+            role="group"
+            aria-label={t("till.held.title")}
+            className="flex flex-col gap-2 rounded-[1.25rem] border-[1.5px] bg-card p-4"
+          >
+            <h3 className="text-sm font-semibold">{t("till.held.title", { count: held.length })}</h3>
+            <ul className="flex list-none flex-col gap-2 p-0">
+              {held.map((h) => (
+                <li key={h.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <span>
+                    {new Intl.DateTimeFormat(i18n.language, {
+                      timeStyle: "short",
+                      timeZone: "Asia/Dubai",
+                    }).format(new Date(h.at))}{" "}
+                    · {t("till.held.items", { count: h.lines.length })}
+                    {h.customer && ` · ${i18n.language === "ar" ? h.customer.nameAr : h.customer.nameEn}`}
+                  </span>
+                  <span className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={lines.length > 0}
+                      title={lines.length > 0 ? t("till.held.cartNotEmpty") : undefined}
+                      onClick={() => recall(h)}
+                    >
+                      {t("till.held.recall")}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => updateHeld(held.filter((x) => x.id !== h.id))}
+                    >
+                      {t("till.held.discard")}
+                    </Button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className="overflow-x-auto rounded-[1.25rem] border-[1.5px] bg-card">
           <table className="w-full min-w-[30rem] border-collapse text-sm">
@@ -547,6 +606,9 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
         )}
         <Button size="lg" disabled={!canSell} onClick={ring}>
           {t("till.pay.complete")}
+        </Button>
+        <Button type="button" variant="outline" disabled={lines.length === 0} onClick={hold}>
+          {t("till.held.hold")}
         </Button>
       </section>
     </div>

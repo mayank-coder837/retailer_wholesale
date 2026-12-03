@@ -2394,6 +2394,15 @@
       "difference": "الفرق",
       "printReceipt": "طباعة الإيصال",
       "printZ": "طباعة تقرير Z"
+    },
+    "held": {
+      "hold": "تعليق هذا البيع",
+      "title": "مبيعات معلّقة ({{count}})",
+      "items_one": "{{count}} صنف",
+      "items_other": "{{count}} أصناف",
+      "recall": "استرجاع",
+      "discard": "حذف",
+      "cartNotEmpty": "أنهِ البيع الحالي أو علّقه أولاً."
     }
   }
 }

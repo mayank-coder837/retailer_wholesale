@@ -333,6 +333,21 @@ describe("The till", () => {
     print.mockRestore();
   });
 
+  it("holds a sale for the next customer and recalls it later", async () => {
+    localStorage.clear();
+    const { api } = tillApi();
+    render(<App api={api} />);
+
+    await addThread();
+    await userEvent.click(screen.getByRole("button", { name: "Hold this sale" }));
+    expect(screen.queryByTestId("cart-TH-40")).not.toBeInTheDocument();
+    expect(screen.getByRole("group", { name: /Held sales/ })).toHaveTextContent("1 item");
+
+    await userEvent.click(screen.getByRole("button", { name: "Recall" }));
+    expect(await screen.findByTestId("cart-TH-40")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: /Held sales/ })).not.toBeInTheDocument();
+  });
+
   it("will not complete a sale until it is paid in full, and refuses too much on card", async () => {
     const { api } = tillApi();
     render(<App api={api} />);

@@ -2354,6 +2354,15 @@
       "difference": "Difference",
       "printReceipt": "Print receipt",
       "printZ": "Print Z report"
+    },
+    "held": {
+      "hold": "Hold this sale",
+      "title": "Held sales ({{count}})",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "recall": "Recall",
+      "discard": "Discard",
+      "cartNotEmpty": "Finish or hold the current sale first."
     }
   }
 }
