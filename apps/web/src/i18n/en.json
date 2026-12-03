@@ -2297,7 +2297,8 @@
       "change": "Change: AED {{amount}}",
       "cardTooMuch": "The card amount cannot be more than the total.",
       "complete": "Complete the sale",
-      "onAccount": "On account: AED {{amount}}"
+      "onAccount": "On account: AED {{amount}}",
+      "onAccountLabel": "On account"
     },
     "receipt": {
       "title": "Sale complete",
@@ -2341,6 +2342,18 @@
       "walkIn": "No customer: a walk-in sale, paid in full.",
       "selling": "Selling to",
       "clear": "Change"
+    },
+    "slip": {
+      "receipt": "Receipt",
+      "zReport": "Z report: end of shift",
+      "change": "Change",
+      "thanks": "Thank you",
+      "opened": "Opened",
+      "closed": "Closed",
+      "float": "Opening float",
+      "difference": "Difference",
+      "printReceipt": "Print receipt",
+      "printZ": "Print Z report"
     }
   }
 }

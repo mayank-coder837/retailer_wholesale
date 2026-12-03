@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { money, useAccounts, useBranches } from "@/routes/accounts/queries";
 import { errorCode } from "@/routes/catalog/queries";
 import { useWarehouses } from "@/routes/inventory/queries";
+import { ZReportSlip } from "@/routes/pos/slips";
 import { SaleScreen } from "@/routes/pos/sale-screen";
 import {
   useCloseShift,
@@ -70,14 +71,18 @@ export function TillPage() {
           )}
           {shift.isError && <ErrorLine error={shift.error} />}
           {/* A closed shift's result stays on screen: the till then has no open shift, so it is kept here. */}
-          {closed && <ClosedReport summary={closed} />}
+          {closed && <ClosedReport summary={closed} registerName={register.name} />}
           {shift.isSuccess && shift.data === null && (
             <OpenShift registerId={register.id} name={register.name} onOpened={() => setClosed(null)} />
           )}
           {shift.data && !closed && (
             <>
               <ShiftReport summary={shift.data} registerName={register.name} />
-              <SaleScreen key={shift.data.shift.id} shiftId={shift.data.shift.id} />
+              <SaleScreen
+                key={shift.data.shift.id}
+                shiftId={shift.data.shift.id}
+                registerName={register.name}
+              />
               <CloseShift
                 shiftId={shift.data.shift.id}
                 expected={shift.data.expected_cash}
@@ -275,8 +280,9 @@ function ShiftReport({ summary, registerName }: { summary: ShiftSummary; registe
 }
 
 /** The result of closing a shift: what the drawer should hold, what was counted, and the difference. */
-function ClosedReport({ summary }: { summary: ShiftSummary }) {
+function ClosedReport({ summary, registerName }: { summary: ShiftSummary; registerName: string }) {
   const { t } = useTranslation();
+  const { current } = useBusiness();
   const diff = summary.shift.difference ?? null;
   const short = diff !== null && diff.startsWith("-") && Number(diff) !== 0;
   return (
@@ -298,6 +304,10 @@ function ClosedReport({ summary }: { summary: ShiftSummary }) {
             ? t("till.close.short", { amount: money(diff.replace("-", "")) })
             : t("till.close.over", { amount: money(diff) })}
       </p>
+      <Button className="mt-3" variant="outline" onClick={() => window.print()}>
+        {t("till.slip.printZ")}
+      </Button>
+      <ZReportSlip business={current} registerName={registerName} summary={summary} />
     </section>
   );
 }

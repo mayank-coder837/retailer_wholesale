@@ -17,6 +17,7 @@ import {
   type CartLine,
 } from "@/routes/pos/pos-math";
 import { useParties } from "@/routes/parties/queries";
+import { ReceiptSlip, type SlipLine } from "@/routes/pos/slips";
 import { useSell, type PosSale, type Product, type Quote } from "@/routes/pos/queries";
 import { useCodeInfo } from "@/routes/tax/tax";
 import { useBusiness } from "@/shell/use-business";
@@ -49,7 +50,7 @@ function newKey(): string {
  * sale becomes a posted invoice with a receipt for each way of paying. Prices come from the pricing engine and
  * exclude VAT (R9); the amounts shown are an estimate, the server's figures are what is posted.
  */
-export function SaleScreen({ shiftId }: { shiftId: string }) {
+export function SaleScreen({ shiftId, registerName }: { shiftId: string; registerName: string }) {
   const { t, i18n } = useTranslation();
   const api = useApi();
   const { current } = useBusiness();
@@ -62,7 +63,13 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
   const [pickFrom, setPickFrom] = useState<Product | null>(null);
   const [cash, setCash] = useState("");
   const [card, setCard] = useState("");
-  const [done, setDone] = useState<PosSale | null>(null);
+  const [rung, setRung] = useState<{
+    sale: PosSale;
+    lines: SlipLine[];
+    customer: string | null;
+    when: Date;
+  } | null>(null);
+  const done = rung?.sale ?? null;
   const [addError, setAddError] = useState(false);
   const [customer, setCustomer] = useState<{ id: string; nameEn: string; nameAr: string } | null>(null);
   const [cq, setCq] = useState("");
@@ -182,7 +189,18 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
       },
       {
         onSuccess: (sale) => {
-          setDone(sale);
+          setRung({
+            sale,
+            when: new Date(),
+            customer: customer ? (i18n.language === "ar" ? customer.nameAr : customer.nameEn) : null,
+            lines: lines.map((l, i) => ({
+              name: name(l),
+              qty: l.qty.trim(),
+              unit: l.unit,
+              price: priceOf(l, i) || "0",
+              amount: toDecimal(cartTotals([cart[i]!]).net),
+            })),
+          });
           key.current = newKey();
         },
       },
@@ -190,7 +208,7 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
   }
 
   function newSale() {
-    setDone(null);
+    setRung(null);
     setLines([]);
     setCustomer(null);
     setCq("");
@@ -229,9 +247,20 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
         >
           {t("till.receipt.change", { amount: trim2(done.change_given) })}
         </p>
-        <Button onClick={newSale} className="self-start">
-          {t("till.receipt.newSale")}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={newSale}>{t("till.receipt.newSale")}</Button>
+          <Button variant="outline" onClick={() => window.print()}>
+            {t("till.slip.printReceipt")}
+          </Button>
+        </div>
+        <ReceiptSlip
+          business={current}
+          registerName={registerName}
+          sale={rung!.sale}
+          lines={rung!.lines}
+          customer={rung!.customer}
+          when={rung!.when}
+        />
       </section>
     );
   }

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "@/app";
 import { initI18n, setLanguage } from "@/i18n";
@@ -226,7 +226,7 @@ describe("The till", () => {
     });
     expect(posted.idempotencyKey).toMatch(/.{8,}/);
     expect(await screen.findByTestId("change-due")).toHaveTextContent("Give change: AED 9.00");
-    expect(screen.getByText("INV-2026-00500")).toBeInTheDocument();
+    expect(screen.getAllByText("INV-2026-00500").length).toBeGreaterThan(0);
   });
 
   it("a scanned carton barcode adds the carton, not the base unit", async () => {
@@ -298,6 +298,39 @@ describe("The till", () => {
       tenders: [{ method: "cash", amount: "5.00" }],
     });
     expect(await screen.findByTestId("receipt-on-account")).toHaveTextContent("5.50");
+  });
+
+  it("prints the receipt slip with the items, VAT and change", async () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => undefined);
+    const sale = {
+      id: "s3",
+      invoice_id: "i3",
+      invoice_number: "INV-2026-00502",
+      total: "10.5000",
+      tax_total: "0.5000",
+      cash_applied: "10.5000",
+      card_applied: "0.0000",
+      on_account: "0.0000",
+      change_given: "4.5000",
+      receipts: [],
+      warnings: [],
+    };
+    const { api } = tillApi({ "POST /pos/sales": { status: 201, body: sale } });
+    render(<App api={api} />);
+
+    await addThread();
+    await waitFor(() => expect(screen.getByTestId("till-total")).toHaveTextContent("10.50"));
+    await userEvent.type(screen.getByLabelText("Cash handed over (AED)"), "15");
+    await userEvent.click(screen.getByRole("button", { name: "Complete the sale" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Print receipt" }));
+
+    expect(print).toHaveBeenCalledTimes(1);
+    const slip = screen.getByLabelText("Receipt", { selector: ".print-sheet" });
+    expect(slip).toHaveTextContent("INV-2026-00502");
+    expect(slip).toHaveTextContent("Cotton thread 40/2");
+    expect(slip).toHaveTextContent("1 roll × 10.00");
+    expect(slip).toHaveTextContent("Change4.50");
+    print.mockRestore();
   });
 
   it("will not complete a sale until it is paid in full, and refuses too much on card", async () => {
