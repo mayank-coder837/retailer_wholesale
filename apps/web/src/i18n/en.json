@@ -2296,13 +2296,15 @@
       "owed": "Still to pay: AED {{amount}}",
       "change": "Change: AED {{amount}}",
       "cardTooMuch": "The card amount cannot be more than the total.",
-      "complete": "Complete the sale"
+      "complete": "Complete the sale",
+      "onAccount": "On account: AED {{amount}}"
     },
     "receipt": {
       "title": "Sale complete",
       "invoice": "Invoice",
       "change": "Give change: AED {{amount}}",
-      "newSale": "New sale"
+      "newSale": "New sale",
+      "onAccount": "Left on account"
     },
     "close": {
       "start": "Close the shift",
@@ -2331,6 +2333,14 @@
       "pos_underpaid": "The payment does not cover the total.",
       "below_minimum_price": "A price is below the item's minimum price.",
       "idempotency_key_reused": "That sale was already sent with different items. Start a new sale."
+    },
+    "customer": {
+      "title": "Customer",
+      "label": "Sell to a customer (optional)",
+      "placeholder": "Search customers",
+      "walkIn": "No customer: a walk-in sale, paid in full.",
+      "selling": "Selling to",
+      "clear": "Change"
     }
   }
 }

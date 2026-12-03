@@ -229,6 +229,77 @@ describe("The till", () => {
     expect(screen.getByText("INV-2026-00500")).toBeInTheDocument();
   });
 
+  it("a scanned carton barcode adds the carton, not the base unit", async () => {
+    const { api, calls } = tillApi({
+      "GET /barcodes/2123456789012": {
+        status: 200,
+        body: {
+          code: "2123456789012",
+          kind: "internal",
+          product_id: "p1",
+          product_sku: "TH-40",
+          product_name_en: "Cotton thread 40/2",
+          product_name_ar: "خيط قطن",
+          variant_id: "v1",
+          variant_sku: "TH-40",
+          values: [],
+          unit: "carton",
+          factor_to_base: "12.000000",
+          base_unit: "roll",
+        },
+      },
+    });
+    render(<App api={api} />);
+
+    await userEvent.type(await screen.findByLabelText("Find an item"), "2123456789012{Enter}");
+    const row = await screen.findByTestId("cart-TH-40");
+    expect(row).toHaveTextContent("carton");
+    await waitFor(() =>
+      expect(calls.find((c) => c.path === "/pricing/quote")?.body).toMatchObject({ unit: "carton" }),
+    );
+  });
+
+  it("sells to a named customer and leaves the unpaid part on account", async () => {
+    const sale = {
+      id: "s2",
+      invoice_id: "i2",
+      invoice_number: "INV-2026-00501",
+      total: "10.5000",
+      tax_total: "0.5000",
+      cash_applied: "5.0000",
+      card_applied: "0.0000",
+      on_account: "5.5000",
+      change_given: "0.0000",
+      receipts: [],
+      warnings: [],
+    };
+    const { api, calls } = tillApi({
+      "GET /parties": {
+        status: 200,
+        body: [{ id: "c1", name_en: "Gulf Tailors", name_ar: "خياطو الخليج" }],
+      },
+      "POST /pos/sales": { status: 201, body: sale },
+    });
+    render(<App api={api} />);
+
+    await addThread();
+    await waitFor(() => expect(screen.getByTestId("till-total")).toHaveTextContent("10.50"));
+    await userEvent.type(screen.getByLabelText("Cash handed over (AED)"), "5");
+    expect(screen.getByRole("button", { name: "Complete the sale" })).toBeDisabled();
+
+    await userEvent.type(screen.getByLabelText("Sell to a customer (optional)"), "gulf");
+    await userEvent.click(await screen.findByRole("button", { name: "Gulf Tailors" }));
+    expect(screen.getByRole("status")).toHaveTextContent("On account: AED 5.50");
+    await userEvent.click(screen.getByRole("button", { name: "Complete the sale" }));
+
+    await waitFor(() => expect(calls.some((c) => c.path === "/pos/sales")).toBe(true));
+    expect(calls.find((c) => c.path === "/pos/sales")!.body).toMatchObject({
+      party_id: "c1",
+      tenders: [{ method: "cash", amount: "5.00" }],
+    });
+    expect(await screen.findByTestId("receipt-on-account")).toHaveTextContent("5.50");
+  });
+
   it("will not complete a sale until it is paid in full, and refuses too much on card", async () => {
     const { api } = tillApi();
     render(<App api={api} />);

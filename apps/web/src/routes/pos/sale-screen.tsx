@@ -16,6 +16,7 @@ import {
   toDecimal,
   type CartLine,
 } from "@/routes/pos/pos-math";
+import { useParties } from "@/routes/parties/queries";
 import { useSell, type PosSale, type Product, type Quote } from "@/routes/pos/queries";
 import { useCodeInfo } from "@/routes/tax/tax";
 import { useBusiness } from "@/shell/use-business";
@@ -63,6 +64,9 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
   const [card, setCard] = useState("");
   const [done, setDone] = useState<PosSale | null>(null);
   const [addError, setAddError] = useState(false);
+  const [customer, setCustomer] = useState<{ id: string; nameEn: string; nameAr: string } | null>(null);
+  const [cq, setCq] = useState("");
+  const customers = useParties(cq.trim(), "customer");
   const nextId = useRef(1);
   const key = useRef(newKey());
 
@@ -89,12 +93,18 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
   const cardFils = card.trim() === "" ? 0n : parseScaled(card, 2);
   const tendersOk = cashFils !== null && cardFils !== null;
   const paid = settle(totals.total, cashFils ?? 0n, cardFils ?? 0n);
-  const canSell = totals.priced && tendersOk && paid.owed === 0n && !paid.cardTooMuch && !sell.isPending;
+  // A walk-in pays in full; a named customer may leave the rest on account.
+  const canSell =
+    totals.priced &&
+    tendersOk &&
+    (paid.owed === 0n || customer !== null) &&
+    !paid.cardTooMuch &&
+    !sell.isPending;
   const name = (l: Line) => (i18n.language === "ar" ? l.nameAr : l.nameEn);
 
-  function addVariant(p: Product, variantId: string, sku: string) {
+  function addVariant(p: Product, variantId: string, sku: string, unit: string = p.base_unit) {
     setLines((ls) => {
-      const same = ls.find((l) => l.variantId === variantId);
+      const same = ls.find((l) => l.variantId === variantId && l.unit === unit);
       if (same) return ls.map((l) => (l === same ? { ...l, qty: plusOne(l.qty) } : l));
       return [
         ...ls,
@@ -104,7 +114,7 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
           sku,
           nameEn: p.name_en,
           nameAr: p.name_ar,
-          unit: p.base_unit,
+          unit,
           taxCode: p.sales_tax_code ?? "SR",
           qty: "1",
           priceTyped: null,
@@ -128,6 +138,22 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
     }
   }
 
+  /** A scan: the barcode says the exact variant and unit (a carton code sells a carton). */
+  async function addByScan(code: string): Promise<boolean> {
+    setAddError(false);
+    const found = await api.GET("/barcodes/{code}", { params: { path: { code } } });
+    if (!found.data) return false;
+    try {
+      const p = unwrap(
+        await api.GET("/products/{product_id}", { params: { path: { product_id: found.data.product_id } } }),
+      );
+      addVariant(p, found.data.variant_id, found.data.variant_sku, found.data.unit);
+    } catch {
+      setAddError(true);
+    }
+    return true;
+  }
+
   function update(id: number, patch: Partial<Line>) {
     setLines((ls) => ls.map((l) => (l.id === id ? { ...l, ...patch } : l)));
   }
@@ -143,6 +169,7 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
         key: key.current,
         body: {
           shift_id: shiftId,
+          ...(customer ? { party_id: customer.id } : {}),
           price_mode: registered ? "vat_exclusive" : "no_vat",
           lines: lines.map((l, i) => ({
             variant_id: l.variantId,
@@ -165,6 +192,8 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
   function newSale() {
     setDone(null);
     setLines([]);
+    setCustomer(null);
+    setCq("");
     setCash("");
     setCard("");
     setQ("");
@@ -185,6 +214,14 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
           <dd className="font-bold tabular-nums">AED {trim2(done.total)}</dd>
           <dt className="text-muted-foreground">{t("till.vat")}</dt>
           <dd className="tabular-nums">AED {trim2(done.tax_total)}</dd>
+          {Number(done.on_account) > 0 && (
+            <>
+              <dt className="text-muted-foreground">{t("till.receipt.onAccount")}</dt>
+              <dd className="font-bold tabular-nums" data-testid="receipt-on-account">
+                AED {trim2(done.on_account)}
+              </dd>
+            </>
+          )}
         </dl>
         <p
           className="rounded-2xl bg-accent-soft px-5 py-4 font-display text-[clamp(1.6rem,1.2rem+1.2vw,2.4rem)] font-semibold text-accent-foreground"
@@ -215,10 +252,14 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
                 setPickFrom(null);
               }}
               onKeyDown={(e) => {
-                // A scanned barcode ends with Enter: one match is added at once.
-                if (e.key === "Enter" && products.data?.length === 1) {
+                // A scanned barcode ends with Enter: the barcode decides the item and unit; otherwise one
+                // search match is added at once.
+                if (e.key === "Enter" && q.trim() !== "") {
                   e.preventDefault();
-                  void addProduct(products.data[0]!.id);
+                  const code = q.trim();
+                  void addByScan(code).then((hit) => {
+                    if (!hit && products.data?.length === 1) void addProduct(products.data[0]!.id);
+                  });
                 }
               }}
             />
@@ -349,6 +390,51 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
         aria-label={t("till.pay.title")}
         className="flex min-w-[min(100%,18rem)] flex-[1_1_18rem] flex-col gap-3 rounded-[1.25rem] border-[1.5px] bg-card p-4"
       >
+        <div className="flex flex-col gap-1.5" role="group" aria-label={t("till.customer.title")}>
+          {customer ? (
+            <p className="flex items-center justify-between gap-2 rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold">
+              <span>
+                {t("till.customer.selling")}: {i18n.language === "ar" ? customer.nameAr : customer.nameEn}
+              </span>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setCustomer(null)}>
+                {t("till.customer.clear")}
+              </Button>
+            </p>
+          ) : (
+            <>
+              <label className="flex flex-col gap-1 text-sm font-medium">
+                {t("till.customer.label")}
+                <input
+                  type="search"
+                  className={inputClass}
+                  value={cq}
+                  placeholder={t("till.customer.placeholder")}
+                  onChange={(e) => setCq(e.target.value)}
+                />
+              </label>
+              {cq.trim() !== "" && (
+                <ul className="flex list-none flex-wrap gap-2 p-0">
+                  {(customers.data ?? []).slice(0, 5).map((c) => (
+                    <li key={c.id}>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setCustomer({ id: c.id, nameEn: c.name_en, nameAr: c.name_ar });
+                          setCq("");
+                        }}
+                      >
+                        {i18n.language === "ar" ? c.name_ar : c.name_en}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-xs text-muted-foreground">{t("till.customer.walkIn")}</p>
+            </>
+          )}
+        </div>
         <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-sm">
           <dt className="text-muted-foreground">{t("till.net")}</dt>
           <dd className="tabular-nums">{totals.priced ? show(totals.net) : "—"}</dd>
@@ -415,12 +501,12 @@ export function SaleScreen({ shiftId }: { shiftId: string }) {
           <p
             className={cn(
               "rounded-xl px-3 py-2 text-sm font-semibold",
-              paid.owed > 0n ? "bg-destructive/10 text-destructive" : "bg-success/10",
+              paid.owed > 0n && !customer ? "bg-destructive/10 text-destructive" : "bg-success/10",
             )}
             role="status"
           >
             {paid.owed > 0n
-              ? t("till.pay.owed", { amount: show(paid.owed) })
+              ? t(customer ? "till.pay.onAccount" : "till.pay.owed", { amount: show(paid.owed) })
               : t("till.pay.change", { amount: show(paid.change) })}
           </p>
         )}
