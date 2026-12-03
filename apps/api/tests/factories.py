@@ -88,7 +88,7 @@ from app.modules.parties.schemas import (
 from app.modules.pdc import service as pdc_service
 from app.modules.pdc.models import PdcDirection, PdcIntendedBill
 from app.modules.pdc.schemas import IntendedBillIn, PdcIn
-from app.modules.pos.models import PosRegister, PosSale, PosShift
+from app.modules.pos.models import PosRegister, PosReturn, PosSale, PosShift
 from app.modules.pricing import service as pricing
 from app.modules.pricing.engine import PromotionKind
 from app.modules.pricing.models import PriceListItem, PromotionScope
@@ -969,6 +969,27 @@ async def _pos_sale(session: AsyncSession, seed: TenantSeed) -> Any:
     return row.id
 
 
+async def _pos_return(session: AsyncSession, seed: TenantSeed) -> Any:
+    sale_id = await _pos_sale(session, seed)
+    sale = await session.get(PosSale, sale_id)
+    assert sale is not None
+    row = PosReturn(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        shift_id=sale.shift_id,
+        sale_id=sale_id,
+        business_id=seed.business_id,
+        return_id=await _draft_with_allocation(session, seed),
+        party_id=sale.party_id,
+        total=Decimal("10.0000"),
+        refund_cash=Decimal("10.0000"),
+        refund_card=Decimal("0.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _import_batch(session: AsyncSession, seed: TenantSeed) -> Any:
     batch = ImportBatch(
         id=new_id(),
@@ -1148,6 +1169,7 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "pos_register": _pos_register,
     "pos_shift": _pos_shift,
     "pos_sale": _pos_sale,
+    "pos_return": _pos_return,
     "approval_request": _approval_request,
     "bank_statement_line": _bank_statement_line,
 }

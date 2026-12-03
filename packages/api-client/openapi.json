@@ -12432,6 +12432,111 @@
         ]
       }
     },
+    "/pos/sales/lookup": {
+      "get": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Find Sale",
+        "description": "A till sale by its invoice number, with the lines that can still come back.",
+        "operationId": "find_pos_sale",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "number",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleLookupOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pos/returns": {
+      "post": {
+        "tags": [
+          "retail pos"
+        ],
+        "summary": "Give Back",
+        "description": "Takes a till sale's goods back and refunds the customer from the till. Money goes out, so a manager\napproves it: it needs ``sales_invoice.approve`` as well as the right to post a return and a payment.",
+        "operationId": "pos_return",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PosReturnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PosReturnOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/sync/push": {
       "post": {
         "tags": [
@@ -21470,6 +21575,122 @@
         ],
         "title": "PolicyOut"
       },
+      "PosReturnIn": {
+        "properties": {
+          "shift_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Shift Id",
+            "description": "The open shift whose till pays the refund"
+          },
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Id",
+            "description": "The till sale's invoice"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "card"
+            ],
+            "title": "Method",
+            "default": "cash"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineIn"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Lines"
+          },
+          "narration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "shift_id",
+          "invoice_id",
+          "lines"
+        ],
+        "title": "PosReturnIn"
+      },
+      "PosReturnOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "return_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Return Id"
+          },
+          "return_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Number"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "refund_cash": {
+            "type": "string",
+            "title": "Refund Cash"
+          },
+          "refund_card": {
+            "type": "string",
+            "title": "Refund Card"
+          },
+          "on_account_reduced": {
+            "type": "string",
+            "title": "On Account Reduced",
+            "description": "Part of the return that cleared what was still owed"
+          },
+          "voucher": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "return_id",
+          "return_number",
+          "total",
+          "refund_cash",
+          "refund_card",
+          "on_account_reduced"
+        ],
+        "title": "PosReturnOut"
+      },
       "PosSaleIn": {
         "properties": {
           "shift_id": {
@@ -25019,6 +25240,35 @@
         ],
         "title": "RequestOut"
       },
+      "ReturnLineIn": {
+        "properties": {
+          "line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Line Id",
+            "description": "The line of the sale's invoice that comes back"
+          },
+          "qty": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Qty",
+            "description": "In the unit the line was sold in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line_id",
+          "qty"
+        ],
+        "title": "ReturnLineIn"
+      },
       "ReverseIn": {
         "properties": {
           "reason": {
@@ -25389,6 +25639,52 @@
           "not_due_yet"
         ],
         "title": "RunOut"
+      },
+      "SaleLookupOut": {
+        "properties": {
+          "invoice_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Invoice Id"
+          },
+          "invoice_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invoice Number"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          },
+          "party_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Party Id"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/OpenSalesLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "invoice_id",
+          "invoice_number",
+          "total",
+          "party_id",
+          "lines"
+        ],
+        "title": "SaleLookupOut",
+        "description": "A till sale found by its invoice number, with what can still come back."
       },
       "SalesDocIn": {
         "properties": {
@@ -26690,10 +26986,28 @@
             "type": "string",
             "title": "Change Given"
           },
+          "returns": {
+            "type": "integer",
+            "title": "Returns",
+            "description": "Sales taken back at the till on this shift",
+            "default": 0
+          },
+          "refunded_cash": {
+            "type": "string",
+            "title": "Refunded Cash",
+            "description": "Cash paid back for returns",
+            "default": "0"
+          },
+          "refunded_card": {
+            "type": "string",
+            "title": "Refunded Card",
+            "description": "Paid back to cards for returns",
+            "default": "0"
+          },
           "expected_cash": {
             "type": "string",
             "title": "Expected Cash",
-            "description": "Opening float plus cash kept: what the till should hold"
+            "description": "Opening float plus cash kept, less cash refunded: what the till should hold"
           }
         },
         "type": "object",

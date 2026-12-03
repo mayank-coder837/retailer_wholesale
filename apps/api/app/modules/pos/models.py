@@ -111,3 +111,30 @@ class PosSale(TenantScoped, Base):
     card_applied: Mapped[Decimal] = mapped_column(Numeric(19, 4))
     change_given: Mapped[Decimal] = mapped_column(Numeric(19, 4))
     receipt_ids: Mapped[list[Any]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+
+
+class PosReturn(TenantScoped, Base):
+    """A sale taken back at the till: a posted sales return and the refund paid out of the drawer or card."""
+
+    __tablename__ = "pos_return"
+    __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "shift_id"], ["pos_shift.tenant_id", "pos_shift.id"]),
+        ForeignKeyConstraint(["sale_id"], ["pos_sale.id"]),
+        ForeignKeyConstraint(
+            ["tenant_id", "business_id", "return_id"],
+            ["document.tenant_id", "document.business_id", "document.id"],
+        ),
+        CheckConstraint("refund_cash >= 0 AND refund_card >= 0", name="amounts"),
+        Index("ix_pos_return_shift", "shift_id", "created_at"),
+        UniqueConstraint("return_id"),
+    )
+
+    shift_id: Mapped[uuid.UUID]  # the shift the money went out of (not the one that sold it)
+    sale_id: Mapped[uuid.UUID]
+    business_id: Mapped[uuid.UUID]
+    return_id: Mapped[uuid.UUID]  # the posted sales return document
+    party_id: Mapped[uuid.UUID]
+    total: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    refund_cash: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    refund_card: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    voucher_id: Mapped[uuid.UUID | None]

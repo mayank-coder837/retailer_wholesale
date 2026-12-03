@@ -230,3 +230,116 @@ async def test_a_register_needs_a_cash_account_and_a_bank_account_and_a_unique_c
         await client.get("/pos/registers", params={"business_id": t.s.shop.business_id}, headers=t.h)
     )
     assert [r["code"] for r in listed] == ["T1"]
+
+
+async def _lookup(t: Till, number: str, headers: dict[str, str] | None = None) -> dict[str, Any]:
+    found: dict[str, Any] = await ok(
+        await t.client.get(
+            "/pos/sales/lookup",
+            params={"business_id": t.s.shop.business_id, "number": number},
+            headers=headers or t.h,
+        )
+    )
+    return found
+
+
+def _back(shift_id: str, found: dict[str, Any], qty: str, **more: Any) -> dict[str, Any]:
+    return {
+        "shift_id": shift_id,
+        "invoice_id": found["invoice_id"],
+        "lines": [{"line_id": found["lines"][0]["line_id"], "qty": qty}],
+        **more,
+    }
+
+
+async def test_a_return_at_the_till_refunds_cash_puts_the_goods_back_and_lowers_the_expected_cash(
+    client: AsyncClient,
+) -> None:
+    t = await till(client, "pos10@shop.ae")
+    shift = await t.open("100")
+    sale = await t.ring(t.sale(shift["id"], "3", [{"method": "cash", "amount": "31.50"}]))
+    found = await _lookup(t, sale["invoice_number"])
+    assert found["lines"][0]["qty_open"] == "3.000000"
+
+    back = await ok(await client.post("/pos/returns", json=_back(shift["id"], found, "1"), headers=t.h), 201)
+    assert (back["total"], back["refund_cash"], back["refund_card"]) == ("10.5000", "10.5000", "0.0000")
+    assert back["voucher"]["method"] == "cash"
+    assert back["return_number"].startswith("SR-")
+    assert await t.balance(t.cash) == "21.0000"  # 31.50 in, 10.50 back out
+    balances = await ok(
+        await client.get("/stock/balances", params={"business_id": t.s.shop.business_id}, headers=t.h)
+    )
+    assert balances[0]["qty"] == "98.000000"  # 100 - 3 + 1
+    figures = await ok(await client.get(f"/pos/shifts/{shift['id']}", headers=t.h))
+    assert (figures["returns"], figures["refunded_cash"], figures["expected_cash"]) == (
+        1,
+        "10.5000",
+        "121.0000",
+    )
+    assert (await _lookup(t, sale["invoice_number"]))["lines"][0]["qty_open"] == "2.000000"
+    # No more than was sold can come back.
+    too_many = await client.post("/pos/returns", json=_back(shift["id"], found, "3"), headers=t.h)
+    assert too_many.status_code == 409
+
+
+async def test_a_return_of_a_sale_left_on_account_clears_the_debt_and_refunds_nothing(
+    client: AsyncClient,
+) -> None:
+    t = await till(client, "pos11@shop.ae")
+    shift = await t.open("100")
+    sale = await t.ring(t.sale(shift["id"], "3", [], party_id=t.s.customer))  # all 31.50 on account
+    assert (await t.s.receivables())[sale["invoice_number"]] == "31.5000"
+    found = await _lookup(t, sale["invoice_number"])
+    back = await ok(await client.post("/pos/returns", json=_back(shift["id"], found, "1"), headers=t.h), 201)
+    assert (back["refund_cash"], back["voucher"], back["on_account_reduced"]) == ("0.0000", None, "10.5000")
+    assert (await t.s.receivables())[sale["invoice_number"]] == "21.0000"
+    assert await t.balance(t.cash) == "0.0000"
+
+
+async def test_a_card_refund_comes_out_of_the_card_account_and_needs_one(client: AsyncClient) -> None:
+    t = await till(client, "pos12@shop.ae")
+    shift = await t.open("100")
+    sale = await t.ring(t.sale(shift["id"], "2", [{"method": "card", "amount": "21"}]))
+    found = await _lookup(t, sale["invoice_number"])
+    back = await ok(
+        await client.post("/pos/returns", json=_back(shift["id"], found, "1", method="card"), headers=t.h),
+        201,
+    )
+    assert (back["refund_cash"], back["refund_card"]) == ("0.0000", "10.5000")
+    assert await t.balance(t.bank) == "10.5000"
+    figures = await ok(await client.get(f"/pos/shifts/{shift['id']}", headers=t.h))
+    assert (figures["refunded_card"], figures["expected_cash"]) == ("10.5000", "100.0000")
+    none = await till(client, "pos13@shop.ae", with_card=False)
+    other = await none.open()
+    sold = await none.ring(none.sale(other["id"], "1", [{"method": "cash", "amount": "10.50"}]))
+    again = await _lookup(none, sold["invoice_number"])
+    refused = await client.post(
+        "/pos/returns", json=_back(other["id"], again, "1", method="card"), headers=none.h
+    )
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "pos_no_card_account"
+
+
+async def test_a_cashier_cannot_refund_and_an_unknown_invoice_is_not_found(client: AsyncClient) -> None:
+    t = await till(client, "pos14@shop.ae")
+    await add_member(
+        client,
+        t.s.shop,
+        "pos14-a@shop.ae",
+        "cashier",
+        business=t.s.shop.business_id,
+        branch=t.s.shop.branch_a,
+    )
+    a = bearer(await login(client, "pos14-a@shop.ae"))
+    shift = await t.open("50", headers=a)
+    sale = await t.ring(t.sale(shift["id"], "1", [{"method": "cash", "amount": "10.50"}]), headers=a)
+    found = await _lookup(t, sale["invoice_number"])
+    no = await client.post("/pos/returns", json=_back(shift["id"], found, "1"), headers=a)
+    assert no.status_code == 403
+    missing = await client.get(
+        "/pos/sales/lookup",
+        params={"business_id": t.s.shop.business_id, "number": "INV-NOPE"},
+        headers=t.h,
+    )
+    assert missing.status_code == 404
+    assert missing.json()["code"] == "pos_sale_not_found"

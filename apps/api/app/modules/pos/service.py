@@ -16,24 +16,29 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.modules.accounting import periods
 from app.modules.accounting import service as accounting
-from app.modules.accounting.models import AllocationType
+from app.modules.accounting.models import AllocationType, Role
 from app.modules.accounting.posting import VoucherType
 from app.modules.accounting.schemas import AllocationIn, VoucherIn, VoucherLineIn
+from app.modules.documents.models import Document
 from app.modules.parties import service as parties
 from app.modules.parties.schemas import PartyIn
-from app.modules.pos.models import PosRegister, PosSale, PosShift
+from app.modules.pos.models import PosRegister, PosReturn, PosSale, PosShift
 from app.modules.pos.schemas import (
     CloseShiftIn,
     OpenShiftIn,
+    PosReturnIn,
+    PosReturnOut,
     PosSaleIn,
     PosSaleOut,
     ReceiptRef,
     RegisterIn,
+    SaleLookupOut,
     ShiftOut,
     ShiftSummaryOut,
 )
 from app.modules.sales import service as sales
-from app.modules.sales.schemas import SalesDocIn, SalesDocType
+from app.modules.sales.schemas import SalesDocIn, SalesDocType, SalesLineIn
+from app.modules.tax.codes import PriceMode
 from app.modules.tenancy import service as tenancy
 
 ZERO = Decimal("0.0000")
@@ -82,6 +87,16 @@ class NoCardAccountError(UnprocessableError):
 class CardTooMuchError(UnprocessableError):
     code = "pos_card_exceeds_total"
     title = "The card payments are more than the sale"
+
+
+class SaleNotFoundError(NotFoundError):
+    code = "pos_sale_not_found"
+    title = "No till sale has that invoice number"
+
+
+class ReturnNotAtTillError(UnprocessableError):
+    code = "pos_return_unknown_line"
+    title = "A returned line must be a line of that sale"
 
 
 class UnderpaidError(UnprocessableError):
@@ -209,6 +224,16 @@ async def summary(session: AsyncSession, shift: PosShift) -> ShiftSummaryOut:
         )
     ).one()
     count, total, cash, card, change = totals
+    back = (
+        await session.execute(
+            select(
+                func.count(PosReturn.id),
+                func.coalesce(func.sum(PosReturn.refund_cash), ZERO),
+                func.coalesce(func.sum(PosReturn.refund_card), ZERO),
+            ).where(PosReturn.shift_id == shift.id)
+        )
+    ).one()
+    returns, refunded_cash, refunded_card = back
     return ShiftSummaryOut(
         shift=ShiftOut.model_validate(shift),
         sales=count,
@@ -217,7 +242,10 @@ async def summary(session: AsyncSession, shift: PosShift) -> ShiftSummaryOut:
         card=card,
         on_account=total - cash - card,
         change_given=change,
-        expected_cash=shift.opening_float + cash,
+        returns=returns,
+        refunded_cash=refunded_cash,
+        refunded_card=refunded_card,
+        expected_cash=shift.opening_float + cash - refunded_cash,
     )
 
 
@@ -377,4 +405,159 @@ async def sell(
         change_given=q4(change),
         receipts=receipts,
         warnings=warnings,
+    )
+
+
+# --- returns -----------------------------------------------------------------------------------------------
+
+
+async def find_sale(session: AsyncSession, business_id: uuid.UUID, number: str) -> SaleLookupOut:
+    """A till sale by invoice number, with the lines that can still come back."""
+    found = (
+        await session.execute(
+            select(PosSale, Document)
+            .join(Document, Document.id == PosSale.invoice_id)
+            .where(PosSale.business_id == business_id, Document.number == number.strip())
+        )
+    ).first()
+    if found is None:
+        raise SaleNotFoundError()
+    sale, invoice = found
+    return SaleLookupOut(
+        invoice_id=invoice.id,
+        invoice_number=invoice.number,
+        total=q4(sale.total),
+        party_id=sale.party_id,
+        lines=await sales.open_lines(session, invoice.id),
+    )
+
+
+async def give_back(
+    session: AsyncSession,
+    tenant_id: uuid.UUID,
+    data: PosReturnIn,
+    *,
+    node_id: uuid.UUID | None,
+    user_id: uuid.UUID,
+) -> PosReturnOut:
+    """Takes goods of a till sale back: posts a sales return (stock in, sales and VAT reversed) and pays
+    what the customer is owed back out of the till or the card account. What the customer still owed on
+    that sale is cleared first by the return itself; only the rest is refunded."""
+    shift = await get_shift(session, data.shift_id, lock=True)
+    if shift.status != "open":
+        raise ShiftNotOpenError()
+    register = await get_register(session, shift.register_id)
+    sale = (
+        await session.scalars(
+            select(PosSale).where(
+                PosSale.invoice_id == data.invoice_id, PosSale.business_id == register.business_id
+            )
+        )
+    ).first()
+    if sale is None:
+        raise SaleNotFoundError()
+    if data.method == "card" and register.card_account_id is None:
+        raise NoCardAccountError()
+    business = await tenancy.get_business(session, register.business_id)
+    today = periods.business_today(business)
+    invoice = await sales.get_sales_document(session, data.invoice_id)
+    sold = {line.id: line for line in invoice.lines}
+    lines: list[SalesLineIn] = []
+    for wanted in data.lines:
+        line = sold.get(wanted.line_id)
+        if line is None or line.variant_id is None:
+            raise ReturnNotAtTillError(line_id=str(wanted.line_id))
+        lines.append(
+            SalesLineIn(variant_id=line.variant_id, unit=line.unit, qty=wanted.qty, source_line_id=line.id)
+        )
+    draft = await sales.create_draft(
+        session,
+        tenant_id,
+        SalesDocIn(
+            doc_type=SalesDocType.SALES_RETURN,
+            business_id=register.business_id,
+            branch_id=register.branch_id,
+            doc_date=today,
+            party_id=sale.party_id,
+            warehouse_id=register.warehouse_id,
+            narration=data.narration or f"POS {register.code} return",
+            price_mode=invoice.price_mode or PriceMode.VAT_EXCLUSIVE,
+            no_vat_reason=invoice.no_vat_reason,
+            lines=lines,
+        ),
+    )
+    document, _warnings = await sales.post(
+        session,
+        draft.id,
+        node_id=node_id,
+        user_id=user_id,
+        may_override_lock=False,
+        override_reason=None,
+    )
+    advance = next(
+        (
+            b
+            for b in await accounting.list_bills(session, register.business_id, sale.party_id)
+            if b.document_id == document.id and b.is_advance
+        ),
+        None,
+    )
+    refund = advance.amount_open if advance is not None else ZERO
+    voucher_ref: ReceiptRef | None = None
+    voucher_id: uuid.UUID | None = None
+    if advance is not None and refund > 0:
+        account_id = register.cash_account_id if data.method == "cash" else register.card_account_id
+        assert account_id is not None
+        voucher = await accounting.post_voucher(
+            session,
+            tenant_id,
+            VoucherIn(
+                doc_type=VoucherType.PAYMENT,
+                business_id=register.business_id,
+                branch_id=register.branch_id,
+                doc_date=today,
+                reference=document.number,
+                narration=f"POS {register.code} refund {data.method}: {document.number}",
+                account_id=account_id,
+                lines=[
+                    VoucherLineIn(
+                        account_id=(await accounting.role_accounts(session, register.business_id))[
+                            Role.AR_CONTROL
+                        ],
+                        party_id=sale.party_id,
+                        amount=refund,
+                        allocations=[
+                            AllocationIn(type=AllocationType.AGAINST_REF, amount=refund, bill_id=advance.id)
+                        ],
+                    )
+                ],
+            ),
+            node_id=node_id,
+            user_id=user_id,
+        )
+        voucher_id = voucher.id
+        voucher_ref = ReceiptRef(id=voucher.id, number=voucher.number, method=data.method, amount=q4(refund))
+    row = PosReturn(
+        tenant_id=tenant_id,
+        shift_id=shift.id,
+        sale_id=sale.id,
+        business_id=register.business_id,
+        return_id=document.id,
+        party_id=sale.party_id,
+        total=q4(document.total),
+        refund_cash=q4(refund) if data.method == "cash" else ZERO,
+        refund_card=q4(refund) if data.method == "card" else ZERO,
+        voucher_id=voucher_id,
+    )
+    session.add(row)
+    await session.flush()
+    return PosReturnOut(
+        id=row.id,
+        return_id=document.id,
+        return_number=document.number,
+        total=q4(document.total),
+        refund_cash=row.refund_cash,
+        refund_card=row.refund_card,
+        on_account_reduced=q4(document.total - refund),
+        voucher=voucher_ref,
     )

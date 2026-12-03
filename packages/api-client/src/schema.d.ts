@@ -3058,6 +3058,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/pos/sales/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Sale
+         * @description A till sale by its invoice number, with the lines that can still come back.
+         */
+        get: operations["find_pos_sale"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give Back
+         * @description Takes a till sale's goods back and refunds the customer from the till. Money goes out, so a manager
+         *     approves it: it needs ``sales_invoice.approve`` as well as the right to post a return and a payment.
+         */
+        post: operations["pos_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sync/push": {
         parameters: {
             query?: never;
@@ -6635,6 +6676,58 @@ export interface components {
             /** Id */
             id?: string | null;
         };
+        /** PosReturnIn */
+        PosReturnIn: {
+            /**
+             * Shift Id
+             * Format: uuid
+             * @description The open shift whose till pays the refund
+             */
+            shift_id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             * @description The till sale's invoice
+             */
+            invoice_id: string;
+            /**
+             * Method
+             * @default cash
+             * @enum {string}
+             */
+            method: "cash" | "card";
+            /** Lines */
+            lines: components["schemas"]["ReturnLineIn"][];
+            /** Narration */
+            narration?: string | null;
+        };
+        /** PosReturnOut */
+        PosReturnOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Return Id
+             * Format: uuid
+             */
+            return_id: string;
+            /** Return Number */
+            return_number: string | null;
+            /** Total */
+            total: string;
+            /** Refund Cash */
+            refund_cash: string;
+            /** Refund Card */
+            refund_card: string;
+            /**
+             * On Account Reduced
+             * @description Part of the return that cleared what was still owed
+             */
+            on_account_reduced: string;
+            voucher?: components["schemas"]["ReceiptRef"] | null;
+        };
         /** PosSaleIn */
         PosSaleIn: {
             /**
@@ -7924,6 +8017,20 @@ export interface components {
              */
             created_at: string;
         };
+        /** ReturnLineIn */
+        ReturnLineIn: {
+            /**
+             * Line Id
+             * Format: uuid
+             * @description The line of the sale's invoice that comes back
+             */
+            line_id: string;
+            /**
+             * Qty
+             * @description In the unit the line was sold in
+             */
+            qty: number | string;
+        };
         /** ReverseIn */
         ReverseIn: {
             /** Reason */
@@ -8074,6 +8181,28 @@ export interface components {
              * @description Overdue, but no stage has been reached yet or under the minimum
              */
             not_due_yet: number;
+        };
+        /**
+         * SaleLookupOut
+         * @description A till sale found by its invoice number, with what can still come back.
+         */
+        SaleLookupOut: {
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Total */
+            total: string;
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Lines */
+            lines: components["schemas"]["OpenSalesLineOut"][];
         };
         /** SalesDocIn */
         SalesDocIn: {
@@ -8537,8 +8666,26 @@ export interface components {
             /** Change Given */
             change_given: string;
             /**
+             * Returns
+             * @description Sales taken back at the till on this shift
+             * @default 0
+             */
+            returns: number;
+            /**
+             * Refunded Cash
+             * @description Cash paid back for returns
+             * @default 0
+             */
+            refunded_cash: string;
+            /**
+             * Refunded Card
+             * @description Paid back to cards for returns
+             * @default 0
+             */
+            refunded_card: string;
+            /**
              * Expected Cash
-             * @description Opening float plus cash kept: what the till should hold
+             * @description Opening float plus cash kept, less cash refunded: what the till should hold
              */
             expected_cash: string;
         };
@@ -16889,6 +17036,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PosSaleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_pos_sale: {
+        parameters: {
+            query: {
+                business_id: string;
+                number: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleLookupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pos_return: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PosReturnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosReturnOut"];
                 };
             };
             /** @description Validation Error */

@@ -14,10 +14,13 @@ from app.modules.pos import service
 from app.modules.pos.schemas import (
     CloseShiftIn,
     OpenShiftIn,
+    PosReturnIn,
+    PosReturnOut,
     PosSaleIn,
     PosSaleOut,
     RegisterIn,
     RegisterOut,
+    SaleLookupOut,
     ShiftOut,
     ShiftSummaryOut,
 )
@@ -117,4 +120,35 @@ async def sale(
         node_id=principal.node_id,
         user_id=principal.user_id,
         may_override_min=perms.allows("price.override_min", register.business_id),
+    )
+
+
+@router.get("/sales/lookup", operation_id="find_pos_sale")
+async def find_sale(
+    perms: Signed, session: TenantSessionDep, business_id: uuid.UUID, number: str
+) -> SaleLookupOut:
+    """A till sale by its invoice number, with the lines that can still come back."""
+    perms.require_see("sales_invoice.view", business_id)
+    return await service.find_sale(session, business_id, number)
+
+
+@router.post("/returns", operation_id="pos_return", status_code=status.HTTP_201_CREATED)
+async def give_back(
+    body: PosReturnIn, perms: Signed, session: TenantSessionDep, principal: PrincipalDep
+) -> PosReturnOut:
+    """Takes a till sale's goods back and refunds the customer from the till. Money goes out, so a manager
+    approves it: it needs ``sales_invoice.approve`` as well as the right to post a return and a payment."""
+    shift = await service.get_shift(session, body.shift_id)
+    register = await service.get_register(session, shift.register_id)
+    where = (register.business_id, register.branch_id)
+    for needed in (
+        "sales_return.create",
+        "sales_return.post",
+        "payment.create",
+        "payment.post",
+        "sales_invoice.approve",
+    ):
+        perms.require(needed, *where)
+    return await service.give_back(
+        session, principal.tenant_id, body, node_id=principal.node_id, user_id=principal.user_id
     )

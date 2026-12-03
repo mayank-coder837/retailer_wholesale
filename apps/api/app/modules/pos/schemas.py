@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.sales.schemas import SalesLineIn, SalesWarningOut
+from app.modules.sales.schemas import OpenSalesLineOut, SalesLineIn, SalesWarningOut
 from app.modules.tax.codes import PriceMode
 
 Amount = Annotated[Decimal, Field(gt=0, max_digits=19, decimal_places=4)]
@@ -76,7 +76,12 @@ class ShiftSummaryOut(BaseModel):
     card: Decimal
     on_account: Decimal = Field(description="Sold to a named customer and left unpaid")
     change_given: Decimal
-    expected_cash: Decimal = Field(description="Opening float plus cash kept: what the till should hold")
+    returns: int = Field(default=0, description="Sales taken back at the till on this shift")
+    refunded_cash: Decimal = Field(default=Decimal(0), description="Cash paid back for returns")
+    refunded_card: Decimal = Field(default=Decimal(0), description="Paid back to cards for returns")
+    expected_cash: Decimal = Field(
+        description="Opening float plus cash kept, less cash refunded: what the till should hold"
+    )
 
 
 class TenderIn(BaseModel):
@@ -117,3 +122,39 @@ class PosSaleOut(BaseModel):
     change_given: Decimal
     receipts: list[ReceiptRef]
     warnings: list[SalesWarningOut] = []
+
+
+class ReturnLineIn(BaseModel):
+    line_id: uuid.UUID = Field(description="The line of the sale's invoice that comes back")
+    qty: Annotated[Decimal, Field(gt=0, max_digits=19, decimal_places=6)] = Field(
+        description="In the unit the line was sold in"
+    )
+
+
+class PosReturnIn(BaseModel):
+    shift_id: uuid.UUID = Field(description="The open shift whose till pays the refund")
+    invoice_id: uuid.UUID = Field(description="The till sale's invoice")
+    method: Literal["cash", "card"] = "cash"
+    lines: list[ReturnLineIn] = Field(min_length=1, max_length=200)
+    narration: str | None = Field(default=None, max_length=500)
+
+
+class PosReturnOut(BaseModel):
+    id: uuid.UUID
+    return_id: uuid.UUID
+    return_number: str | None
+    total: Decimal
+    refund_cash: Decimal
+    refund_card: Decimal
+    on_account_reduced: Decimal = Field(description="Part of the return that cleared what was still owed")
+    voucher: ReceiptRef | None = None
+
+
+class SaleLookupOut(BaseModel):
+    """A till sale found by its invoice number, with what can still come back."""
+
+    invoice_id: uuid.UUID
+    invoice_number: str | None
+    total: Decimal
+    party_id: uuid.UUID
+    lines: list[OpenSalesLineOut]
