@@ -1,18 +1,11 @@
 import { useTranslation } from "react-i18next";
 
 import { PrintSheet } from "@/components/print-sheet";
+import { fmt } from "@/routes/pos/pos-math";
 import type { PosSale, ShiftSummary } from "@/routes/pos/queries";
 import type { Business } from "@/shell/use-business";
 
 export type SlipLine = { name: string; qty: string; unit: string; price: string; amount: string };
-
-/** An API amount ("12.5000") with two decimals and thousands commas ("12.50"). */
-export function fmt(value: string): string {
-  const negative = value.startsWith("-");
-  const [whole = "0", fraction = ""] = value.replace("-", "").split(".");
-  const out = `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${(fraction + "00").slice(0, 2)}`;
-  return negative ? `-${out}` : out;
-}
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -124,6 +117,7 @@ export function ZReportSlip({
       <Row label={t("till.shift.card")} value={fmt(summary.card)} />
       <Row label={t("till.pay.onAccountLabel")} value={fmt(summary.on_account)} />
       <Row label={t("till.shift.changeGiven")} value={fmt(summary.change_given)} />
+      <Row label={t("till.shift.refunded")} value={fmt(summary.refunded_cash)} />
       <div style={rule} />
       <Row label={t("till.slip.float")} value={fmt(s.opening_float)} />
       <Row label={t("till.close.expected")} value={fmt(summary.expected_cash)} />

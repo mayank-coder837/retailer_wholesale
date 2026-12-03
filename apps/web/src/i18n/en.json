@@ -2261,7 +2261,8 @@
       "cash": "Cash kept (AED)",
       "card": "Card (AED)",
       "changeGiven": "Change given (AED)",
-      "expectedCash": "Cash that should be in the drawer (AED)"
+      "expectedCash": "Cash that should be in the drawer (AED)",
+      "refunded": "Cash refunded"
     },
     "search": {
       "label": "Find an item",
@@ -2322,7 +2323,7 @@
     },
     "errors": {
       "generic": "Something went wrong. Try again.",
-      "permission_denied": "You do not have permission to do that.",
+      "permission_denied": "A manager must approve a refund.",
       "pos_register_not_found": "This till no longer exists.",
       "pos_shift_not_found": "This shift no longer exists.",
       "pos_shift_already_open": "This till already has an open shift.",
@@ -2333,7 +2334,9 @@
       "pos_card_exceeds_total": "The card amount cannot be more than the total.",
       "pos_underpaid": "The payment does not cover the total.",
       "below_minimum_price": "A price is below the item's minimum price.",
-      "idempotency_key_reused": "That sale was already sent with different items. Start a new sale."
+      "idempotency_key_reused": "That sale was already sent with different items. Start a new sale.",
+      "pos_sale_not_found": "No till sale has that invoice number.",
+      "pos_return_unknown_line": "That line is not part of the sale."
     },
     "customer": {
       "title": "Customer",
@@ -2363,6 +2366,28 @@
       "recall": "Recall",
       "discard": "Discard",
       "cartNotEmpty": "Finish or hold the current sale first."
+    },
+    "returns": {
+      "open": "Take a sale back",
+      "title": "Take a sale back",
+      "hint": "Find the sale by its invoice number, then say how much comes back. A manager approves the refund.",
+      "close": "Close",
+      "number": "Invoice number",
+      "find": "Find the sale",
+      "nothingLeft": "Everything on this sale has already come back.",
+      "canReturn": "Can come back",
+      "bringsBack": "Bringing back",
+      "qtyFor": "Quantity coming back of {{item}}",
+      "method": "Refund by",
+      "cash": "Cash",
+      "card": "Card",
+      "refund": "Take back and refund",
+      "done": "Return {{number}} posted",
+      "refundCash": "Give back in cash: AED {{amount}}",
+      "refundCard": "Refund to the card: AED {{amount}}",
+      "noRefund": "Nothing to pay back: it came off what the customer owed.",
+      "onAccountReduced": "Taken off what the customer owed: AED {{amount}}",
+      "another": "Another return"
     }
   }
 }

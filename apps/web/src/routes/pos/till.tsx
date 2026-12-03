@@ -8,6 +8,7 @@ import { money, useAccounts, useBranches } from "@/routes/accounts/queries";
 import { errorCode } from "@/routes/catalog/queries";
 import { useWarehouses } from "@/routes/inventory/queries";
 import { ZReportSlip } from "@/routes/pos/slips";
+import { ReturnsPanel } from "@/routes/pos/returns";
 import { SaleScreen } from "@/routes/pos/sale-screen";
 import {
   useCloseShift,
@@ -83,6 +84,7 @@ export function TillPage() {
                 shiftId={shift.data.shift.id}
                 registerName={register.name}
               />
+              <ReturnsPanel shiftId={shift.data.shift.id} hasCard={register.card_account_id !== null} />
               <CloseShift
                 shiftId={shift.data.shift.id}
                 expected={shift.data.expected_cash}
@@ -257,6 +259,7 @@ function ShiftReport({ summary, registerName }: { summary: ShiftSummary; registe
     ["cash", money(summary.cash)],
     ["card", money(summary.card)],
     ["changeGiven", money(summary.change_given)],
+    ["refunded", money(summary.refunded_cash)],
     ["expectedCash", money(summary.expected_cash)],
   ];
   return (

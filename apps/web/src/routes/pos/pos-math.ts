@@ -92,3 +92,11 @@ export function settle(
     cardTooMuch: card > total,
   };
 }
+
+/** An API amount ("12.5000") with two decimals and thousands commas ("12.50"). */
+export function fmt(value: string): string {
+  const negative = value.startsWith("-");
+  const [whole = "0", fraction = ""] = value.replace("-", "").split(".");
+  const out = `${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${(fraction + "00").slice(0, 2)}`;
+  return negative ? `-${out}` : out;
+}

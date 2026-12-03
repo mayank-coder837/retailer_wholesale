@@ -11,6 +11,8 @@ export type ShiftSummary = components["schemas"]["ShiftSummaryOut"];
 export type PosSaleIn = components["schemas"]["PosSaleIn"];
 export type PosSale = components["schemas"]["PosSaleOut"];
 export type Product = components["schemas"]["ProductOut"];
+export type SaleLookup = components["schemas"]["SaleLookupOut"];
+export type PosReturn = components["schemas"]["PosReturnOut"];
 export type Quote = components["schemas"]["QuoteOut"];
 
 export function useRegisters(businessId: string | undefined) {
@@ -87,6 +89,33 @@ export function useSell() {
   return useMutation({
     mutationFn: async (v: { body: PosSaleIn; key: string }) =>
       unwrap(await api.POST("/pos/sales", { body: v.body, headers: { "Idempotency-Key": v.key } })),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["pos", "shift"] });
+      void queryClient.invalidateQueries({ queryKey: ["stock"] });
+    },
+  });
+}
+
+/** A till sale by its invoice number, with the lines that can still come back. */
+export function useFindSale() {
+  const api = useApi();
+  return useMutation({
+    mutationFn: async (v: { businessId: string; number: string }) =>
+      unwrap(
+        await api.GET("/pos/sales/lookup", {
+          params: { query: { business_id: v.businessId, number: v.number.trim() } },
+        }),
+      ),
+  });
+}
+
+/** Takes goods of a till sale back and refunds the customer from the open shift's till. */
+export function useGiveBack() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: components["schemas"]["PosReturnIn"]) =>
+      unwrap(await api.POST("/pos/returns", { body })),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["pos", "shift"] });
       void queryClient.invalidateQueries({ queryKey: ["stock"] });

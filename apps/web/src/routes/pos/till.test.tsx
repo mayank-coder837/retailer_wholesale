@@ -56,6 +56,9 @@ const summary = (over: Record<string, unknown> = {}) => ({
   card: "100.0000",
   on_account: "0.0000",
   change_given: "15.0000",
+  returns: 0,
+  refunded_cash: "0.0000",
+  refunded_card: "0.0000",
   expected_cash: "260.0000",
   ...over,
 });
@@ -346,6 +349,66 @@ describe("The till", () => {
     await userEvent.click(screen.getByRole("button", { name: "Recall" }));
     expect(await screen.findByTestId("cart-TH-40")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: /Held sales/ })).not.toBeInTheDocument();
+  });
+
+  it("takes a till sale back: finds it, sends the quantities, shows the refund", async () => {
+    const found = {
+      invoice_id: "i9",
+      invoice_number: "INV-2026-00700",
+      total: "31.5000",
+      party_id: "w1",
+      lines: [
+        {
+          line_id: "ln1",
+          variant_id: "v1",
+          sku: "TH-40",
+          name_en: "Cotton thread 40/2",
+          name_ar: "خيط قطن",
+          unit: "roll",
+          factor_to_base: "1.000000",
+          qty_open_base: "3.000000",
+          qty_open: "3.000000",
+          unit_price: "10.0000",
+          price_mode: "vat_exclusive",
+        },
+      ],
+    };
+    const back = {
+      id: "r1",
+      return_id: "d1",
+      return_number: "SR-2026-00001",
+      total: "10.5000",
+      refund_cash: "10.5000",
+      refund_card: "0.0000",
+      on_account_reduced: "0.0000",
+      voucher: null,
+    };
+    const { api, calls } = tillApi({
+      "GET /pos/sales/lookup": { status: 200, body: found },
+      "POST /pos/returns": { status: 201, body: back },
+    });
+    render(<App api={api} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Take a sale back" }));
+    await userEvent.type(screen.getByLabelText("Invoice number"), "INV-2026-00700");
+    await userEvent.click(screen.getByRole("button", { name: "Find the sale" }));
+    const qty = await screen.findByLabelText("Quantity coming back of Cotton thread 40/2");
+    const refund = screen.getByRole("button", { name: "Take back and refund" });
+    expect(refund).toBeDisabled();
+    await userEvent.type(qty, "4"); // more than the 3 that can come back
+    expect(refund).toBeDisabled();
+    await userEvent.clear(qty);
+    await userEvent.type(qty, "1");
+    await userEvent.click(refund);
+
+    await waitFor(() => expect(calls.some((c) => c.path === "/pos/returns")).toBe(true));
+    expect(calls.find((c) => c.path === "/pos/returns")!.body).toEqual({
+      shift_id: "sh1",
+      invoice_id: "i9",
+      method: "cash",
+      lines: [{ line_id: "ln1", qty: "1" }],
+    });
+    expect(await screen.findByTestId("refund-due")).toHaveTextContent("Give back in cash: AED 10.50");
   });
 
   it("will not complete a sale until it is paid in full, and refuses too much on card", async () => {
