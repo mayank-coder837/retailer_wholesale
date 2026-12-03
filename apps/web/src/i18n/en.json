@@ -2388,6 +2388,17 @@
       "noRefund": "Nothing to pay back: it came off what the customer owed.",
       "onAccountReduced": "Taken off what the customer owed: AED {{amount}}",
       "another": "Another return"
+    },
+    "offline": {
+      "title": "Sales waiting to be sent",
+      "waiting_one": "{{count}} sale is saved on this PC and waits for the connection.",
+      "waiting_other": "{{count}} sales are saved on this PC and wait for the connection.",
+      "sendNow": "Send now",
+      "refused": "The sale of {{time}} (AED {{total}}) was refused: {{reason}}",
+      "discard": "Discard",
+      "savedTitle": "Saved on this PC",
+      "savedHint": "The branch PC cannot be reached. This sale is kept here and is sent by itself when the connection is back. Give the customer the goods; no receipt can be printed yet.",
+      "blocksClose": "Send the {{count}} waiting sale(s) before closing the shift."
     }
   }
 }

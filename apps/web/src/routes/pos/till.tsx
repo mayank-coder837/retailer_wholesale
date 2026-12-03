@@ -8,6 +8,8 @@ import { money, useAccounts, useBranches } from "@/routes/accounts/queries";
 import { errorCode } from "@/routes/catalog/queries";
 import { useWarehouses } from "@/routes/inventory/queries";
 import { ZReportSlip } from "@/routes/pos/slips";
+import { OfflineBanner } from "@/routes/pos/offline-banner";
+import { useOfflineQueue } from "@/routes/pos/offline-queue";
 import { ReturnsPanel } from "@/routes/pos/returns";
 import { SaleScreen } from "@/routes/pos/sale-screen";
 import {
@@ -77,24 +79,47 @@ export function TillPage() {
             <OpenShift registerId={register.id} name={register.name} onOpened={() => setClosed(null)} />
           )}
           {shift.data && !closed && (
-            <>
-              <ShiftReport summary={shift.data} registerName={register.name} />
-              <SaleScreen
-                key={shift.data.shift.id}
-                shiftId={shift.data.shift.id}
-                registerName={register.name}
-              />
-              <ReturnsPanel shiftId={shift.data.shift.id} hasCard={register.card_account_id !== null} />
-              <CloseShift
-                shiftId={shift.data.shift.id}
-                expected={shift.data.expected_cash}
-                onClosed={setClosed}
-              />
-            </>
+            <ShiftDesk
+              key={shift.data.shift.id}
+              summary={shift.data}
+              registerName={register.name}
+              hasCard={register.card_account_id !== null}
+              onClosed={setClosed}
+            />
           )}
         </>
       )}
     </div>
+  );
+}
+
+/** An open shift: its figures, the sale screen, returns, the offline queue, and closing. */
+function ShiftDesk({
+  summary,
+  registerName,
+  hasCard,
+  onClosed,
+}: {
+  summary: ShiftSummary;
+  registerName: string;
+  hasCard: boolean;
+  onClosed: (summary: ShiftSummary) => void;
+}) {
+  const shiftId = summary.shift.id;
+  const queue = useOfflineQueue(shiftId);
+  return (
+    <>
+      <ShiftReport summary={summary} registerName={registerName} />
+      <OfflineBanner queue={queue} />
+      <SaleScreen shiftId={shiftId} registerName={registerName} queue={queue} />
+      <ReturnsPanel shiftId={shiftId} hasCard={hasCard} />
+      <CloseShift
+        shiftId={shiftId}
+        expected={summary.expected_cash}
+        onClosed={onClosed}
+        queued={queue.items.length}
+      />
+    </>
   );
 }
 
@@ -319,10 +344,12 @@ function CloseShift({
   shiftId,
   expected,
   onClosed,
+  queued,
 }: {
   shiftId: string;
   expected: string;
   onClosed: (summary: ShiftSummary) => void;
+  queued: number;
 }) {
   const { t } = useTranslation();
   const close = useCloseShift(shiftId);
@@ -333,9 +360,14 @@ function CloseShift({
     <section aria-label={t("till.close.title")} className="flex flex-col gap-3">
       {!open ? (
         <div>
-          <Button variant="outline" onClick={() => setOpen(true)}>
+          <Button variant="outline" disabled={queued > 0} onClick={() => setOpen(true)}>
             {t("till.close.start")}
           </Button>
+          {queued > 0 && (
+            <p className="mt-1 text-sm text-muted-foreground">
+              {t("till.offline.blocksClose", { count: queued })}
+            </p>
+          )}
         </div>
       ) : (
         <form

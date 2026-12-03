@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "@/app";
 import { initI18n, setLanguage } from "@/i18n";
+import { UNREACHABLE } from "@/test/fake-api";
 import { shopApi } from "@/test/shop-api";
 
 const account = (id: string, code: string, name: string, type: string) => ({
@@ -409,6 +410,48 @@ describe("The till", () => {
       lines: [{ line_id: "ln1", qty: "1" }],
     });
     expect(await screen.findByTestId("refund-due")).toHaveTextContent("Give back in cash: AED 10.50");
+  });
+
+  it("keeps a sale on this PC when the branch PC cannot be reached, then sends it with the same key", async () => {
+    localStorage.clear();
+    const sale = {
+      id: "s4",
+      invoice_id: "i4",
+      invoice_number: "INV-2026-00503",
+      total: "10.5000",
+      tax_total: "0.5000",
+      cash_applied: "10.5000",
+      card_applied: "0.0000",
+      on_account: "0.0000",
+      change_given: "0.0000",
+      receipts: [],
+      warnings: [],
+    };
+    let attempts = 0;
+    const { api, calls } = tillApi({
+      "POST /pos/sales": () => (attempts++ === 0 ? UNREACHABLE : { status: 201, body: sale }),
+    });
+    render(<App api={api} />);
+
+    await addThread();
+    await waitFor(() => expect(screen.getByTestId("till-total")).toHaveTextContent("10.50"));
+    await userEvent.type(screen.getByLabelText("Cash handed over (AED)"), "10.50");
+    await userEvent.click(screen.getByRole("button", { name: "Complete the sale" }));
+
+    expect(await screen.findByRole("heading", { name: "Saved on this PC" })).toBeInTheDocument();
+    const banner = await screen.findByRole("region", { name: "Sales waiting to be sent" });
+    expect(banner).toHaveTextContent("1 sale is saved on this PC");
+    // The shift cannot be closed while a sale is waiting.
+    expect(screen.getByRole("button", { name: "Close the shift" })).toBeDisabled();
+
+    await userEvent.click(within(banner).getByRole("button", { name: "Send now" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("region", { name: "Sales waiting to be sent" })).toBeNull(),
+    );
+    const sent = calls.filter((c) => c.path === "/pos/sales");
+    expect(sent).toHaveLength(2);
+    expect(sent[1]!.idempotencyKey).toBe(sent[0]!.idempotencyKey);
+    expect(sent[1]!.body).toEqual(sent[0]!.body);
   });
 
   it("will not complete a sale until it is paid in full, and refuses too much on card", async () => {

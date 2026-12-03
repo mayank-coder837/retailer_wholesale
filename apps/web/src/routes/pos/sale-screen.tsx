@@ -17,9 +17,10 @@ import {
   type CartLine,
 } from "@/routes/pos/pos-math";
 import { useParties } from "@/routes/parties/queries";
+import { isUnreachable, type OfflineQueue } from "@/routes/pos/offline-queue";
 import { loadHeld, saveHeld, type CartItem, type HeldSale } from "@/routes/pos/held-sales";
 import { ReceiptSlip, type SlipLine } from "@/routes/pos/slips";
-import { useSell, type PosSale, type Product, type Quote } from "@/routes/pos/queries";
+import { useSell, type PosSale, type PosSaleIn, type Product, type Quote } from "@/routes/pos/queries";
 import { useCodeInfo } from "@/routes/tax/tax";
 import { useBusiness } from "@/shell/use-business";
 
@@ -40,7 +41,15 @@ function newKey(): string {
  * sale becomes a posted invoice with a receipt for each way of paying. Prices come from the pricing engine and
  * exclude VAT (R9); the amounts shown are an estimate, the server's figures are what is posted.
  */
-export function SaleScreen({ shiftId, registerName }: { shiftId: string; registerName: string }) {
+export function SaleScreen({
+  shiftId,
+  registerName,
+  queue,
+}: {
+  shiftId: string;
+  registerName: string;
+  queue: OfflineQueue;
+}) {
   const { t, i18n } = useTranslation();
   const api = useApi();
   const { current } = useBusiness();
@@ -63,6 +72,7 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
   const [addError, setAddError] = useState(false);
   const [customer, setCustomer] = useState<{ id: string; nameEn: string; nameAr: string } | null>(null);
   const [cq, setCq] = useState("");
+  const [savedOffline, setSavedOffline] = useState(false);
   const [held, setHeld] = useState<HeldSale[]>(() => loadHeld(shiftId));
   const customers = useParties(cq.trim(), "customer");
   const nextId = useRef(1);
@@ -162,22 +172,21 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
       ...(cashFils ? [{ method: "cash" as const, amount: toDecimal(cashFils) }] : []),
       ...(cardFils ? [{ method: "card" as const, amount: toDecimal(cardFils) }] : []),
     ];
+    const sentKey = key.current;
+    const body: PosSaleIn = {
+      shift_id: shiftId,
+      ...(customer ? { party_id: customer.id } : {}),
+      price_mode: registered ? "vat_exclusive" : "no_vat",
+      lines: lines.map((l, i) => ({
+        variant_id: l.variantId,
+        unit: l.unit,
+        qty: l.qty.trim(),
+        unit_price: priceOf(l, i),
+      })),
+      tenders,
+    };
     sell.mutate(
-      {
-        key: key.current,
-        body: {
-          shift_id: shiftId,
-          ...(customer ? { party_id: customer.id } : {}),
-          price_mode: registered ? "vat_exclusive" : "no_vat",
-          lines: lines.map((l, i) => ({
-            variant_id: l.variantId,
-            unit: l.unit,
-            qty: l.qty.trim(),
-            unit_price: priceOf(l, i),
-          })),
-          tenders,
-        },
-      },
+      { key: sentKey, body },
       {
         onSuccess: (sale) => {
           setRung({
@@ -193,6 +202,13 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
             })),
           });
           key.current = newKey();
+        },
+        // The branch PC cannot be reached: keep the sale on this PC; it goes out with the same key later.
+        onError: (error) => {
+          if (!isUnreachable(error)) return;
+          queue.enqueue({ key: sentKey, body, at: new Date().toISOString(), total: show(totals.total) });
+          key.current = newKey();
+          setSavedOffline(true);
         },
       },
     );
@@ -224,6 +240,7 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
 
   function newSale() {
     setRung(null);
+    setSavedOffline(false);
     setLines([]);
     setCustomer(null);
     setCq("");
@@ -231,6 +248,21 @@ export function SaleScreen({ shiftId, registerName }: { shiftId: string; registe
     setCard("");
     setQ("");
     sell.reset();
+  }
+
+  if (savedOffline) {
+    return (
+      <section
+        aria-label={t("till.offline.savedTitle")}
+        className="flex flex-col gap-4 rounded-[1.5rem] border-[1.5px] bg-card p-[clamp(1.25rem,2.4vw,2rem)]"
+      >
+        <h2 className="font-display text-2xl font-semibold tracking-tight">{t("till.offline.savedTitle")}</h2>
+        <p className="text-base">{t("till.offline.savedHint")}</p>
+        <Button onClick={newSale} className="self-start">
+          {t("till.receipt.newSale")}
+        </Button>
+      </section>
+    );
   }
 
   if (done) {
