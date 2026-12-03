@@ -80,16 +80,16 @@ describe("App shell", () => {
     const rail = screen.getByRole("navigation", { name: "All features" });
     const groups = within(rail).getAllByRole("button", { expanded: false });
     expect(groups.map((g) => g.textContent?.replace(/\s+/g, " "))).toEqual([
-      expect.stringContaining("Buy"),
-      expect.stringContaining("Stock"),
-      expect.stringContaining("Sell"),
-      expect.stringContaining("Collect and pay"),
-      expect.stringContaining("Report and file"),
-      expect.stringContaining("Behind the scenes"),
+      expect.stringContaining("Procurement"),
+      expect.stringContaining("Inventory"),
+      expect.stringContaining("Sales & Distribution"),
+      expect.stringContaining("Finance & Banking"),
+      expect.stringContaining("Reports & Compliance"),
+      expect.stringContaining("Administration"),
     ]);
     expect(within(rail).queryByRole("link", { name: "Stock on hand" })).toBeNull();
 
-    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Stock/ }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Inventory/ }));
     const stock = within(rail).getByRole("link", { name: "Stock on hand" });
     expect(stock.getAttribute("href")).toMatch(/\/inventory\/stock$/);
     // A feature that is not built yet still has somewhere to go, and says so.
@@ -101,7 +101,7 @@ describe("App shell", () => {
     expect(within(rail).getByRole("link", { name: "Stock count" }).getAttribute("href")).toMatch(
       /\/stock-counts$/,
     );
-    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Stock/ }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Inventory/ }));
     expect(within(rail).queryByRole("link", { name: "Stock on hand" })).toBeNull();
   });
 
@@ -117,7 +117,7 @@ describe("App shell", () => {
     const here = await within(rail).findByRole("link", { name: "VAT return" });
     expect(here).toHaveAttribute("aria-current", "page");
     const cheques = screen.queryByRole("link", { name: "Post-dated cheques" });
-    expect(cheques).toBeNull(); // the Collect and pay group stays closed
+    expect(cheques).toBeNull(); // the Finance & Banking group stays closed
   });
 
   it("filters the rail from the search box, opening every group with a match", async () => {
@@ -287,11 +287,11 @@ describe("App shell", () => {
     await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
     const rail = screen.getByRole("navigation", { name: "All features" });
 
-    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Stock/ }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^2\s*Inventory/ }));
     await userEvent.click(within(rail).getByRole("link", { name: "Items" }));
     expect(await screen.findByRole("heading", { name: "Products" })).toBeInTheDocument(); // built in M1.2
 
-    await userEvent.click(within(rail).getByRole("button", { name: /^5\s*Report and file/ }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^5\s*Reports & Compliance/ }));
     await userEvent.click(within(rail).getByRole("link", { name: "More reports" }));
     const accounts = await screen.findByRole("region", { name: "Accounts" }); // built in M1.11
     expect(within(accounts).getByRole("link", { name: "Balance sheet" })).toBeInTheDocument();
@@ -303,13 +303,13 @@ describe("App shell", () => {
     await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
     const rail = screen.getByRole("navigation", { name: "All features" });
 
-    await userEvent.click(within(rail).getByRole("button", { name: /^6\s*Behind the scenes/ }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^6\s*Administration/ }));
     expect(within(rail).getByRole("link", { name: "Price lists" })).toBeInTheDocument();
     expect(within(rail).getByRole("link", { name: "Who can do what" })).toBeInTheDocument();
     // This PC's settings exist only in the desktop app.
     expect(within(rail).queryByRole("link", { name: "This PC" })).toBeNull();
 
-    await userEvent.click(within(rail).getByRole("button", { name: /^1\s*Buy/ }));
+    await userEvent.click(within(rail).getByRole("button", { name: /^1\s*Procurement/ }));
     expect(within(rail).queryByRole("link", { name: "Price lists" })).toBeInTheDocument();
     expect(within(rail).getByRole("link", { name: "Suppliers" })).toBeInTheDocument();
   });

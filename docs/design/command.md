@@ -19,7 +19,7 @@ replaces the Ember layout. Light by default, dark by toggle, English and Arabic 
   Arabic (the row is `dir="ltr"` and each side keeps its own text direction). On a narrow screen the rail drops below
   the page and the header has an "All features" button that scrolls to it.
 - **Feature rail ("All features")**: six dropdown groups that follow how a trading business works:
-  1 Buy, 2 Stock, 3 Sell, 4 Collect and pay, 5 Report and file, 6 Behind the scenes (people and setup). Group titles
+  1 Procurement, 2 Inventory, 3 Sales & Distribution, 4 Finance & Banking, 5 Reports & Compliance, 6 Administration (people, access and setup). Group titles
   are 17px bold with a number, a subtitle, an item count and a chevron. A group opens when it holds the current page
   or when a search matches it; otherwise it stays as the person left it. The header search filters the rail.
 - **Home** (`/dashboard`): a greeting hero (the day's sales), the six figures from the ledgers, pinned actions (new

@@ -51,9 +51,9 @@ async function logIn() {
   await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
 }
 
-/** Roles live under "Behind the scenes" in the feature rail. */
+/** Roles live under "Administration" in the feature rail. */
 async function clickRolesLink() {
-  await userEvent.click(screen.getByRole("button", { name: /Behind the scenes/ }));
+  await userEvent.click(screen.getByRole("button", { name: /Administration/ }));
   await userEvent.click(screen.getByRole("link", { name: "Who can do what" }));
 }
 

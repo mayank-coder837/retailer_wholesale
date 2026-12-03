@@ -1881,28 +1881,28 @@
     "soon": "Soon",
     "groups": {
       "buy": {
-        "title": "Buy",
-        "sub": "Bring goods in"
+        "title": "Procurement",
+        "sub": "Suppliers, orders and bills"
       },
       "stock": {
-        "title": "Stock",
-        "sub": "Know what you hold"
+        "title": "Inventory",
+        "sub": "Stock, counts and transfers"
       },
       "sell": {
-        "title": "Sell",
-        "sub": "Invoice and take payment"
+        "title": "Sales & Distribution",
+        "sub": "Invoicing, till and reminders"
       },
       "collect": {
-        "title": "Collect and pay",
-        "sub": "Money in, money out"
+        "title": "Finance & Banking",
+        "sub": "Receipts, payments and banks"
       },
       "report": {
-        "title": "Report and file",
-        "sub": "See and prove the numbers"
+        "title": "Reports & Compliance",
+        "sub": "Statements, VAT and filing"
       },
       "behind": {
-        "title": "Behind the scenes",
-        "sub": "People and setup"
+        "title": "Administration",
+        "sub": "People, access and setup"
       }
     },
     "count_one": "{{count}} screen",
