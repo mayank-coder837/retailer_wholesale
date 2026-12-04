@@ -50,6 +50,7 @@ import { BankPage } from "@/routes/bank/bank";
 import { CountSheetPage } from "@/routes/counting/count-sheet";
 import { CostCentresPage } from "@/routes/costcentres/cost-centres";
 import { SyncConflictsPage } from "@/routes/sync/conflicts";
+import { SetupPage } from "@/routes/settings/setup";
 import { StockCountsPage } from "@/routes/counting/counts";
 import { ReorderPage } from "@/routes/counting/reorder";
 import { BarcodeLabelsPage } from "@/routes/inventory/labels";
@@ -148,6 +149,11 @@ const openOrdersRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/reports/open-purchase-orders",
   component: OpenOrdersPage,
+});
+const setupRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/settings",
+  component: SetupPage,
 });
 const costCentresRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -423,6 +429,7 @@ const routeTree = rootRoute.addChildren([
     labelsRoute,
     reorderRoute,
     costCentresRoute,
+    setupRoute,
     salesRegisterRoute,
     purchaseRegisterRoute,
     salesSummaryRoute,

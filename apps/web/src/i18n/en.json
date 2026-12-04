@@ -2060,6 +2060,9 @@
     },
     "syncConflicts": {
       "title": "Sync conflicts"
+    },
+    "setup": {
+      "title": "Setup"
     }
   },
   "soon": {
@@ -2796,6 +2799,113 @@
     "state": {
       "open": "Nothing received",
       "partly_received": "Partly received"
+    }
+  },
+  "setup": {
+    "title": "Setup",
+    "intro": "Every place the business is set up, grouped the way you work.",
+    "groups": {
+      "pos": "Point of sale",
+      "selling": "Selling",
+      "buying": "Buying",
+      "stock": "Stock",
+      "accounting": "Accounts and tax",
+      "people": "People",
+      "data": "Data and this PC"
+    },
+    "items": {
+      "tills": {
+        "title": "Tills",
+        "what": "Set up a till with its cash and card accounts, then open shifts."
+      },
+      "cashiers": {
+        "title": "Cashier access",
+        "what": "Who may sell, take cash and refund at the till."
+      },
+      "labels": {
+        "title": "Barcode labels",
+        "what": "Print price and barcode labels for shelves and bags."
+      },
+      "customers": {
+        "title": "Customers",
+        "what": "Customer records, credit limits and price lists."
+      },
+      "pricing": {
+        "title": "Price lists and promotions",
+        "what": "What each item sells for, and to whom."
+      },
+      "reminders": {
+        "title": "Collection reminders",
+        "what": "When overdue customers are reminded, and statements of account."
+      },
+      "suppliers": {
+        "title": "Suppliers",
+        "what": "Supplier records and payment terms."
+      },
+      "approvals": {
+        "title": "Approvals",
+        "what": "Which documents wait for a manager before they post."
+      },
+      "reorder": {
+        "title": "Reorder levels",
+        "what": "How low each item may fall, and a draft purchase order from what is low."
+      },
+      "catalog": {
+        "title": "Items, units and categories",
+        "what": "The product catalogue and how things are measured."
+      },
+      "counts": {
+        "title": "Stock counts",
+        "what": "Count the shelves and correct the stock."
+      },
+      "negative": {
+        "title": "Negative stock",
+        "what": "Items sold below zero, to put right."
+      },
+      "chart": {
+        "title": "Chart of accounts",
+        "what": "The accounts the books are kept in."
+      },
+      "periods": {
+        "title": "Periods and year end",
+        "what": "Lock a month or close the year."
+      },
+      "costCentres": {
+        "title": "Cost centres",
+        "what": "Labels to read profit by shop, project or route."
+      },
+      "vat": {
+        "title": "VAT return",
+        "what": "The VAT 201 figures for a period."
+      },
+      "bank": {
+        "title": "Bank matching",
+        "what": "Match the bank statement to the books."
+      },
+      "staff": {
+        "title": "Staff",
+        "what": "Employees, their pay and papers."
+      },
+      "payroll": {
+        "title": "Payroll and bank file",
+        "what": "Monthly runs and the employer's bank details for the salary file."
+      },
+      "roles": {
+        "title": "Roles and access",
+        "what": "Who can see and do what."
+      },
+      "import": {
+        "title": "Import data",
+        "what": "Bring in items, customers, balances and stock from files or Tally."
+      },
+      "conflicts": {
+        "title": "Sync conflicts",
+        "what": "Differences between places, to settle."
+      },
+      "thisPc": {
+        "title": "This PC",
+        "what": "Backups, network and updates of this computer."
+      }
     }
   }
 }
