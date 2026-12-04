@@ -2434,5 +2434,184 @@
       "generic": "Something went wrong. Try again.",
       "barcode_taken": "That barcode is already used."
     }
+  },
+  "people": {
+    "title": "Staff",
+    "intro": "Who works for the business, what they are paid, and which papers are running out.",
+    "toPayroll": "Payroll",
+    "add": "Add an employee",
+    "list": "Staff list",
+    "search": "Search staff",
+    "show": "Show",
+    "empty": "No employees yet.",
+    "details": "Details and pay",
+    "monthlyTotal": "Monthly pay",
+    "status": {
+      "active": "Working",
+      "left": "Left",
+      "all": "Everyone"
+    },
+    "col": {
+      "employee": "Employee",
+      "job": "Job",
+      "joined": "Joined",
+      "monthly": "Monthly pay",
+      "status": "Status"
+    },
+    "expiring": {
+      "title": "Papers running out ({{count}})"
+    },
+    "expiry": {
+      "expired_one": "Expired {{count}} day ago",
+      "expired_other": "Expired {{count}} days ago",
+      "today": "Expires today",
+      "inDays_one": "Expires in {{count}} day",
+      "inDays_other": "Expires in {{count}} days"
+    },
+    "docTypes": {
+      "passport": "Passport",
+      "residence_visa": "Residence visa",
+      "emirates_id": "Emirates ID",
+      "labour_card": "Labour card",
+      "health_insurance": "Health insurance",
+      "driving_licence": "Driving licence",
+      "other": "Other"
+    },
+    "docs": {
+      "title": "Papers",
+      "none": "No papers recorded yet.",
+      "noExpiry": "No expiry date",
+      "type": "Paper",
+      "number": "Number",
+      "issued": "Issued",
+      "expires": "Expires",
+      "add": "Add the paper",
+      "remove": "Remove",
+      "removeFor": "Remove the {{type}}"
+    },
+    "gratuity": {
+      "title": "End-of-service gratuity",
+      "hint": "What would be owed if service ended on the day chosen (default: today). 21 days of basic pay a year for the first five years, 30 after, at least one year of service.",
+      "asOf": "Service ends on",
+      "service": "Years of service",
+      "days": "Days of pay owed",
+      "amount": "Gratuity",
+      "notYet": "Less than one year of service: no gratuity is owed yet.",
+      "capped": "Capped at two years of basic pay."
+    },
+    "leaving": {
+      "title": "Leaving",
+      "left": "Left on {{date}}.",
+      "bringBack": "Bring back",
+      "lastDay": "Last day",
+      "mark": "Mark as left"
+    },
+    "form": {
+      "who": "Who",
+      "pay": "Monthly pay (AED)",
+      "bank": "How they are paid (for the bank file)",
+      "code": "Employee code",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "jobTitle": "Job title",
+      "department": "Department",
+      "nationality": "Nationality",
+      "joinDate": "Joined on",
+      "phone": "Phone",
+      "email": "Email",
+      "basic": "Basic salary",
+      "housing": "Housing",
+      "transport": "Transport",
+      "other": "Other allowances",
+      "personCode": "Person code (labour card, 14 digits)",
+      "routingCode": "Bank routing code",
+      "iban": "IBAN",
+      "create": "Add the employee",
+      "save": "Save changes",
+      "saved": "Saved.",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "employee_code_taken": "Another employee has that code.",
+      "employee_dates_invalid": "The dates do not fit: leaving before joining, or a paper expiring before it was issued.",
+      "employee_not_found": "There is no such employee.",
+      "permission_denied": "You do not have access to staff records."
+    }
+  },
+  "payroll": {
+    "title": "Payroll",
+    "intro": "One run a month: check each person's pay, post it to the books, pay it, and send the bank file.",
+    "toStaff": "Staff",
+    "runs": "Payroll runs",
+    "none": "No payroll run yet.",
+    "runTitle": "Payroll for {{month}}",
+    "paidOn": "paid on {{date}}",
+    "status": {
+      "draft": "Draft",
+      "posted": "Posted",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "col": {
+      "month": "Month",
+      "status": "Status",
+      "gross": "Gross pay",
+      "net": "Net pay"
+    },
+    "new": {
+      "title": "Make a payroll run",
+      "month": "Month",
+      "year": "Year",
+      "branch": "Branch",
+      "make": "Make the run",
+      "hint": "Everyone on the books that month gets a line, with their current pay. Someone who joined or left part-way is paid for their days only."
+    },
+    "line": {
+      "employee": "Employee",
+      "fixed": "Monthly pay",
+      "additions": "Added",
+      "unpaid": "Unpaid days",
+      "deduction": "Taken off",
+      "advance": "Advance taken back",
+      "net": "Net pay",
+      "additionsFor": "Added to the pay of {{name}}",
+      "unpaidFor": "Unpaid days of {{name}}",
+      "advanceFor": "Advance taken back from {{name}}"
+    },
+    "totals": "Totals (net pay, advances taken back)",
+    "gratuityNote": "This run also adds AED {{amount}} to the end-of-service provision.",
+    "actions": "Actions",
+    "post": "Post to the books",
+    "delete": "Delete the draft",
+    "payFrom": "Pay from",
+    "pay": "Pay the salaries",
+    "cancelRun": "Cancel the run",
+    "cancelPayment": "Cancel the payment",
+    "reason": "Reason",
+    "close": "Close",
+    "sif": "Download the bank file (WPS)",
+    "sifHint": "Needs the employer's bank details below and each person's code, routing code and IBAN.",
+    "settings": {
+      "title": "Bank file settings (WPS)",
+      "hint": "The employer's id (MOHRE) and bank routing code that go on the salary file.",
+      "employerId": "Employer id (MOHRE)",
+      "routing": "Employer bank routing code",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "payroll_run_exists": "That month already has a payroll run: cancel or delete it first.",
+      "payroll_no_employees": "Nobody was on the books in that month.",
+      "payroll_future_month": "A payroll cannot be made for a month that has not started.",
+      "payroll_net_negative": "The deductions are more than the pay.",
+      "payroll_not_draft": "Only a draft can be changed or deleted.",
+      "payroll_wrong_status": "The run is not in the right state for that.",
+      "payroll_accounts_missing": "The chart of accounts lacks an account payroll posts to (6110, 6260, 2150, 1510 or 2510).",
+      "payroll_sif_incomplete": "The bank file needs the employer's details and each person's code, routing code and IBAN.",
+      "permission_denied": "You do not have access to payroll.",
+      "period_closed": "That period is locked."
+    }
   }
 }

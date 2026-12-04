@@ -106,8 +106,8 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
     id: "behind",
     number: 6,
     features: [
-      { id: "employees", icon: "id" },
-      { id: "payroll", icon: "wallet" },
+      { id: "employees", icon: "id", target: { to: "/employees" } },
+      { id: "payroll", icon: "wallet", target: { to: "/payroll" } },
       { id: "roles", icon: "key", target: { to: "/settings/roles" } },
       { id: "importData", icon: "upload", target: { to: "/settings/import" } },
       { id: "catalog", icon: "gear", target: { to: "/settings/catalog" } },

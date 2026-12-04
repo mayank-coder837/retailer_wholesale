@@ -43,6 +43,10 @@ import { BankPage } from "@/routes/bank/bank";
 import { CountSheetPage } from "@/routes/counting/count-sheet";
 import { StockCountsPage } from "@/routes/counting/counts";
 import { BarcodeLabelsPage } from "@/routes/inventory/labels";
+import { EmployeePage } from "@/routes/people/employee";
+import { EmployeesPage } from "@/routes/people/employees";
+import { PayrollPage } from "@/routes/people/payroll";
+import { PayrollRunPage } from "@/routes/people/payroll-run";
 import { TillPage } from "@/routes/pos/till";
 import { RemindersPage } from "@/routes/reminders/reminders";
 import { SoonPage } from "@/routes/soon";
@@ -89,6 +93,26 @@ const bankRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/bank",
   component: BankPage,
+});
+const employeesRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/employees",
+  component: EmployeesPage,
+});
+const employeeRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/employees/$employeeId",
+  component: EmployeePage,
+});
+const payrollRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/payroll",
+  component: PayrollPage,
+});
+const payrollRunRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/payroll/$runId",
+  component: PayrollRunPage,
 });
 const labelsRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -347,6 +371,10 @@ const routeTree = rootRoute.addChildren([
     remindersRoute,
     bankRoute,
     labelsRoute,
+    employeesRoute,
+    employeeRoute,
+    payrollRoute,
+    payrollRunRoute,
     stockCountsRoute,
     stockCountRoute,
     soonRoute,
