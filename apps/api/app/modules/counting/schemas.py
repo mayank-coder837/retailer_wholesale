@@ -92,6 +92,16 @@ class ReorderLevelOut(BaseModel):
     max_qty: Qty | None
 
 
+class ReorderLevelDetailOut(ReorderLevelOut):
+    """A level with the item it is for and what is on hand, so the screen can show it."""
+
+    sku: str
+    name_en: str
+    name_ar: str
+    base_unit: str
+    on_hand: Qty
+
+
 class SuggestionOut(BaseModel):
     variant_id: uuid.UUID
     sku: str

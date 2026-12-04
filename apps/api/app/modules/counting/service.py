@@ -19,6 +19,7 @@ from app.modules.counting.schemas import (
     DraftPoOut,
     FinishIn,
     RecordIn,
+    ReorderLevelDetailOut,
     ReorderLevelIn,
     SuggestionOut,
 )
@@ -293,6 +294,30 @@ async def put_level(session: AsyncSession, tenant_id: uuid.UUID, data: ReorderLe
 async def list_levels(session: AsyncSession, business_id: uuid.UUID) -> list[ReorderLevel]:
     await tenancy.get_business(session, business_id)
     return list(await session.scalars(select(ReorderLevel).where(ReorderLevel.business_id == business_id)))
+
+
+async def level_details(session: AsyncSession, business_id: uuid.UUID) -> list[ReorderLevelDetailOut]:
+    """Every level with its item's name and the stock on hand, by SKU."""
+    levels = await list_levels(session, business_id)
+    on_hand = await inventory.on_hand_by_variant(session, business_id)
+    out: list[ReorderLevelDetailOut] = []
+    for level in levels:
+        item = await catalog.stock_item(session, level.variant_id)
+        out.append(
+            ReorderLevelDetailOut(
+                id=level.id,
+                business_id=level.business_id,
+                variant_id=level.variant_id,
+                min_qty=level.min_qty,
+                max_qty=level.max_qty,
+                sku=item.sku,
+                name_en=item.name_en,
+                name_ar=item.name_ar,
+                base_unit=item.base_unit,
+                on_hand=on_hand.get(level.variant_id, ZERO),
+            )
+        )
+    return sorted(out, key=lambda x: x.sku)
 
 
 async def delete_level(session: AsyncSession, level_id: uuid.UUID) -> uuid.UUID:

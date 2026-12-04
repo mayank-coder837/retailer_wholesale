@@ -115,6 +115,11 @@ async def test_items_at_or_below_their_minimum_are_suggested_with_a_draft_purcha
         body = {**params, "variant_id": variant, "min_qty": minimum, "max_qty": maximum}
         await ok(await client.put("/reorder/levels", json=body, headers=s.h))
 
+    levels = await ok(await client.get("/reorder/levels", params=params, headers=s.h))
+    assert [(x["sku"], x["on_hand"], x["min_qty"]) for x in levels] == [
+        ("F1", "50.000000", "10.000000"),
+        ("L1", "3.000000", "5.000000"),
+    ]
     suggestions = await ok(await client.get("/reorder/suggestions", params=params, headers=s.h))
     assert [(x["sku"], x["on_hand"], x["suggested_qty"], x["unit_cost"]) for x in suggestions] == [
         ("L1", "3.000000", "17.000000", "12.500000")

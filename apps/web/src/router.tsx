@@ -42,6 +42,7 @@ import { ApprovalsPage } from "@/routes/approvals/approvals";
 import { BankPage } from "@/routes/bank/bank";
 import { CountSheetPage } from "@/routes/counting/count-sheet";
 import { StockCountsPage } from "@/routes/counting/counts";
+import { ReorderPage } from "@/routes/counting/reorder";
 import { BarcodeLabelsPage } from "@/routes/inventory/labels";
 import { EmployeePage } from "@/routes/people/employee";
 import { EmployeesPage } from "@/routes/people/employees";
@@ -113,6 +114,11 @@ const payrollRunRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/payroll/$runId",
   component: PayrollRunPage,
+});
+const reorderRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reorder",
+  component: ReorderPage,
 });
 const labelsRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -371,6 +377,7 @@ const routeTree = rootRoute.addChildren([
     remindersRoute,
     bankRoute,
     labelsRoute,
+    reorderRoute,
     employeesRoute,
     employeeRoute,
     payrollRoute,

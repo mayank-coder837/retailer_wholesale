@@ -11019,7 +11019,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ReorderLevelOut"
+                    "$ref": "#/components/schemas/ReorderLevelDetailOut"
                   },
                   "title": "Response List Reorder Levels"
                 }
@@ -27785,6 +27785,75 @@
           "created_at"
         ],
         "title": "ReminderOut"
+      },
+      "ReorderLevelDetailOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "variant_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Variant Id"
+          },
+          "min_qty": {
+            "type": "string",
+            "title": "Min Qty"
+          },
+          "max_qty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Qty"
+          },
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "base_unit": {
+            "type": "string",
+            "title": "Base Unit"
+          },
+          "on_hand": {
+            "type": "string",
+            "title": "On Hand"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "variant_id",
+          "min_qty",
+          "max_qty",
+          "sku",
+          "name_en",
+          "name_ar",
+          "base_unit",
+          "on_hand"
+        ],
+        "title": "ReorderLevelDetailOut",
+        "description": "A level with the item it is for and what is on hand, so the screen can show it."
       },
       "ReorderLevelIn": {
         "properties": {

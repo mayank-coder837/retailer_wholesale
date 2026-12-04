@@ -17,6 +17,7 @@ from app.modules.counting.schemas import (
     DraftPoOut,
     FinishIn,
     RecordIn,
+    ReorderLevelDetailOut,
     ReorderLevelIn,
     ReorderLevelOut,
     SuggestionOut,
@@ -78,9 +79,9 @@ async def cancel(count_id: uuid.UUID, perms: Signed, session: TenantSessionDep) 
 @router.get("/reorder/levels", operation_id="list_reorder_levels")
 async def list_levels(
     perms: Signed, session: TenantSessionDep, business_id: uuid.UUID
-) -> list[ReorderLevelOut]:
+) -> list[ReorderLevelDetailOut]:
     perms.require_see("product.view", business_id)
-    return [ReorderLevelOut.model_validate(x) for x in await service.list_levels(session, business_id)]
+    return await service.level_details(session, business_id)
 
 
 @router.put("/reorder/levels", operation_id="put_reorder_level")

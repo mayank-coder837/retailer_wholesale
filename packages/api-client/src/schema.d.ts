@@ -8722,6 +8722,41 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * ReorderLevelDetailOut
+         * @description A level with the item it is for and what is on hand, so the screen can show it.
+         */
+        ReorderLevelDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Min Qty */
+            min_qty: string;
+            /** Max Qty */
+            max_qty: string | null;
+            /** Sku */
+            sku: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Base Unit */
+            base_unit: string;
+            /** On Hand */
+            on_hand: string;
+        };
         /** ReorderLevelIn */
         ReorderLevelIn: {
             /**
@@ -16965,7 +17000,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReorderLevelOut"][];
+                    "application/json": components["schemas"]["ReorderLevelDetailOut"][];
                 };
             };
             /** @description Validation Error */

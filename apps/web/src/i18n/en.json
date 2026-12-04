@@ -2024,6 +2024,9 @@
     },
     "thisPc": {
       "title": "This PC"
+    },
+    "reorder": {
+      "title": "Reorder"
     }
   },
   "soon": {
@@ -2612,6 +2615,45 @@
       "payroll_sif_incomplete": "The bank file needs the employer's details and each person's code, routing code and IBAN.",
       "permission_denied": "You do not have access to payroll.",
       "period_closed": "That period is locked."
+    }
+  },
+  "reorder": {
+    "title": "Reorder",
+    "intro": "Say how low each item may fall; see what is low now and turn it into a draft purchase order.",
+    "low": "Time to order",
+    "levels": "Reorder levels",
+    "nothingLow": "Nothing is at or below its minimum.",
+    "noLevels": "No levels set yet. Add one below.",
+    "noSupplier": "Add a supplier first: a purchase order needs one.",
+    "order": "Order",
+    "includeFor": "Include {{item}} in the order",
+    "qtyFor": "Quantity to order of {{item}}",
+    "col": {
+      "item": "Item",
+      "onHand": "On hand",
+      "min": "Minimum",
+      "max": "Order up to",
+      "sold": "Sold, 30 days",
+      "order": "To order"
+    },
+    "supplier": "Supplier",
+    "warehouse": "Deliver to",
+    "makePo_one": "Make a draft purchase order ({{count}} item)",
+    "makePo_other": "Make a draft purchase order ({{count}} items)",
+    "made_one": "Draft purchase order made with {{count}} line.",
+    "made_other": "Draft purchase order made with {{count}} lines.",
+    "open": "Open it",
+    "setLevel": "Set a level",
+    "findItem": "Find an item",
+    "change": "Change",
+    "min": "Minimum",
+    "max": "Order up to (optional)",
+    "maxHint": "At or below the minimum an item is suggested. Without a maximum, the order brings it back to twice the minimum.",
+    "saveLevel": "Save the level",
+    "remove": "Remove",
+    "removeFor": "Remove the level of {{item}}",
+    "errors": {
+      "generic": "Something went wrong. Try again."
     }
   }
 }
