@@ -12354,6 +12354,65 @@
         }
       }
     },
+    "/reminders/parties/{party_id}/statement": {
+      "post": {
+        "tags": [
+          "collection reminders"
+        ],
+        "summary": "Send Statement",
+        "description": "Send one customer a statement of account now (every open invoice and the balance), by the policy's\nchannel and language. Recorded like a reminder; nothing leaves until a provider is connected (R27).",
+        "operationId": "send_statement",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "party_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Party Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendNowIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReminderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/reminders": {
       "get": {
         "tags": [
@@ -28312,6 +28371,11 @@
             "type": "string",
             "title": "Channel"
           },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "overdue: a payment reminder; statement: a statement of account"
+          },
           "recipient": {
             "anyOf": [
               {
@@ -28423,6 +28487,7 @@
           "business_id",
           "party_id",
           "channel",
+          "kind",
           "recipient",
           "language",
           "body",

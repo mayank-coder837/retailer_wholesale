@@ -215,6 +215,74 @@ async def send_now(
     )
 
 
+class NothingOpenError(ConflictError):
+    code = "nothing_open"
+    title = "This customer owes nothing: there is no statement to send"
+
+
+async def send_statement(
+    session: AsyncSession, tenant_id: uuid.UUID, business_id: uuid.UUID, party_id: uuid.UUID, *, provider: str
+) -> Reminder:
+    """A person sends one customer a statement of account now: every open invoice and what they owe."""
+    business = await tenancy.get_business(session, business_id)
+    today = periods.business_today(business)
+    policy = await get_policy(session, business_id)
+    bills: list[OverdueBill] = []
+    credits = ZERO
+    for bill in await accounting.list_bills(session, business_id, party_id):
+        if bill.amount_open <= 0:
+            continue
+        if bill.direction == Direction.DEBIT and not bill.is_advance:
+            bills.append(OverdueBill(bill.reference, bill.due_date or bill.bill_date, bill.amount_open))
+        else:
+            credits += bill.amount_open
+    bills.sort(key=lambda b: (b.due_date, b.reference))
+    if not bills or sum((b.amount_open for b in bills), ZERO) - credits <= 0:
+        raise NothingOpenError()
+    party = await parties.get_party(session, party_id)
+    name = party.name_ar if policy.language == "ar" and party.name_ar else party.name_en
+    recipient = (party.whatsapp or party.phone) if policy.channel == "whatsapp" else party.email
+    body = messages.statement_message(
+        policy.language,
+        business_name=business.legal_name_ar if policy.language == "ar" else business.legal_name_en,
+        party_name=name,
+        currency=business.base_currency,
+        on=today,
+        bills=bills,
+        credits=credits,
+    )
+    row = Reminder(
+        tenant_id=tenant_id,
+        business_id=business_id,
+        party_id=party_id,
+        channel=policy.channel,
+        kind="statement",
+        recipient=recipient,
+        language=policy.language,
+        body=body,
+        automatic=False,
+        stage_days=None,
+        oldest_due_date=bills[0].due_date,
+        overdue_total=sum((b.amount_open for b in bills), ZERO) - credits,
+    )
+    if not recipient:
+        row.status, row.detail = "skipped", "no_contact"
+    else:
+        messenger = adapters.get(provider)
+        row.provider = messenger.name
+        try:
+            result = await messenger.send(policy.channel, recipient, body)
+        except Exception as error:  # a provider outage is a failed attempt on record
+            row.status, row.detail = "failed", f"{type(error).__name__}: {error}"[:500]
+        else:
+            row.status = "sent" if result.ok else "failed"
+            row.external_id, row.detail = result.external_id, result.detail
+            row.sent_at = datetime.now(UTC) if result.ok else None
+    session.add(row)
+    await session.flush()
+    return row
+
+
 async def list_reminders(
     session: AsyncSession,
     business_id: uuid.UUID,

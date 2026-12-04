@@ -35,6 +35,7 @@ class ReminderOut(BaseModel):
     business_id: uuid.UUID
     party_id: uuid.UUID
     channel: str
+    kind: str = Field(description="overdue: a payment reminder; statement: a statement of account")
     recipient: str | None
     language: str
     body: str

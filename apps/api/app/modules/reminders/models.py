@@ -53,6 +53,7 @@ class Reminder(TenantScoped, Base):
         ForeignKeyConstraint(["tenant_id", "party_id"], ["party.tenant_id", "party.id"]),
         CheckConstraint("channel IN ('whatsapp', 'email')", name="channel"),
         CheckConstraint("status IN ('sent', 'failed', 'skipped')", name="status"),
+        CheckConstraint("kind IN ('overdue', 'statement')", name="kind"),
         Index("ix_reminder_party", "party_id", "created_at"),
         Index("ix_reminder_business", "business_id", "created_at"),
         # An automatic reminder for one stage of one overdue spell goes out once, however often the run
@@ -71,6 +72,7 @@ class Reminder(TenantScoped, Base):
     business_id: Mapped[uuid.UUID]
     party_id: Mapped[uuid.UUID]
     channel: Mapped[str] = mapped_column(String(10))
+    kind: Mapped[str] = mapped_column(String(10), server_default="overdue")
     recipient: Mapped[str | None] = mapped_column(String(200))
     language: Mapped[str] = mapped_column(String(2))
     body: Mapped[str] = mapped_column(Text)

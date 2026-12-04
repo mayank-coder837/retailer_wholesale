@@ -31,6 +31,7 @@ const REMINDER = {
   business_id: "b1",
   party_id: "c1",
   channel: "whatsapp",
+  kind: "overdue",
   recipient: "+971500000000",
   language: "en",
   body: "Dear Gulf Fabrics, AED 15,750.00 is overdue.",
@@ -136,6 +137,30 @@ describe("Collection reminders", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("This customer has nothing overdue.");
     expect(calls.find((c) => c.path === "/reminders/parties/c1/send")?.body).toEqual({ business_id: "b1" });
+  });
+
+  it("sends a statement of account to one customer and records it", async () => {
+    const statement = {
+      ...REMINDER,
+      id: "r2",
+      kind: "statement",
+      automatic: false,
+      stage_days: null,
+      overdue_total: "1050.0000",
+      body: "Statement of account from Al Noor: AED 1,050.00 is due.",
+    };
+    const { api, calls } = remindersApi({
+      "POST /reminders/parties/c1/statement": { status: 201, body: statement },
+    });
+    render(<App api={api} />);
+
+    await screen.findByRole("option", { name: "Gulf Fabrics LLC" });
+    await userEvent.click(screen.getByRole("button", { name: "Send a statement of account" }));
+
+    expect(await screen.findByText("Statement recorded: AED 1,050.00 due.")).toBeInTheDocument();
+    expect(calls.find((c) => c.path === "/reminders/parties/c1/statement")?.body).toEqual({
+      business_id: "b1",
+    });
   });
 
   it("works in Arabic", async () => {

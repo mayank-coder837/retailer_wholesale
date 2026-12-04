@@ -2265,8 +2265,12 @@
       "permission_denied": "You do not have permission to do that.",
       "nothing_overdue": "This customer has nothing overdue.",
       "reminder_stages_invalid": "Reminder days must be between 1 and 365, each once.",
-      "messaging_unknown_provider": "The messaging service is not set up on this server."
-    }
+      "messaging_unknown_provider": "The messaging service is not set up on this server.",
+      "nothing_open": "This customer owes nothing, so there is no statement to send."
+    },
+    "sendStatement": "Send a statement of account",
+    "statementSent": "Statement recorded: AED {{amount}} due.",
+    "statementKind": "Statement of account"
   },
   "till": {
     "title": "The till",

@@ -14,6 +14,7 @@ import {
   useReminders,
   useRunReminders,
   useSendNow,
+  useSendStatement,
   type ReminderPolicy,
 } from "@/routes/reminders/queries";
 import { useBusiness } from "@/shell/use-business";
@@ -184,6 +185,7 @@ function SendOne({ businessId }: { businessId: string }) {
   const { t, i18n } = useTranslation();
   const customers = useParties("", "customer");
   const send = useSendNow();
+  const statement = useSendStatement();
   const [partyId, setPartyId] = useState("");
   const list = customers.data ?? [];
   const chosen = partyId || list[0]?.id || "";
@@ -212,6 +214,19 @@ function SendOne({ businessId }: { businessId: string }) {
         >
           {t("reminders.sendNow")}
         </Button>
+        <Button
+          variant="outline"
+          disabled={!chosen || statement.isPending}
+          onClick={() => statement.mutate({ businessId, partyId: chosen })}
+        >
+          {t("reminders.sendStatement")}
+        </Button>
+        {statement.isSuccess && (
+          <p role="status" className="basis-full text-sm">
+            {t("reminders.statementSent", { amount: money(statement.data.overdue_total) })}
+          </p>
+        )}
+        {statement.isError && <ErrorLine error={statement.error} />}
         {send.isSuccess && (
           <p role="status" className="basis-full text-sm">
             {t("reminders.sentTo", { amount: money(send.data.overdue_total) })}
@@ -260,8 +275,12 @@ function History({ businessId }: { businessId: string }) {
             </div>
             <p className="text-xs text-muted-foreground">
               {t(`reminders.channels.${r.channel}`, { defaultValue: r.channel })} ·{" "}
-              {r.automatic ? t("reminders.automatic") : t("reminders.manual")} ·{" "}
-              {when(r.sent_at ?? r.created_at)}
+              {r.kind === "statement"
+                ? t("reminders.statementKind")
+                : r.automatic
+                  ? t("reminders.automatic")
+                  : t("reminders.manual")}{" "}
+              · {when(r.sent_at ?? r.created_at)}
             </p>
             <p className="whitespace-pre-line text-sm">{r.body}</p>
           </li>

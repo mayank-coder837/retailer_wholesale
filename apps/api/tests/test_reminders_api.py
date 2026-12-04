@@ -157,3 +157,62 @@ async def test_only_those_who_may_edit_customers_can_send_and_nobody_reads_anoth
     assert (
         await client.get("/reminders", params={"business_id": b.shop.business_id}, headers=other.h)
     ).status_code in (403, 404)
+
+
+async def test_a_statement_lists_every_open_invoice_and_what_is_owed_after_money_on_account(
+    client: AsyncClient,
+) -> None:
+    b = await books(client, "rm9@shop.ae")
+    await give_phone(b)
+    await policy(b, language="en", channel="whatsapp")
+    await overdue_invoice(b, 20, "1000", "INV-1")
+    await overdue_invoice(b, -5, "250", "INV-2")  # not due yet, but still on the statement
+    body = {"business_id": b.shop.business_id}
+    sent = await ok(
+        await b.client.post(f"/reminders/parties/{b.customer}/statement", json=body, headers=b.h), 201
+    )
+    assert (sent["kind"], sent["status"], sent["automatic"], sent["overdue_total"]) == (
+        "statement",
+        "sent",
+        False,
+        "1250.0000",
+    )
+    assert "Statement of account" in sent["body"]
+    assert "INV-1" in sent["body"]
+    assert "INV-2" in sent["body"]
+    assert "AED 1,250.00 is due" in sent["body"]
+
+    # Money received on account comes off the balance.
+    receipt = b.voucher(
+        "receipt",
+        [{"party_id": b.customer, "amount": "200", "allocations": [{"type": "advance", "amount": "200"}]}],
+        account_id=b.cash,
+    )
+    await b.post(receipt)
+    again = await ok(
+        await b.client.post(f"/reminders/parties/{b.customer}/statement", json=body, headers=b.h), 201
+    )
+    assert "AED 1,050.00 is due" in again["body"]
+    assert "Received on account" in again["body"]
+    listed = await ok(
+        await b.client.get("/reminders", params={"business_id": b.shop.business_id}, headers=b.h)
+    )
+    assert [r["kind"] for r in listed] == ["statement", "statement"]
+
+
+async def test_a_statement_is_in_arabic_when_the_policy_says_so_and_needs_something_owed(
+    client: AsyncClient,
+) -> None:
+    b = await books(client, "rm10@shop.ae")
+    await give_phone(b)
+    await policy(b, language="ar")
+    body = {"business_id": b.shop.business_id}
+    nothing = await b.client.post(f"/reminders/parties/{b.customer}/statement", json=body, headers=b.h)
+    assert (nothing.status_code, nothing.json()["code"]) == (409, "nothing_open")
+    await overdue_invoice(b, 3, "400", "INV-9")
+    sent = await ok(
+        await b.client.post(f"/reminders/parties/{b.customer}/statement", json=body, headers=b.h), 201
+    )
+    assert "كشف حساب" in sent["body"]
+    assert "INV-9" in sent["body"]
+    assert sent["language"] == "ar"

@@ -2305,8 +2305,12 @@
       "permission_denied": "ليست لديك صلاحية لفعل ذلك.",
       "nothing_overdue": "لا متأخرات على هذا العميل.",
       "reminder_stages_invalid": "يجب أن تكون أيام التذكير بين 1 و365، كل يوم مرة واحدة.",
-      "messaging_unknown_provider": "خدمة الرسائل غير مُعدّة على هذا الخادم."
-    }
+      "messaging_unknown_provider": "خدمة الرسائل غير مُعدّة على هذا الخادم.",
+      "nothing_open": "هذا العميل لا مستحقات عليه، فلا كشف حساب لإرساله."
+    },
+    "sendStatement": "إرسال كشف حساب",
+    "statementSent": "تم تسجيل كشف الحساب: المستحق {{amount}} درهم.",
+    "statementKind": "كشف حساب"
   },
   "till": {
     "title": "الصندوق",

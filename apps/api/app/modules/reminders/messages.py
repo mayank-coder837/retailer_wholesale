@@ -65,3 +65,57 @@ def overdue_message(
         "If you have already paid, please ignore this message, and thank you. Contact us with any question.",
     ]
     return "\n".join(lines)
+
+
+MAX_STATEMENT_LISTED = 10
+
+
+def statement_message(
+    lang: str,
+    *,
+    business_name: str,
+    party_name: str,
+    currency: str,
+    on: date,
+    bills: list[OverdueBill],
+    credits: Decimal,
+) -> str:
+    """A statement of account: every open invoice, any money received on account, and what is owed."""
+    gross = sum((b.amount_open for b in bills), Decimal(0))
+    balance = gross - credits
+    shown = bills[:MAX_STATEMENT_LISTED]
+    more = len(bills) - len(shown)
+    if lang == "ar":
+        lines = [
+            f"السادة {party_name} المحترمين،",
+            f"كشف حساب من {business_name} بتاريخ {on.isoformat()}: "
+            f"الرصيد المستحق {money(balance)} {currency}.",
+            "",
+            *(
+                f"- فاتورة {b.reference} (استحقاق {b.due_date.isoformat()}): "
+                f"{money(b.amount_open)} {currency}"
+                for b in shown
+            ),
+        ]
+        if more > 0:
+            lines.append(f"- و{more} فواتير أخرى")
+        if credits > 0:
+            lines.append(f"- مبالغ مستلمة على الحساب: -{money(credits)} {currency}")
+        lines += ["", "للاستفسار أو تسوية الحساب تواصلوا معنا، وشكرًا لكم."]
+        return "\n".join(lines)
+    lines = [
+        f"Dear {party_name},",
+        f"Statement of account from {business_name} as of {on.isoformat()}: "
+        f"{currency} {money(balance)} is due.",
+        "",
+        *(
+            f"- Invoice {b.reference} (due {b.due_date.isoformat()}): {currency} {money(b.amount_open)}"
+            for b in shown
+        ),
+    ]
+    if more > 0:
+        lines.append(f"- and {more} more")
+    if credits > 0:
+        lines.append(f"- Received on account: -{currency} {money(credits)}")
+    lines += ["", "Contact us with any question or to settle the account, and thank you."]
+    return "\n".join(lines)

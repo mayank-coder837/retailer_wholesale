@@ -65,6 +65,22 @@ export function useSendNow() {
   });
 }
 
+/** Sends one customer a statement of account now: every open invoice and what they owe. */
+export function useSendStatement() {
+  const api = useApi();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { businessId: string; partyId: string }) =>
+      unwrap(
+        await api.POST("/reminders/parties/{party_id}/statement", {
+          params: { path: { party_id: v.partyId } },
+          body: { business_id: v.businessId },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["reminders", "list"] }),
+  });
+}
+
 /** "1, 7, 14" → [1, 7, 14]; null when it is not up to eight different whole days from 1 to 365. */
 export function parseStages(text: string): number[] | null {
   const parts = text

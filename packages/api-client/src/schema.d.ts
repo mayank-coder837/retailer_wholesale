@@ -3030,6 +3030,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reminders/parties/{party_id}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Statement
+         * @description Send one customer a statement of account now (every open invoice and the balance), by the policy's
+         *     channel and language. Recorded like a reminder; nothing leaves until a provider is connected (R27).
+         */
+        post: operations["send_statement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reminders": {
         parameters: {
             query?: never;
@@ -8907,6 +8928,11 @@ export interface components {
             party_id: string;
             /** Channel */
             channel: string;
+            /**
+             * Kind
+             * @description overdue: a payment reminder; statement: a statement of account
+             */
+            kind: string;
             /** Recipient */
             recipient: string | null;
             /** Language */
@@ -18030,6 +18056,41 @@ export interface operations {
         };
     };
     send_reminder_now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendNowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_statement: {
         parameters: {
             query?: never;
             header?: never;

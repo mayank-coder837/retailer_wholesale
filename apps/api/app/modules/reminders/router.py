@@ -60,6 +60,26 @@ async def send_now(
     return ReminderOut.model_validate(row)
 
 
+@router.post(
+    "/parties/{party_id}/statement", operation_id="send_statement", status_code=status.HTTP_201_CREATED
+)
+async def send_statement(
+    party_id: uuid.UUID,
+    body: SendNowIn,
+    perms: Signed,
+    session: TenantSessionDep,
+    principal: PrincipalDep,
+    settings: SettingsDep,
+) -> ReminderOut:
+    """Send one customer a statement of account now (every open invoice and the balance), by the policy's
+    channel and language. Recorded like a reminder; nothing leaves until a provider is connected (R27)."""
+    perms.require("customer.edit", body.business_id)
+    row = await service.send_statement(
+        session, principal.tenant_id, body.business_id, party_id, provider=settings.messaging_provider
+    )
+    return ReminderOut.model_validate(row)
+
+
 @router.get("", operation_id="list_reminders")
 async def list_reminders(
     perms: Signed, session: TenantSessionDep, business_id: uuid.UUID, party_id: uuid.UUID | None = None
