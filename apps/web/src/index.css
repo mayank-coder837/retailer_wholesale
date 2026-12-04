@@ -110,14 +110,17 @@ html {
   display: none;
 }
 @media print {
-  @page {
+  /* A named page, so only the slip is 80 mm wide: an ordinary page keeps the browser's own paper. */
+  @page slip {
     size: 80mm auto;
     margin: 3mm;
   }
-  body > *:not(.print-sheet) {
+  /* Only when a slip is on the page: an ordinary page still prints as it is. */
+  body:has(.print-sheet) > *:not(.print-sheet) {
     display: none !important;
   }
   .print-sheet {
+    page: slip;
     display: block;
     width: 74mm;
     color: #000;

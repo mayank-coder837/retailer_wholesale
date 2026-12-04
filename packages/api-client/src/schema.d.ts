@@ -2043,6 +2043,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/sales-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales Register
+         * @description Every posted sales invoice and return of the period (a return is negative), with the totals.
+         */
+        get: operations["sales_register"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/purchase-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Purchase Register
+         * @description Every posted purchase bill and return of the period (a return is negative), with the totals.
+         */
+        get: operations["purchase_register"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/sales-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales Summary
+         * @description What was sold in the period by customer or by item, returns taken off, biggest first.
+         */
+        get: operations["sales_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/purchase-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Purchase Summary
+         * @description What was bought in the period by supplier or by item, returns taken off, biggest first.
+         */
+        get: operations["purchase_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/open-purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Purchase Orders
+         * @description Posted purchase orders with goods still to receive, oldest first.
+         */
+        get: operations["open_purchase_orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/exports/{report}": {
         parameters: {
             query?: never;
@@ -6757,6 +6857,54 @@ export interface components {
              */
             value_open?: string | null;
         };
+        /** OpenOrderOut */
+        OpenOrderOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Number */
+            number: string | null;
+            /**
+             * Doc Date
+             * Format: date
+             */
+            doc_date: string;
+            /** Party Id */
+            party_id: string | null;
+            /** Party Name En */
+            party_name_en: string | null;
+            /** Party Name Ar */
+            party_name_ar: string | null;
+            /**
+             * Status
+             * @description open: nothing received yet; partly_received
+             */
+            status: string;
+            /**
+             * Ordered Qty
+             * @description In base units
+             */
+            ordered_qty: string;
+            /**
+             * Open Qty
+             * @description Still to receive, in base units
+             */
+            open_qty: string;
+            /** Total */
+            total: string;
+        };
+        /** OpenOrdersOut */
+        OpenOrdersOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Orders */
+            orders: components["schemas"]["OpenOrderOut"][];
+        };
         /**
          * OpenSalesLineOut
          * @description What is still to do on a posted line: to order, deliver, invoice or return.
@@ -8620,43 +8768,37 @@ export interface components {
              */
             card_account_id?: string | null;
         };
-        /** RegisterOut */
-        RegisterOut: {
+        /** RegisterRowOut */
+        RegisterRowOut: {
             /**
-             * Id
+             * Document Id
              * Format: uuid
              */
-            id: string;
+            document_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Number */
+            number: string | null;
             /**
-             * Business Id
-             * Format: uuid
+             * Doc Date
+             * Format: date
              */
-            business_id: string;
+            doc_date: string;
+            /** Party Id */
+            party_id: string | null;
+            /** Party Name En */
+            party_name_en: string | null;
+            /** Party Name Ar */
+            party_name_ar: string | null;
             /**
-             * Branch Id
-             * Format: uuid
+             * Net
+             * @description Before VAT; a return is negative
              */
-            branch_id: string;
-            /**
-             * Warehouse Id
-             * Format: uuid
-             */
-            warehouse_id: string;
-            /** Code */
-            code: string;
-            /** Name */
-            name: string;
-            /**
-             * Cash Account Id
-             * Format: uuid
-             */
-            cash_account_id: string;
-            /** Card Account Id */
-            card_account_id: string | null;
-            /** Walk In Party Id */
-            walk_in_party_id: string | null;
-            /** Archived At */
-            archived_at: string | null;
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
         };
         /** ReleasedNumberOut */
         ReleasedNumberOut: {
@@ -9992,6 +10134,67 @@ export interface components {
              */
             unit_cost: string | null;
         };
+        /** SummaryOut */
+        SummaryOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /**
+             * By
+             * @description party or item
+             */
+            by: string;
+            /** Rows */
+            rows: components["schemas"]["SummaryRowOut"][];
+            /** Net */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
+        };
+        /** SummaryRowOut */
+        SummaryRowOut: {
+            /**
+             * Key
+             * @description The customer, supplier or item
+             */
+            key: string | null;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /**
+             * Sku
+             * @description Items only
+             */
+            sku?: string | null;
+            /** Documents */
+            documents: number;
+            /**
+             * Qty Base
+             * @description Items only, in the base unit
+             */
+            qty_base?: string | null;
+            /** Net */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
+        };
         /** SupplierProfileIn */
         SupplierProfileIn: {
             /**
@@ -10678,6 +10881,75 @@ export interface components {
             name_ar: string;
             /** Is Default */
             is_default: boolean;
+        };
+        /** RegisterOut */
+        app__modules__pos__schemas__RegisterOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             */
+            cash_account_id: string;
+            /** Card Account Id */
+            card_account_id: string | null;
+            /** Walk In Party Id */
+            walk_in_party_id: string | null;
+            /** Archived At */
+            archived_at: string | null;
+        };
+        /**
+         * RegisterOut
+         * @description Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from.
+         */
+        app__modules__reporting__schemas__RegisterOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Rows */
+            rows: components["schemas"]["RegisterRowOut"][];
+            /** Count */
+            count: number;
+            /** Net */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
         };
     };
     responses: never;
@@ -15774,6 +16046,171 @@ export interface operations {
             };
         };
     };
+    sales_register: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__modules__reporting__schemas__RegisterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    purchase_register: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["app__modules__reporting__schemas__RegisterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sales_summary: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+                by?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    purchase_summary: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+                by?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_purchase_orders: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenOrdersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     export_report: {
         parameters: {
             query: {
@@ -18365,7 +18802,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RegisterOut"][];
+                    "application/json": components["schemas"]["app__modules__pos__schemas__RegisterOut"][];
                 };
             };
             /** @description Validation Error */
@@ -18398,7 +18835,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RegisterOut"];
+                    "application/json": components["schemas"]["app__modules__pos__schemas__RegisterOut"];
                 };
             };
             /** @description Validation Error */

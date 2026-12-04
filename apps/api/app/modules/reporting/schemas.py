@@ -115,3 +115,70 @@ class CashFlowOut(BaseModel):
     opening_cash: Decimal = Field(description="Cash and bank balances the day before the period")
     closing_cash: Decimal = Field(description="Cash and bank balances at the end of the period")
     reconciles: bool = Field(description="Net change = the cash and bank accounts' own movement (checked)")
+
+
+class RegisterRowOut(BaseModel):
+    document_id: uuid.UUID
+    doc_type: str
+    number: str | None
+    doc_date: dt.date
+    party_id: uuid.UUID | None
+    party_name_en: str | None
+    party_name_ar: str | None
+    net: Decimal = Field(description="Before VAT; a return is negative")
+    vat: Decimal
+    total: Decimal
+
+
+class RegisterOut(BaseModel):
+    """Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from."""
+
+    business_id: uuid.UUID
+    date_from: dt.date
+    date_to: dt.date
+    rows: list[RegisterRowOut]
+    count: int
+    net: Decimal
+    vat: Decimal
+    total: Decimal
+
+
+class SummaryRowOut(BaseModel):
+    key: uuid.UUID | None = Field(description="The customer, supplier or item")
+    name_en: str
+    name_ar: str
+    sku: str | None = Field(default=None, description="Items only")
+    documents: int
+    qty_base: Decimal | None = Field(default=None, description="Items only, in the base unit")
+    net: Decimal
+    vat: Decimal
+    total: Decimal
+
+
+class SummaryOut(BaseModel):
+    business_id: uuid.UUID
+    date_from: dt.date
+    date_to: dt.date
+    by: str = Field(description="party or item")
+    rows: list[SummaryRowOut]
+    net: Decimal
+    vat: Decimal
+    total: Decimal
+
+
+class OpenOrderOut(BaseModel):
+    document_id: uuid.UUID
+    number: str | None
+    doc_date: dt.date
+    party_id: uuid.UUID | None
+    party_name_en: str | None
+    party_name_ar: str | None
+    status: str = Field(description="open: nothing received yet; partly_received")
+    ordered_qty: Decimal = Field(description="In base units")
+    open_qty: Decimal = Field(description="Still to receive, in base units")
+    total: Decimal
+
+
+class OpenOrdersOut(BaseModel):
+    business_id: uuid.UUID
+    orders: list[OpenOrderOut]

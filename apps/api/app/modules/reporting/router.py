@@ -12,13 +12,16 @@ from app.core.errors import UnprocessableError
 from app.modules.identity.authz import require
 from app.modules.reporting import dashboard as dashboard_service
 from app.modules.reporting import export as exporting
-from app.modules.reporting import service
+from app.modules.reporting import registers, service
 from app.modules.reporting.schemas import (
     BalanceSheetOut,
     CashFlowOut,
     DashboardOut,
     DayBookOut,
+    OpenOrdersOut,
     ProfitLossOut,
+    RegisterOut,
+    SummaryOut,
 )
 
 router = APIRouter(tags=["reports"])
@@ -87,6 +90,12 @@ class UnknownReportError(UnprocessableError):
 
 
 REPORT_KEYS = (
+    "sales-register",
+    "purchase-register",
+    "sales-by-customer",
+    "sales-by-item",
+    "purchases-by-supplier",
+    "open-purchase-orders",
     "trial-balance",
     "profit-loss",
     "balance-sheet",
@@ -95,6 +104,69 @@ REPORT_KEYS = (
     "receivables-ageing",
     "payables-ageing",
 )
+
+
+@router.get("/reports/sales-register", operation_id="sales_register")
+async def sales_register(
+    perms: ReportView,
+    session: TenantSessionDep,
+    business_id: uuid.UUID,
+    date_from: Annotated[date, Query(alias="from")],
+    date_to: Annotated[date, Query(alias="to")],
+) -> RegisterOut:
+    """Every posted sales invoice and return of the period (a return is negative), with the totals."""
+    perms.require_see("report.view", business_id)
+    return await registers.build_register(session, business_id, "sales", date_from, date_to)
+
+
+@router.get("/reports/purchase-register", operation_id="purchase_register")
+async def purchase_register(
+    perms: ReportView,
+    session: TenantSessionDep,
+    business_id: uuid.UUID,
+    date_from: Annotated[date, Query(alias="from")],
+    date_to: Annotated[date, Query(alias="to")],
+) -> RegisterOut:
+    """Every posted purchase bill and return of the period (a return is negative), with the totals."""
+    perms.require_see("report.view", business_id)
+    return await registers.build_register(session, business_id, "purchases", date_from, date_to)
+
+
+@router.get("/reports/sales-summary", operation_id="sales_summary")
+async def sales_summary(
+    perms: ReportView,
+    session: TenantSessionDep,
+    business_id: uuid.UUID,
+    date_from: Annotated[date, Query(alias="from")],
+    date_to: Annotated[date, Query(alias="to")],
+    by: Annotated[str, Query(pattern="^(party|item)$")] = "party",
+) -> SummaryOut:
+    """What was sold in the period by customer or by item, returns taken off, biggest first."""
+    perms.require_see("report.view", business_id)
+    return await registers.build_summary(session, business_id, "sales", by, date_from, date_to)
+
+
+@router.get("/reports/purchase-summary", operation_id="purchase_summary")
+async def purchase_summary(
+    perms: ReportView,
+    session: TenantSessionDep,
+    business_id: uuid.UUID,
+    date_from: Annotated[date, Query(alias="from")],
+    date_to: Annotated[date, Query(alias="to")],
+    by: Annotated[str, Query(pattern="^(party|item)$")] = "party",
+) -> SummaryOut:
+    """What was bought in the period by supplier or by item, returns taken off, biggest first."""
+    perms.require_see("report.view", business_id)
+    return await registers.build_summary(session, business_id, "purchases", by, date_from, date_to)
+
+
+@router.get("/reports/open-purchase-orders", operation_id="open_purchase_orders")
+async def open_purchase_orders(
+    perms: ReportView, session: TenantSessionDep, business_id: uuid.UUID
+) -> OpenOrdersOut:
+    """Posted purchase orders with goods still to receive, oldest first."""
+    perms.require_see("report.view", business_id)
+    return await registers.open_orders(session, business_id)
 
 
 @router.get("/exports/{report}", operation_id="export_report", response_class=Response)
@@ -128,6 +200,30 @@ async def export_report(
         else:
             table = exporting.day_book(await service.day_book(session, business_id, date_from, date_to))
         stamp = f"{date_from.isoformat()}_{date_to.isoformat()}"
+    elif report in (
+        "sales-register",
+        "purchase-register",
+        "sales-by-customer",
+        "sales-by-item",
+        "purchases-by-supplier",
+    ):
+        if date_from is None or date_to is None:
+            raise UnprocessableError("This report needs a from and a to date.", field="from")
+        if report.endswith("register"):
+            side = "sales" if report.startswith("sales") else "purchases"
+            table = exporting.register(
+                await registers.build_register(session, business_id, side, date_from, date_to)
+            )
+        else:
+            side = "purchases" if report.startswith("purchases") else "sales"
+            by = "item" if report.endswith("item") else "party"
+            table = exporting.summary(
+                await registers.build_summary(session, business_id, side, by, date_from, date_to)
+            )
+        stamp = f"{date_from.isoformat()}_{date_to.isoformat()}"
+    elif report == "open-purchase-orders":
+        table = exporting.open_orders(await registers.open_orders(session, business_id))
+        stamp = day.isoformat()
     elif report == "trial-balance":
         table = exporting.trial_balance(await accounting.trial_balance(session, business_id, day))
         stamp = day.isoformat()

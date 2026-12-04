@@ -8946,6 +8946,353 @@
         }
       }
     },
+    "/reports/sales-register": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Sales Register",
+        "description": "Every posted sales invoice and return of the period (a return is negative), with the totals.",
+        "operationId": "sales_register",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__reporting__schemas__RegisterOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/purchase-register": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Purchase Register",
+        "description": "Every posted purchase bill and return of the period (a return is negative), with the totals.",
+        "operationId": "purchase_register",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/app__modules__reporting__schemas__RegisterOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/sales-summary": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Sales Summary",
+        "description": "What was sold in the period by customer or by item, returns taken off, biggest first.",
+        "operationId": "sales_summary",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(party|item)$",
+              "default": "party",
+              "title": "By"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/purchase-summary": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Purchase Summary",
+        "description": "What was bought in the period by supplier or by item, returns taken off, biggest first.",
+        "operationId": "purchase_summary",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "From"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "To"
+            }
+          },
+          {
+            "name": "by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(party|item)$",
+              "default": "party",
+              "title": "By"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SummaryOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/open-purchase-orders": {
+      "get": {
+        "tags": [
+          "reports"
+        ],
+        "summary": "Open Purchase Orders",
+        "description": "Posted purchase orders with goods still to receive, oldest first.",
+        "operationId": "open_purchase_orders",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "business_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Business Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenOrdersOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/exports/{report}": {
       "get": {
         "tags": [
@@ -13240,7 +13587,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RegisterOut"
+                  "$ref": "#/components/schemas/app__modules__pos__schemas__RegisterOut"
                 }
               }
             }
@@ -13288,7 +13635,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/RegisterOut"
+                    "$ref": "#/components/schemas/app__modules__pos__schemas__RegisterOut"
                   },
                   "title": "Response List Pos Registers"
                 }
@@ -22414,6 +22761,120 @@
         "title": "OpenLineOut",
         "description": "What is still to do on a posted line: to receive (an order line) or to bill (a receipt line)."
       },
+      "OpenOrderOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Document Id"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "doc_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Doc Date"
+          },
+          "party_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Id"
+          },
+          "party_name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Name En"
+          },
+          "party_name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Party Name Ar"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "open: nothing received yet; partly_received"
+          },
+          "ordered_qty": {
+            "type": "string",
+            "title": "Ordered Qty",
+            "description": "In base units"
+          },
+          "open_qty": {
+            "type": "string",
+            "title": "Open Qty",
+            "description": "Still to receive, in base units"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "number",
+          "doc_date",
+          "party_id",
+          "party_name_en",
+          "party_name_ar",
+          "status",
+          "ordered_qty",
+          "open_qty",
+          "total"
+        ],
+        "title": "OpenOrderOut"
+      },
+      "OpenOrdersOut": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "orders": {
+            "items": {
+              "$ref": "#/components/schemas/OpenOrderOut"
+            },
+            "type": "array",
+            "title": "Orders"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "orders"
+        ],
+        "title": "OpenOrdersOut"
+      },
       "OpenSalesLineOut": {
         "properties": {
           "line_id": {
@@ -27564,42 +28025,34 @@
         ],
         "title": "RegisterIn"
       },
-      "RegisterOut": {
+      "RegisterRowOut": {
         "properties": {
-          "id": {
+          "document_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Id"
+            "title": "Document Id"
           },
-          "business_id": {
+          "doc_type": {
             "type": "string",
-            "format": "uuid",
-            "title": "Business Id"
+            "title": "Doc Type"
           },
-          "branch_id": {
+          "number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "doc_date": {
             "type": "string",
-            "format": "uuid",
-            "title": "Branch Id"
+            "format": "date",
+            "title": "Doc Date"
           },
-          "warehouse_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Warehouse Id"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "cash_account_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Cash Account Id"
-          },
-          "card_account_id": {
+          "party_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -27609,47 +28062,58 @@
                 "type": "null"
               }
             ],
-            "title": "Card Account Id"
+            "title": "Party Id"
           },
-          "walk_in_party_id": {
+          "party_name_en": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Walk In Party Id"
+            "title": "Party Name En"
           },
-          "archived_at": {
+          "party_name_ar": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "date-time"
+                "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Archived At"
+            "title": "Party Name Ar"
+          },
+          "net": {
+            "type": "string",
+            "title": "Net",
+            "description": "Before VAT; a return is negative"
+          },
+          "vat": {
+            "type": "string",
+            "title": "Vat"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
           }
         },
         "type": "object",
         "required": [
-          "id",
-          "business_id",
-          "branch_id",
-          "warehouse_id",
-          "code",
-          "name",
-          "cash_account_id",
-          "card_account_id",
-          "walk_in_party_id",
-          "archived_at"
+          "document_id",
+          "doc_type",
+          "number",
+          "doc_date",
+          "party_id",
+          "party_name_en",
+          "party_name_ar",
+          "net",
+          "vat",
+          "total"
         ],
-        "title": "RegisterOut"
+        "title": "RegisterRowOut"
       },
       "ReleasedNumberOut": {
         "properties": {
@@ -31081,6 +31545,137 @@
         ],
         "title": "SuggestionOut"
       },
+      "SummaryOut": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "by": {
+            "type": "string",
+            "title": "By",
+            "description": "party or item"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/SummaryRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "net": {
+            "type": "string",
+            "title": "Net"
+          },
+          "vat": {
+            "type": "string",
+            "title": "Vat"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "date_from",
+          "date_to",
+          "by",
+          "rows",
+          "net",
+          "vat",
+          "total"
+        ],
+        "title": "SummaryOut"
+      },
+      "SummaryRowOut": {
+        "properties": {
+          "key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key",
+            "description": "The customer, supplier or item"
+          },
+          "name_en": {
+            "type": "string",
+            "title": "Name En"
+          },
+          "name_ar": {
+            "type": "string",
+            "title": "Name Ar"
+          },
+          "sku": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sku",
+            "description": "Items only"
+          },
+          "documents": {
+            "type": "integer",
+            "title": "Documents"
+          },
+          "qty_base": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Base",
+            "description": "Items only, in the base unit"
+          },
+          "net": {
+            "type": "string",
+            "title": "Net"
+          },
+          "vat": {
+            "type": "string",
+            "title": "Vat"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name_en",
+          "name_ar",
+          "documents",
+          "net",
+          "vat",
+          "total"
+        ],
+        "title": "SummaryRowOut"
+      },
       "SupplierProfileIn": {
         "properties": {
           "business_id": {
@@ -32769,6 +33364,148 @@
           "is_default"
         ],
         "title": "WarehouseOut"
+      },
+      "app__modules__pos__schemas__RegisterOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warehouse Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cash_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cash Account Id"
+          },
+          "card_account_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Account Id"
+          },
+          "walk_in_party_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Walk In Party Id"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "branch_id",
+          "warehouse_id",
+          "code",
+          "name",
+          "cash_account_id",
+          "card_account_id",
+          "walk_in_party_id",
+          "archived_at"
+        ],
+        "title": "RegisterOut"
+      },
+      "app__modules__reporting__schemas__RegisterOut": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RegisterRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "net": {
+            "type": "string",
+            "title": "Net"
+          },
+          "vat": {
+            "type": "string",
+            "title": "Vat"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "date_from",
+          "date_to",
+          "rows",
+          "count",
+          "net",
+          "vat",
+          "total"
+        ],
+        "title": "RegisterOut",
+        "description": "Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from."
       }
     },
     "securitySchemes": {

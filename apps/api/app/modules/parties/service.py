@@ -97,6 +97,16 @@ async def get_party_row(session: AsyncSession, party_id: uuid.UUID) -> Party:
     return party
 
 
+async def names(session: AsyncSession, party_ids: set[uuid.UUID]) -> dict[uuid.UUID, tuple[str, str]]:
+    """English and Arabic names of the parties, for reports that list many."""
+    if not party_ids:
+        return {}
+    rows = await session.execute(
+        select(Party.id, Party.name_en, Party.name_ar).where(Party.id.in_(party_ids))
+    )
+    return {pid: (en, ar) for pid, en, ar in rows.all()}
+
+
 async def get_party(session: AsyncSession, party_id: uuid.UUID) -> PartyOut:
     party = await get_party_row(session, party_id)
     addresses = await session.scalars(

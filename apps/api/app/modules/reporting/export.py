@@ -17,7 +17,16 @@ from openpyxl.styles import Font
 from openpyxl.utils import get_column_letter
 
 from app.modules.accounting.schemas import AgeingOut, TrialBalanceOut
-from app.modules.reporting.schemas import BalanceSheetOut, CashFlowOut, DayBookOut, ProfitLossOut, SectionOut
+from app.modules.reporting.schemas import (
+    BalanceSheetOut,
+    CashFlowOut,
+    DayBookOut,
+    OpenOrdersOut,
+    ProfitLossOut,
+    RegisterOut,
+    SectionOut,
+    SummaryOut,
+)
 
 Cell = str | int | Decimal | date | None
 Table = list[list[Cell]]
@@ -107,6 +116,60 @@ def day_book(report: DayBookOut) -> Table:
                 ]
             )
     table.append(["", "", "", "", "", "", "", "Total", report.total_debit, report.total_credit])
+    return table
+
+
+def register(report: RegisterOut) -> Table:
+    table: Table = [["Date", "Number", "Type", "Party", "الطرف", "Net", "VAT", "Total"]]
+    for r in report.rows:
+        table.append(
+            [r.doc_date, r.number, r.doc_type, r.party_name_en, r.party_name_ar, r.net, r.vat, r.total]
+        )
+    table.append(["", "", "", "", "Total", report.net, report.vat, report.total])
+    return table
+
+
+def summary(report: SummaryOut) -> Table:
+    by_item = report.by == "item"
+    head: list[Cell] = ["SKU"] if by_item else []
+    table: Table = [
+        [*head, "Name", "الاسم", "Documents", *(["Quantity"] if by_item else []), "Net", "VAT", "Total"]
+    ]
+    for r in report.rows:
+        table.append(
+            [
+                *([r.sku] if by_item else []),
+                r.name_en,
+                r.name_ar,
+                r.documents,
+                *([r.qty_base] if by_item else []),
+                r.net,
+                r.vat,
+                r.total,
+            ]
+        )
+    pad: list[Cell] = [""] if by_item else []
+    table.append([*pad, "Total", "", "", *([""] if by_item else []), report.net, report.vat, report.total])
+    return table
+
+
+def open_orders(report: OpenOrdersOut) -> Table:
+    table: Table = [
+        ["Date", "Number", "Supplier", "المورد", "Status", "Ordered", "Still to receive", "Value"]
+    ]
+    for o in report.orders:
+        table.append(
+            [
+                o.doc_date,
+                o.number,
+                o.party_name_en,
+                o.party_name_ar,
+                o.status,
+                o.ordered_qty,
+                o.open_qty,
+                o.total,
+            ]
+        )
     return table
 
 
