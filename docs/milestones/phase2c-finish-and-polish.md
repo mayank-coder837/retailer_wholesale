@@ -9,7 +9,8 @@ installer. Push after every change; one pull request at the end. Questions that 
 
 - **Part 1: till follow-ups. DONE 2026-12-04** (835 API tests, 199 web tests, lint clean; migration 0033 `pos_return`).
 - **Part 2: barcode labels. DONE 2026-12-04** (`/inventory/labels`; EAN-13 or Code 128 through `jsbarcode`; web 201 tests).
-- Part 3: employees and payroll. Part 4: the other half-done screens. Part 5: Supabase and the
+- **Part 3: employees and payroll. DONE 2026-12-04** (`/employees`, `/payroll`; module `people`, migrations 0034 and 0035; API 855, web 208). Not built: leave and attendance (C2), salary loans (an advance is taken back as a deduction on the run), paying out gratuity on leaving (a manual journal against 2510).
+- Part 3 was: employees and payroll. Part 4: the other half-done screens. Part 5: Supabase and the
   polish pass. Then the installer.
 
 ## Order

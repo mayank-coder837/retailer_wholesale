@@ -49,11 +49,11 @@ adapter must be live and tested by early 2027; the provider choice is a founder 
 
 | # | Milestone | Scope | Size | Needs |
 | --- | --- | --- | --- | --- |
-| C1 | Employees | Records, documents with expiry alerts (visa, Emirates ID, labour card), bilingual names | M | None |
+| C1 | Employees | Records, documents with expiry alerts (visa, Emirates ID, labour card), bilingual names | M (DONE 2026-12-04: `/employees`) | None |
 | C2 | Attendance and leave | Leave types, balances, public holidays, approvals | M | R34 |
-| C3 | Payroll | Salary structures, allowances, deductions, overtime, advances and loans, posting to the ledger | L | Accountant: R35 |
-| C4 | WPS file | Salary information file (SIF) for the bank or exchange house, with the current remark codes | M | R35 |
-| C5 | Gratuity | End-of-service calculation by service length and basic salary, accrual, settlement | M | R36 |
+| C3 | Payroll | Salary structures, allowances, deductions, overtime, advances and loans, posting to the ledger | L (DONE 2026-12-04: `/payroll`; overtime is typed as an addition and advances are a deduction, no loan schedule) | Accountant: R35 |
+| C4 | WPS file | Salary information file (SIF) for the bank or exchange house, with the current remark codes | M (DONE 2026-12-04: MOHRE EDR/SCR layout; run it through the bank checker once) | R35 |
+| C5 | Gratuity | End-of-service calculation by service length and basic salary, accrual, settlement | M (calculation and monthly accrual DONE 2026-12-04; settlement is a manual journal) | R36 |
 
 ## Track D: Sales and customers
 
