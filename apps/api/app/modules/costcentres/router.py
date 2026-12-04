@@ -50,6 +50,16 @@ async def update_cost_centre(
     return CostCentreOut.model_validate(await service.patch(session, cost_centre_id, body))
 
 
+@router.get("/documents/{document_id}/cost-centre", operation_id="get_document_cost_centre")
+async def get_document_cost_centre(
+    document_id: uuid.UUID, perms: Signed, session: TenantSessionDep
+) -> SetDocumentIn:
+    """The cost centre a document carries (empty when none), draft or posted."""
+    doc = await documents.get_document(session, document_id)
+    perms.require(f"{doc.doc_type}.view", doc.business_id, doc.branch_id)
+    return SetDocumentIn(cost_centre_id=doc.cost_centre_id)
+
+
 @router.put(
     "/documents/{document_id}/cost-centre",
     operation_id="set_document_cost_centre",

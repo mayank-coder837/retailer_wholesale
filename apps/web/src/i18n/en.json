@@ -2690,7 +2690,9 @@
     "errors": {
       "generic": "Something went wrong. Try again.",
       "cost_centre_code_taken": "Another cost centre has that code."
-    }
+    },
+    "tag": "Cost centre of this document",
+    "noTag": "No cost centre"
   },
   "syncConflicts": {
     "title": "Sync conflicts",

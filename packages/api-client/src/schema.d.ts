@@ -2746,7 +2746,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Get Document Cost Centre
+         * @description The cost centre a document carries (empty when none), draft or posted.
+         */
+        get: operations["get_document_cost_centre"];
         /**
          * Set Document Cost Centre
          * @description Tags a draft (or clears the tag). Every journal line the document posts then carries it.
@@ -17227,6 +17231,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CostCentreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetDocumentIn"];
                 };
             };
             /** @description Validation Error */

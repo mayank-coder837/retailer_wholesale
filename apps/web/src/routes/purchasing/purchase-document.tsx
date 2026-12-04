@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { CodeTag } from "@/components/code-tag";
+import { CostCentreTag } from "@/components/cost-centre-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
@@ -256,6 +257,7 @@ export function PurchaseDocumentPage() {
 
       {d.status === "draft" ? (
         <div className="flex flex-col gap-3">
+          <CostCentreTag docId={d.id} />
           {lockReason !== null && (
             <Field label={t("accounts.voucher.lockReason")} hint={t("accounts.voucher.lockHint")}>
               {(p) => (

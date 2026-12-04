@@ -89,6 +89,8 @@ async def test_a_cancelled_document_leaves_the_centre_and_a_posted_one_cannot_be
         f"/documents/{kept['id']}/cost-centre", json={"cost_centre_id": marina["id"]}, headers=b.h
     )
     assert (late.status_code, late.json()["code"]) == (409, "cost_centre_document_not_draft")
+    got = await ok(await b.client.get(f"/documents/{kept['id']}/cost-centre", headers=b.h))
+    assert got == {"cost_centre_id": deira["id"]}
 
 
 async def test_a_draft_can_be_untagged_and_only_its_own_business_and_live_centres_are_allowed(

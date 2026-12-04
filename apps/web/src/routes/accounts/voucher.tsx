@@ -10,6 +10,7 @@ import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { money, useVoucher } from "@/routes/accounts/queries";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
 import { CodeTag } from "@/components/code-tag";
+import { CostCentreTag } from "@/components/cost-centre-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
 import { useParty } from "@/routes/parties/queries";
 
@@ -136,6 +137,7 @@ export function VoucherPage() {
 
       {v.status === "draft" && (
         <div className="flex flex-col gap-3">
+          <CostCentreTag docId={v.id} />
           {lockReason !== null && (
             <Field label={t("accounts.voucher.lockReason")} hint={t("accounts.voucher.lockHint")}>
               {(p) => (

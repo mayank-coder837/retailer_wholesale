@@ -11388,6 +11388,53 @@
       }
     },
     "/documents/{document_id}/cost-centre": {
+      "get": {
+        "tags": [
+          "cost centres"
+        ],
+        "summary": "Get Document Cost Centre",
+        "description": "The cost centre a document carries (empty when none), draft or posted.",
+        "operationId": "get_document_cost_centre",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetDocumentIn"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "put": {
         "tags": [
           "cost centres"
