@@ -2943,6 +2943,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Employees */
+        get: operations["list_employees"];
+        put?: never;
+        /** Create Employee */
+        post: operations["create_employee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/expiring-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expiring Documents
+         * @description Documents of current employees that expire within ``days`` days, or already have.
+         */
+        get: operations["list_expiring_employee_documents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Employee */
+        get: operations["get_employee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Employee */
+        patch: operations["update_employee"];
+        trace?: never;
+    };
+    "/employees/{employee_id}/gratuity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Employee Gratuity */
+        get: operations["employee_gratuity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{employee_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Document */
+        post: operations["add_employee_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employee-documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Document */
+        put: operations["update_employee_document"];
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_employee_document"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/pos/registers": {
         parameters: {
             query?: never;
@@ -5411,6 +5519,254 @@ export interface components {
          * @enum {string}
          */
         Emirate: "abu_dhabi" | "dubai" | "sharjah" | "ajman" | "umm_al_quwain" | "ras_al_khaimah" | "fujairah";
+        /** EmployeeDetailOut */
+        EmployeeDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Nationality */
+            nationality: string | null;
+            /** Job Title */
+            job_title: string | null;
+            /** Department */
+            department: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Email */
+            email: string | null;
+            /**
+             * Join Date
+             * Format: date
+             */
+            join_date: string;
+            /** End Date */
+            end_date: string | null;
+            /** Status */
+            status: string;
+            /** Basic Salary */
+            basic_salary: string;
+            /** Housing Allowance */
+            housing_allowance: string;
+            /** Transport Allowance */
+            transport_allowance: string;
+            /** Other Allowance */
+            other_allowance: string;
+            /** Person Code */
+            person_code: string | null;
+            /** Bank Routing Code */
+            bank_routing_code: string | null;
+            /** Iban */
+            iban: string | null;
+            /** Documents */
+            documents: components["schemas"]["EmployeeDocumentOut"][];
+            /**
+             * Monthly Total
+             * @description Basic plus every allowance
+             */
+            monthly_total: string;
+        };
+        /** EmployeeDocumentIn */
+        EmployeeDocumentIn: {
+            /**
+             * Doc Type
+             * @enum {string}
+             */
+            doc_type: "passport" | "residence_visa" | "emirates_id" | "labour_card" | "health_insurance" | "driving_licence" | "other";
+            /** Number */
+            number?: string | null;
+            /** Issue Date */
+            issue_date?: string | null;
+            /** Expiry Date */
+            expiry_date?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** EmployeeDocumentOut */
+        EmployeeDocumentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Number */
+            number: string | null;
+            /** Issue Date */
+            issue_date: string | null;
+            /** Expiry Date */
+            expiry_date: string | null;
+            /** Note */
+            note: string | null;
+        };
+        /** EmployeeIn */
+        EmployeeIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Nationality */
+            nationality?: string | null;
+            /** Job Title */
+            job_title?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /**
+             * Join Date
+             * Format: date
+             */
+            join_date: string;
+            /**
+             * Basic Salary
+             * @default 0
+             */
+            basic_salary: number | string;
+            /**
+             * Housing Allowance
+             * @default 0
+             */
+            housing_allowance: number | string;
+            /**
+             * Transport Allowance
+             * @default 0
+             */
+            transport_allowance: number | string;
+            /**
+             * Other Allowance
+             * @default 0
+             */
+            other_allowance: number | string;
+            /** Person Code */
+            person_code?: string | null;
+            /** Bank Routing Code */
+            bank_routing_code?: string | null;
+            /** Iban */
+            iban?: string | null;
+        };
+        /** EmployeeOut */
+        EmployeeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Nationality */
+            nationality: string | null;
+            /** Job Title */
+            job_title: string | null;
+            /** Department */
+            department: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Email */
+            email: string | null;
+            /**
+             * Join Date
+             * Format: date
+             */
+            join_date: string;
+            /** End Date */
+            end_date: string | null;
+            /** Status */
+            status: string;
+            /** Basic Salary */
+            basic_salary: string;
+            /** Housing Allowance */
+            housing_allowance: string;
+            /** Transport Allowance */
+            transport_allowance: string;
+            /** Other Allowance */
+            other_allowance: string;
+            /** Person Code */
+            person_code: string | null;
+            /** Bank Routing Code */
+            bank_routing_code: string | null;
+            /** Iban */
+            iban: string | null;
+        };
+        /**
+         * EmployeePatch
+         * @description Only what is sent changes. ``end_date`` marks the employee as left; ``clear_end_date`` undoes it.
+         */
+        EmployeePatch: {
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Nationality */
+            nationality?: string | null;
+            /** Job Title */
+            job_title?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Join Date */
+            join_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Clear End Date
+             * @default false
+             */
+            clear_end_date: boolean;
+            /** Basic Salary */
+            basic_salary?: number | string | null;
+            /** Housing Allowance */
+            housing_allowance?: number | string | null;
+            /** Transport Allowance */
+            transport_allowance?: number | string | null;
+            /** Other Allowance */
+            other_allowance?: number | string | null;
+            /** Person Code */
+            person_code?: string | null;
+            /** Bank Routing Code */
+            bank_routing_code?: string | null;
+            /** Iban */
+            iban?: string | null;
+        };
         /** EntryIO */
         EntryIO: {
             /** Seq */
@@ -5441,6 +5797,39 @@ export interface components {
              * @description When the edit really happened
              */
             edited_at?: string | null;
+        };
+        /** ExpiringDocumentOut */
+        ExpiringDocumentOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /** Employee Code */
+            employee_code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Number */
+            number: string | null;
+            /**
+             * Expiry Date
+             * Format: date
+             */
+            expiry_date: string;
+            /**
+             * Days Left
+             * @description Negative: it has already expired
+             */
+            days_left: number;
         };
         /** FinishIn */
         FinishIn: {
@@ -5534,6 +5923,40 @@ export interface components {
             batch_id?: string | null;
             /** Counted Qty */
             counted_qty: number | string;
+        };
+        /**
+         * GratuityOut
+         * @description End-of-service gratuity on a date (R36 defaults: 21 days of basic a year for the first five years, 30
+         *     after; pro rata for part years; at least one year of service; capped at two years of pay).
+         */
+        GratuityOut: {
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Service Days */
+            service_days: number;
+            /** Service Years */
+            service_years: string;
+            /** Eligible */
+            eligible: boolean;
+            /**
+             * Daily Wage
+             * @description Basic salary over 30
+             */
+            daily_wage: string;
+            /** Days Entitled */
+            days_entitled: string;
+            /** Amount */
+            amount: string;
+            /** Capped */
+            capped: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -16779,6 +17202,303 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ReminderOut"][];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_employees: {
+        parameters: {
+            query: {
+                business_id: string;
+                status?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_employee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_expiring_employee_documents: {
+        parameters: {
+            query: {
+                business_id: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpiringDocumentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_employee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_employee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    employee_gratuity: {
+        parameters: {
+            query?: {
+                /** @description Default: the day they left, else today */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GratuityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_employee_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_employee_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_employee_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

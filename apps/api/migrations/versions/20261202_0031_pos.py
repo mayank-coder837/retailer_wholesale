@@ -98,7 +98,9 @@ def upgrade() -> None:
         *_audit_columns(),
         sa.CheckConstraint("status IN ('open', 'closed')", name=op.f("ck_pos_shift_status")),
         sa.CheckConstraint("opening_float >= 0", name=op.f("ck_pos_shift_float_not_negative")),
-        sa.CheckConstraint("(status = 'open') = (closed_at IS NULL)", name=op.f("ck_pos_shift_closed_has_a_time")),
+        sa.CheckConstraint(
+            "(status = 'open') = (closed_at IS NULL)", name=op.f("ck_pos_shift_closed_has_a_time")
+        ),
         sa.ForeignKeyConstraint(
             ["tenant_id", "register_id"],
             ["pos_register.tenant_id", "pos_register.id"],

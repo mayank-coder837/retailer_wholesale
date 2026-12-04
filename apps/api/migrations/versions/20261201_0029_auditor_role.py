@@ -27,7 +27,8 @@ def upgrade() -> None:
     for tenant_id in bind.execute(sa.text("SELECT id FROM tenant")).scalars().all():
         bind.execute(sa.text("SELECT set_config('app.tenant_id', :t, true)"), {"t": str(tenant_id)})
         exists = bind.execute(
-            sa.text("SELECT id FROM role WHERE tenant_id = :t AND system_key = :k"), {"t": tenant_id, "k": KEY}
+            sa.text("SELECT id FROM role WHERE tenant_id = :t AND system_key = :k"),
+            {"t": tenant_id, "k": KEY},
         ).scalar_one_or_none()
         if exists is not None:
             continue

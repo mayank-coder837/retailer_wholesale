@@ -73,7 +73,9 @@ def upgrade() -> None:
         sa.CheckConstraint(
             "status IN ('pending', 'approved', 'rejected')", name=op.f("ck_approval_request_status")
         ),
-        sa.CheckConstraint("(status = 'pending') = (decided_by IS NULL)", name=op.f("ck_approval_request_decided")),
+        sa.CheckConstraint(
+            "(status = 'pending') = (decided_by IS NULL)", name=op.f("ck_approval_request_decided")
+        ),
         sa.ForeignKeyConstraint(
             ["tenant_id", "business_id", "document_id"],
             ["document.tenant_id", "document.business_id", "document.id"],

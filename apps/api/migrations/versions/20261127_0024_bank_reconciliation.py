@@ -53,7 +53,9 @@ def upgrade() -> None:
             ["account.tenant_id", "account.business_id", "account.id"],
             name=op.f("fk_bank_statement_tenant_id_business_id_account_id_account"),
         ),
-        sa.ForeignKeyConstraint(["tenant_id"], ["tenant.id"], name=op.f("fk_bank_statement_tenant_id_tenant")),
+        sa.ForeignKeyConstraint(
+            ["tenant_id"], ["tenant.id"], name=op.f("fk_bank_statement_tenant_id_tenant")
+        ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_bank_statement")),
         sa.UniqueConstraint("tenant_id", "id", name=op.f("uq_bank_statement_tenant_id_id")),
     )

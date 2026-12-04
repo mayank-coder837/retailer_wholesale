@@ -88,6 +88,7 @@ from app.modules.parties.schemas import (
 from app.modules.pdc import service as pdc_service
 from app.modules.pdc.models import PdcDirection, PdcIntendedBill
 from app.modules.pdc.schemas import IntendedBillIn, PdcIn
+from app.modules.people.models import Employee, EmployeeDocument
 from app.modules.pos.models import PosRegister, PosReturn, PosSale, PosShift
 from app.modules.pricing import service as pricing
 from app.modules.pricing.engine import PromotionKind
@@ -918,6 +919,36 @@ async def _cost_centre(session: AsyncSession, seed: TenantSeed) -> Any:
     return row.id
 
 
+async def _employee(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = Employee(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        code="E1",
+        name_en="Rashid Khan",
+        name_ar="راشد خان",
+        join_date=date(2025, 1, 1),
+        basic_salary=Decimal("3000.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _employee_document(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = EmployeeDocument(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        employee_id=await _employee(session, seed),
+        doc_type="passport",
+        number="P1",
+        expiry_date=date(2030, 1, 1),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _pos_register(session: AsyncSession, seed: TenantSeed) -> Any:
     branch_id, warehouse_id = await _any_warehouse(session, seed)
     row = PosRegister(
@@ -1166,6 +1197,8 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "reminder_policy": _reminder_policy,
     "reminder": _reminder,
     "cost_centre": _cost_centre,
+    "employee": _employee,
+    "employee_document": _employee_document,
     "pos_register": _pos_register,
     "pos_shift": _pos_shift,
     "pos_sale": _pos_sale,

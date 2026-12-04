@@ -72,6 +72,9 @@ RESOURCES: dict[str, tuple[str, ...]] = {
     "pdc": (VIEW, CREATE, EDIT, POST, EXPORT),
     "fiscal_period": (VIEW, EDIT),
     "report": (VIEW, EXPORT),
+    # People (C1, C3): salaries are private, so these are their own resources
+    "employee": (VIEW, CREATE, EDIT, EXPORT),
+    "payroll": (VIEW, CREATE, EDIT, DELETE, APPROVE, POST, CANCEL, EXPORT),
 }
 
 VOUCHERS = ("receipt", "payment", "contra", "journal", "expense", "credit_note", "debit_note")

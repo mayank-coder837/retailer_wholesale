@@ -16,6 +16,7 @@ from app.modules.imports import models as imports_models  # noqa: F401
 from app.modules.inventory import models as inventory_models  # noqa: F401
 from app.modules.parties import models as parties_models  # noqa: F401
 from app.modules.pdc import models as pdc_models  # noqa: F401
+from app.modules.people import models as people_models  # noqa: F401
 from app.modules.pos import models as pos_models  # noqa: F401
 from app.modules.pricing import models as pricing_models  # noqa: F401
 from app.modules.reminders import models as reminders_models  # noqa: F401

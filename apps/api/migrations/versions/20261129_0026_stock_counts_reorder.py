@@ -119,7 +119,9 @@ def upgrade() -> None:
         sa.Column("max_qty", sa.Numeric(19, 6), nullable=True),
         *_audit_columns(),
         sa.CheckConstraint("min_qty >= 0", name=op.f("ck_reorder_level_min_not_negative")),
-        sa.CheckConstraint("max_qty IS NULL OR max_qty >= min_qty", name=op.f("ck_reorder_level_max_above_min")),
+        sa.CheckConstraint(
+            "max_qty IS NULL OR max_qty >= min_qty", name=op.f("ck_reorder_level_max_above_min")
+        ),
         sa.ForeignKeyConstraint(
             ["tenant_id", "business_id"],
             ["business.tenant_id", "business.id"],
