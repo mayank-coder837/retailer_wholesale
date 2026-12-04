@@ -18,9 +18,9 @@ from app.modules.reporting.schemas import (
     CashFlowOut,
     DashboardOut,
     DayBookOut,
+    DocumentRegisterOut,
     OpenOrdersOut,
     ProfitLossOut,
-    RegisterOut,
     SummaryOut,
 )
 
@@ -113,7 +113,7 @@ async def sales_register(
     business_id: uuid.UUID,
     date_from: Annotated[date, Query(alias="from")],
     date_to: Annotated[date, Query(alias="to")],
-) -> RegisterOut:
+) -> DocumentRegisterOut:
     """Every posted sales invoice and return of the period (a return is negative), with the totals."""
     perms.require_see("report.view", business_id)
     return await registers.build_register(session, business_id, "sales", date_from, date_to)
@@ -126,7 +126,7 @@ async def purchase_register(
     business_id: uuid.UUID,
     date_from: Annotated[date, Query(alias="from")],
     date_to: Annotated[date, Query(alias="to")],
-) -> RegisterOut:
+) -> DocumentRegisterOut:
     """Every posted purchase bill and return of the period (a return is negative), with the totals."""
     perms.require_see("report.view", business_id)
     return await registers.build_register(session, business_id, "purchases", date_from, date_to)

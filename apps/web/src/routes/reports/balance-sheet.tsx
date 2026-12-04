@@ -5,6 +5,7 @@ import { Field, inputClass } from "@/components/field";
 import { todayIso } from "@/routes/accounts/queries";
 import { errorCode } from "@/routes/catalog/queries";
 import { useBalanceSheet } from "@/routes/reports/queries";
+import { ExportBar } from "@/routes/reports/export-bar";
 import { ReportsNav, ResultRow, SectionRows } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
 
@@ -32,6 +33,7 @@ export function BalanceSheetPage() {
           />
         )}
       </Field>
+      {asOf && current && <ExportBar report="balance-sheet" businessId={current.id} to={asOf} />}
       {bs.isPending && asOf && <p>{t("common.loading")}</p>}
       {bs.isError && (
         <p role="alert" className="text-destructive">

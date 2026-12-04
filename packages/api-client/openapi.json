@@ -8997,7 +8997,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__reporting__schemas__RegisterOut"
+                  "$ref": "#/components/schemas/DocumentRegisterOut"
                 }
               }
             }
@@ -9066,7 +9066,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__reporting__schemas__RegisterOut"
+                  "$ref": "#/components/schemas/DocumentRegisterOut"
                 }
               }
             }
@@ -13587,7 +13587,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__pos__schemas__RegisterOut"
+                  "$ref": "#/components/schemas/RegisterOut"
                 }
               }
             }
@@ -13635,7 +13635,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/app__modules__pos__schemas__RegisterOut"
+                    "$ref": "#/components/schemas/RegisterOut"
                   },
                   "title": "Response List Pos Registers"
                 }
@@ -19813,6 +19813,61 @@
           "request"
         ],
         "title": "DocumentApprovalOut"
+      },
+      "DocumentRegisterOut": {
+        "properties": {
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "date_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Date From"
+          },
+          "date_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Date To"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RegisterRowOut"
+            },
+            "type": "array",
+            "title": "Rows"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "net": {
+            "type": "string",
+            "title": "Net"
+          },
+          "vat": {
+            "type": "string",
+            "title": "Vat"
+          },
+          "total": {
+            "type": "string",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "business_id",
+          "date_from",
+          "date_to",
+          "rows",
+          "count",
+          "net",
+          "vat",
+          "total"
+        ],
+        "title": "DocumentRegisterOut",
+        "description": "Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from."
       },
       "DocumentStatus": {
         "type": "string",
@@ -28025,6 +28080,93 @@
         ],
         "title": "RegisterIn"
       },
+      "RegisterOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "business_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Business Id"
+          },
+          "branch_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branch Id"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Warehouse Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "cash_account_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Cash Account Id"
+          },
+          "card_account_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Account Id"
+          },
+          "walk_in_party_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Walk In Party Id"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "business_id",
+          "branch_id",
+          "warehouse_id",
+          "code",
+          "name",
+          "cash_account_id",
+          "card_account_id",
+          "walk_in_party_id",
+          "archived_at"
+        ],
+        "title": "RegisterOut"
+      },
       "RegisterRowOut": {
         "properties": {
           "document_id": {
@@ -33364,148 +33506,6 @@
           "is_default"
         ],
         "title": "WarehouseOut"
-      },
-      "app__modules__pos__schemas__RegisterOut": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "business_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Business Id"
-          },
-          "branch_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Branch Id"
-          },
-          "warehouse_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Warehouse Id"
-          },
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "cash_account_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Cash Account Id"
-          },
-          "card_account_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Card Account Id"
-          },
-          "walk_in_party_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Walk In Party Id"
-          },
-          "archived_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Archived At"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "business_id",
-          "branch_id",
-          "warehouse_id",
-          "code",
-          "name",
-          "cash_account_id",
-          "card_account_id",
-          "walk_in_party_id",
-          "archived_at"
-        ],
-        "title": "RegisterOut"
-      },
-      "app__modules__reporting__schemas__RegisterOut": {
-        "properties": {
-          "business_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Business Id"
-          },
-          "date_from": {
-            "type": "string",
-            "format": "date",
-            "title": "Date From"
-          },
-          "date_to": {
-            "type": "string",
-            "format": "date",
-            "title": "Date To"
-          },
-          "rows": {
-            "items": {
-              "$ref": "#/components/schemas/RegisterRowOut"
-            },
-            "type": "array",
-            "title": "Rows"
-          },
-          "count": {
-            "type": "integer",
-            "title": "Count"
-          },
-          "net": {
-            "type": "string",
-            "title": "Net"
-          },
-          "vat": {
-            "type": "string",
-            "title": "Vat"
-          },
-          "total": {
-            "type": "string",
-            "title": "Total"
-          }
-        },
-        "type": "object",
-        "required": [
-          "business_id",
-          "date_from",
-          "date_to",
-          "rows",
-          "count",
-          "net",
-          "vat",
-          "total"
-        ],
-        "title": "RegisterOut",
-        "description": "Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from."
       }
     },
     "securitySchemes": {

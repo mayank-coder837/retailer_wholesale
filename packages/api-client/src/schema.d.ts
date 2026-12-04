@@ -5719,6 +5719,37 @@ export interface components {
             request: components["schemas"]["RequestOut"] | null;
         };
         /**
+         * DocumentRegisterOut
+         * @description Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from.
+         */
+        DocumentRegisterOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Rows */
+            rows: components["schemas"]["RegisterRowOut"][];
+            /** Count */
+            count: number;
+            /** Net */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
+        };
+        /**
          * DocumentStatus
          * @enum {string}
          */
@@ -8768,6 +8799,44 @@ export interface components {
              */
             card_account_id?: string | null;
         };
+        /** RegisterOut */
+        RegisterOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             */
+            cash_account_id: string;
+            /** Card Account Id */
+            card_account_id: string | null;
+            /** Walk In Party Id */
+            walk_in_party_id: string | null;
+            /** Archived At */
+            archived_at: string | null;
+        };
         /** RegisterRowOut */
         RegisterRowOut: {
             /**
@@ -10881,75 +10950,6 @@ export interface components {
             name_ar: string;
             /** Is Default */
             is_default: boolean;
-        };
-        /** RegisterOut */
-        app__modules__pos__schemas__RegisterOut: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Business Id
-             * Format: uuid
-             */
-            business_id: string;
-            /**
-             * Branch Id
-             * Format: uuid
-             */
-            branch_id: string;
-            /**
-             * Warehouse Id
-             * Format: uuid
-             */
-            warehouse_id: string;
-            /** Code */
-            code: string;
-            /** Name */
-            name: string;
-            /**
-             * Cash Account Id
-             * Format: uuid
-             */
-            cash_account_id: string;
-            /** Card Account Id */
-            card_account_id: string | null;
-            /** Walk In Party Id */
-            walk_in_party_id: string | null;
-            /** Archived At */
-            archived_at: string | null;
-        };
-        /**
-         * RegisterOut
-         * @description Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from.
-         */
-        app__modules__reporting__schemas__RegisterOut: {
-            /**
-             * Business Id
-             * Format: uuid
-             */
-            business_id: string;
-            /**
-             * Date From
-             * Format: date
-             */
-            date_from: string;
-            /**
-             * Date To
-             * Format: date
-             */
-            date_to: string;
-            /** Rows */
-            rows: components["schemas"]["RegisterRowOut"][];
-            /** Count */
-            count: number;
-            /** Net */
-            net: string;
-            /** Vat */
-            vat: string;
-            /** Total */
-            total: string;
         };
     };
     responses: never;
@@ -16065,7 +16065,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__reporting__schemas__RegisterOut"];
+                    "application/json": components["schemas"]["DocumentRegisterOut"];
                 };
             };
             /** @description Validation Error */
@@ -16098,7 +16098,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__reporting__schemas__RegisterOut"];
+                    "application/json": components["schemas"]["DocumentRegisterOut"];
                 };
             };
             /** @description Validation Error */
@@ -18802,7 +18802,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__pos__schemas__RegisterOut"][];
+                    "application/json": components["schemas"]["RegisterOut"][];
                 };
             };
             /** @description Validation Error */
@@ -18835,7 +18835,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__pos__schemas__RegisterOut"];
+                    "application/json": components["schemas"]["RegisterOut"];
                 };
             };
             /** @description Validation Error */

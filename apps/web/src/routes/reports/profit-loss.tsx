@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { todayIso } from "@/routes/accounts/queries";
 import { errorCode } from "@/routes/catalog/queries";
+import { ExportBar } from "@/routes/reports/export-bar";
 import { presetPeriod, useProfitLoss, type Period, type Preset } from "@/routes/reports/queries";
 import { PeriodPicker, ReportsNav, ResultRow, SectionRows } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
@@ -30,6 +31,9 @@ export function ProfitLossPage() {
       </h1>
       <ReportsNav />
       <PeriodPicker preset={preset} custom={custom} onPreset={setPreset} onCustom={setCustom} />
+      {period && current && (
+        <ExportBar report="profit-loss" businessId={current.id} from={period.from} to={period.to} />
+      )}
       {!period && <p className="text-muted-foreground">{t("reports.pickDates")}</p>}
       {period && pl.isPending && <p>{t("common.loading")}</p>}
       {pl.isError && (

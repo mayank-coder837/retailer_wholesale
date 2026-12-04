@@ -19,6 +19,13 @@ import { BalanceSheetPage } from "@/routes/reports/balance-sheet";
 import { DayBookPage } from "@/routes/reports/day-book";
 import { ProfitLossPage } from "@/routes/reports/profit-loss";
 import { ReportsPage } from "@/routes/reports/reports";
+import {
+  OpenOrdersPage,
+  PurchaseRegisterPage,
+  PurchaseSummaryPage,
+  SalesRegisterPage,
+  SalesSummaryPage,
+} from "@/routes/reports/registers";
 import { VoucherPage } from "@/routes/accounts/voucher";
 import { VoucherRoute } from "@/routes/accounts/voucher-entry";
 import { VouchersPage } from "@/routes/accounts/vouchers";
@@ -116,6 +123,31 @@ const payrollRunRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/payroll/$runId",
   component: PayrollRunPage,
+});
+const salesRegisterRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reports/sales-register",
+  component: SalesRegisterPage,
+});
+const purchaseRegisterRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reports/purchase-register",
+  component: PurchaseRegisterPage,
+});
+const salesSummaryRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reports/sales-summary",
+  component: SalesSummaryPage,
+});
+const purchaseSummaryRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reports/purchase-summary",
+  component: PurchaseSummaryPage,
+});
+const openOrdersRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reports/open-purchase-orders",
+  component: OpenOrdersPage,
 });
 const costCentresRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -391,6 +423,11 @@ const routeTree = rootRoute.addChildren([
     labelsRoute,
     reorderRoute,
     costCentresRoute,
+    salesRegisterRoute,
+    purchaseRegisterRoute,
+    salesSummaryRoute,
+    purchaseSummaryRoute,
+    openOrdersRoute,
     syncConflictsRoute,
     employeesRoute,
     employeeRoute,

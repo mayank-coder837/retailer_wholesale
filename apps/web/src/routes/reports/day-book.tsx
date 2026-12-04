@@ -7,6 +7,7 @@ import { DocLink } from "@/components/correction-panel";
 import { todayIso } from "@/routes/accounts/queries";
 import { errorCode } from "@/routes/catalog/queries";
 import { presetPeriod, useDayBook, type Period, type Preset } from "@/routes/reports/queries";
+import { ExportBar } from "@/routes/reports/export-bar";
 import { Amount, PeriodPicker, ReportsNav } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
 
@@ -43,6 +44,9 @@ export function DayBookPage() {
       </h1>
       <ReportsNav />
       <PeriodPicker preset={preset} custom={custom} onPreset={setPreset} onCustom={setCustom} />
+      {period && current && (
+        <ExportBar report="day-book" businessId={current.id} from={period.from} to={period.to} />
+      )}
       {!period && <p className="text-muted-foreground">{t("reports.pickDates")}</p>}
       {period && book.isPending && <p>{t("common.loading")}</p>}
       {book.isError && (

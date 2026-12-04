@@ -21,9 +21,9 @@ from app.modules.reporting.schemas import (
     BalanceSheetOut,
     CashFlowOut,
     DayBookOut,
+    DocumentRegisterOut,
     OpenOrdersOut,
     ProfitLossOut,
-    RegisterOut,
     SectionOut,
     SummaryOut,
 )
@@ -119,7 +119,7 @@ def day_book(report: DayBookOut) -> Table:
     return table
 
 
-def register(report: RegisterOut) -> Table:
+def register(report: DocumentRegisterOut) -> Table:
     table: Table = [["Date", "Number", "Type", "Party", "الطرف", "Net", "VAT", "Total"]]
     for r in report.rows:
         table.append(

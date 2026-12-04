@@ -130,7 +130,7 @@ function SignedInShell() {
   return (
     <BusinessContext.Provider value={businessValue}>
       <div className="flex min-h-screen flex-col">
-        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-brand px-[clamp(1rem,2.2vw,2rem)] py-4 text-brand-foreground">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-brand print:hidden px-[clamp(1rem,2.2vw,2rem)] py-4 text-brand-foreground">
           <Brand />
           {businessValue.businesses.length > 0 && (
             <label className="flex items-center gap-2 text-sm">
@@ -224,7 +224,11 @@ function SignedInShell() {
           <main dir={dir} className="min-w-0 flex-[999_1_36rem]">
             <Outlet />
           </main>
-          <div ref={railRef} dir={dir} className="min-w-[min(100%,18rem)] max-w-[23rem] flex-[1_1_20rem]">
+          <div
+            ref={railRef}
+            dir={dir}
+            className="min-w-[min(100%,18rem)] max-w-[23rem] flex-[1_1_20rem] print:hidden"
+          >
             <FeatureRail query={query} />
           </div>
         </div>

@@ -130,7 +130,7 @@ class RegisterRowOut(BaseModel):
     total: Decimal
 
 
-class RegisterOut(BaseModel):
+class DocumentRegisterOut(BaseModel):
     """Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from."""
 
     business_id: uuid.UUID

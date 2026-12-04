@@ -17,9 +17,9 @@ from app.modules.parties import service as parties
 from app.modules.purchasing import service as purchasing
 from app.modules.purchasing.schemas import PurchaseDocType
 from app.modules.reporting.schemas import (
+    DocumentRegisterOut,
     OpenOrderOut,
     OpenOrdersOut,
-    RegisterOut,
     RegisterRowOut,
     SummaryOut,
     SummaryRowOut,
@@ -33,7 +33,7 @@ MAX_ORDERS = 300
 
 async def build_register(
     session: AsyncSession, business_id: uuid.UUID, side: str, date_from: date, date_to: date
-) -> RegisterOut:
+) -> DocumentRegisterOut:
     await tenancy.get_business(session, business_id)
     rows = await register.register(session, business_id, SIDES[side], date_from, date_to)
     names = await parties.names(session, {r.party_id for r in rows if r.party_id})
@@ -52,7 +52,7 @@ async def build_register(
         )
         for r in rows
     ]
-    return RegisterOut(
+    return DocumentRegisterOut(
         business_id=business_id,
         date_from=date_from,
         date_to=date_to,

@@ -30,6 +30,21 @@ const GROUPS: { key: string; reports: { key: string; to: string }[] }[] = [
       { key: "negativeStock", to: "/inventory/negative" },
     ],
   },
+  {
+    key: "sales",
+    reports: [
+      { key: "salesRegister", to: "/reports/sales-register" },
+      { key: "salesSummary", to: "/reports/sales-summary" },
+    ],
+  },
+  {
+    key: "purchases",
+    reports: [
+      { key: "purchaseRegister", to: "/reports/purchase-register" },
+      { key: "purchaseSummary", to: "/reports/purchase-summary" },
+      { key: "openOrders", to: "/reports/open-purchase-orders" },
+    ],
+  },
   { key: "vat", reports: [{ key: "vatReturn", to: "/accounts/vat-return" }] },
 ];
 

@@ -1490,7 +1490,9 @@
       "accounts": "Accounts",
       "parties": "Customers and suppliers",
       "stock": "Stock",
-      "vat": "VAT"
+      "vat": "VAT",
+      "sales": "Sales",
+      "purchases": "Purchases"
     },
     "list": {
       "profitLoss": {
@@ -1536,7 +1538,32 @@
       "openingCheck": {
         "title": "Opening balances check",
         "what": "Whether the imported trial balance, bills and stock tie to your old books."
+      },
+      "salesRegister": {
+        "title": "Sales register",
+        "what": "Every invoice and return of a period with its VAT, and the totals."
+      },
+      "salesSummary": {
+        "title": "Sales summary",
+        "what": "What was sold, by customer or by item, biggest first."
+      },
+      "purchaseRegister": {
+        "title": "Purchase register",
+        "what": "Every supplier bill and return of a period with its VAT, and the totals."
+      },
+      "purchaseSummary": {
+        "title": "Purchase summary",
+        "what": "What was bought, by supplier or by item, biggest first."
+      },
+      "openOrders": {
+        "title": "Orders still to receive",
+        "what": "Purchase orders with goods not yet received."
       }
+    },
+    "export": {
+      "excel": "Excel",
+      "csv": "CSV",
+      "print": "Print or save as PDF"
     }
   },
   "import": {
@@ -2712,6 +2739,59 @@
     "errors": {
       "generic": "Something went wrong. Try again.",
       "permission_denied": "You do not have access to sync conflicts."
+    }
+  },
+  "registers": {
+    "none": "Nothing in this period.",
+    "return": "return",
+    "totalFor_one": "Total of {{count}} document",
+    "totalFor_other": "Total of {{count}} documents",
+    "col": {
+      "document": "Document",
+      "date": "Date",
+      "net": "Before VAT",
+      "vat": "VAT",
+      "total": "Total"
+    },
+    "sales": {
+      "title": "Sales register",
+      "party": "Customer",
+      "hint": "Posted invoices and returns by date. A return is shown as a negative; cancelled documents are left out."
+    },
+    "purchases": {
+      "title": "Purchase register",
+      "party": "Supplier",
+      "hint": "Posted supplier bills and returns by date. A return is shown as a negative; cancelled documents are left out."
+    }
+  },
+  "summary": {
+    "groupBy": "Group by",
+    "by": {
+      "sales": "Customer",
+      "purchases": "Supplier",
+      "item": "Item"
+    },
+    "documents": "Documents",
+    "qty": "Quantity",
+    "total": "Total",
+    "sales": {
+      "title": "Sales summary"
+    },
+    "purchases": {
+      "title": "Purchase summary"
+    }
+  },
+  "openOrders": {
+    "title": "Orders still to receive",
+    "hint": "Posted purchase orders with goods not yet received, oldest first.",
+    "none": "Every order has been received.",
+    "order": "Order",
+    "status": "State",
+    "ordered": "Ordered",
+    "left": "Still to receive",
+    "state": {
+      "open": "Nothing received",
+      "partly_received": "Partly received"
     }
   }
 }
