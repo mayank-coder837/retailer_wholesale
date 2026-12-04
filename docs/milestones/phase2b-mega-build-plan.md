@@ -41,9 +41,9 @@ adapter must be live and tested by early 2027; the provider choice is a founder 
 | B5 | Stock count and reorder | Count sheets on screen and by handheld scan, variance review, reorder list to a draft PO | M (stock count DONE 2026-12-02: `/stock-counts` list, sheet, finish into a draft adjustment, cancel; checked against the real API. Still to do: handheld scan, the reorder levels and suggestions screen) |
 | B6 | E-invoice status | Status list, resend, rejection reasons | S |
 | B7 | Reminders and statements | Policy screen, staged run review, send, history | M (DONE 2026-12-02: `/reminders`; policy, run now, remind one customer, history; checked against the real API; messages stay recorded until a provider is connected, R27. Customer statements by WhatsApp are still to do) |
-| B8 | Cost centres and sync conflicts | Tag on entry, profit by centre, conflict list with restore | S |
-| B9 | Reports gaps | Register summary, invoice history, PO reports (open, pending receipt), sales summary, PDF export | M |
-| B10 | Setup screens | POS, purchase and inventory setup grouped like the reference | S |
+| B8 | Cost centres and sync conflicts | Tag on entry, profit by centre, conflict list with restore | S (DONE 2026-12-04: `/cost-centres`, `/sync-conflicts`, tag on drafts) |
+| B9 | Reports gaps | Register summary, invoice history, PO reports (open, pending receipt), sales summary, PDF export | M (DONE 2026-12-04: registers, summaries, open orders, Excel/CSV/print on every report) |
+| B10 | Setup screens | POS, purchase and inventory setup grouped like the reference | S (DONE 2026-12-04: `/settings`) |
 
 ## Track C: People (new module)
 
@@ -61,7 +61,7 @@ adapter must be live and tested by early 2027; the provider choice is a founder 
 | --- | --- | --- | --- |
 | D1 | Credit limits | Limit per customer, warn or block at order and invoice, override with approval | S |
 | D2 | Loyalty, vouchers, gift cards | Points earn and burn, vouchers and coupons, gift-card liability account, redeem as a tender | L |
-| D3 | Statements by WhatsApp or email | Customer statement and invoice sending through the messaging adapter, delivery status | M |
+| D3 | Statements by WhatsApp or email | Customer statement and invoice sending through the messaging adapter, delivery status | M (statements DONE 2026-12-04, recorded until a provider is connected, R27; invoices by message not built) |
 | D4 | Recurring documents | Recurring invoices and bills on a schedule | S |
 | D5 | Price history and margin | Last price per customer, margin on each line and document, below-cost warning | S |
 
