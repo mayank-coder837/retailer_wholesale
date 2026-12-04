@@ -42,6 +42,7 @@ import { ApprovalsPage } from "@/routes/approvals/approvals";
 import { BankPage } from "@/routes/bank/bank";
 import { CountSheetPage } from "@/routes/counting/count-sheet";
 import { StockCountsPage } from "@/routes/counting/counts";
+import { BarcodeLabelsPage } from "@/routes/inventory/labels";
 import { TillPage } from "@/routes/pos/till";
 import { RemindersPage } from "@/routes/reminders/reminders";
 import { SoonPage } from "@/routes/soon";
@@ -88,6 +89,11 @@ const bankRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/bank",
   component: BankPage,
+});
+const labelsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/inventory/labels",
+  component: BarcodeLabelsPage,
 });
 const stockCountsRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -340,6 +346,7 @@ const routeTree = rootRoute.addChildren([
     tillRoute,
     remindersRoute,
     bankRoute,
+    labelsRoute,
     stockCountsRoute,
     stockCountRoute,
     soonRoute,

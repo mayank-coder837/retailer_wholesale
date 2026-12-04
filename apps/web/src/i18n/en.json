@@ -2400,5 +2400,39 @@
       "savedHint": "The branch PC cannot be reached. This sale is kept here and is sent by itself when the connection is back. Give the customer the goods; no receipt can be printed yet.",
       "blocksClose": "Send the {{count}} waiting sale(s) before closing the shift."
     }
+  },
+  "labels": {
+    "title": "Barcode labels",
+    "intro": "Pick items, say how many labels of each, and print them for shelves, bags and cartons.",
+    "add": "Add items",
+    "search": "Find an item",
+    "searchPlaceholder": "Name, SKU or barcode",
+    "noBarcode": "{{item}} has no barcode yet.",
+    "createBarcode": "Create an in-store barcode and add it",
+    "list": "Labels to print",
+    "empty": "No labels yet. Search for an item above.",
+    "item": "Item",
+    "barcode": "Barcode",
+    "copies": "Copies",
+    "copiesFor": "Copies of the label for {{item}}",
+    "remove": "Remove",
+    "removeFor": "Remove {{item}}",
+    "print": "Print",
+    "size": "Label size",
+    "sizes": {
+      "roll50x30": "Roll label 50 × 30 mm",
+      "roll40x25": "Roll label 40 × 25 mm",
+      "sheetA4": "A4 sheet, 3 × 8 labels"
+    },
+    "withPrice": "Show the price",
+    "withArabic": "Show the Arabic name",
+    "priceNote": "The price is the current selling price including VAT, as the pricing engine quotes it for one unit.",
+    "preview": "Preview",
+    "printButton_one": "Print {{count}} label",
+    "printButton_other": "Print {{count}} labels",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "barcode_taken": "That barcode is already used."
+    }
   }
 }

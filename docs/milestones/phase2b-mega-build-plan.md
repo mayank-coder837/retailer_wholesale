@@ -70,7 +70,7 @@ adapter must be live and tested by early 2027; the provider choice is a founder 
 | # | Milestone | Scope | Size | Needs |
 | --- | --- | --- | --- | --- |
 | E1 | Batch and expiry | Batches on receipt and sale, expiry list, first-expiry-first-out | L | None |
-| E2 | Barcodes | EAN-13 label printing; weighing-scale price and weight barcodes | M | None |
+| E2 | Barcodes | EAN-13 label printing; weighing-scale price and weight barcodes | M (label printing DONE 2026-12-04: `/inventory/labels`; scale price and weight barcodes still to do) | None |
 | E3 | Serial numbers | IMEI and serial tracking in and out | L | R24 |
 | E4 | Landed cost | Freight, duty and clearing spread onto received items | L | R23 |
 | E5 | Inter-branch requests | Request, approve, transfer, receive, in-transit stock | M | None |

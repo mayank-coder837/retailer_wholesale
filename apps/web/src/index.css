@@ -126,3 +126,18 @@ html {
     line-height: 1.35;
   }
 }
+
+/* Barcode labels: a named page so each label size sets its own paper (see the style tag in the labels screen). */
+.label-bars {
+  display: block;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+}
+@media print {
+  .print-sheet--labels {
+    page: labels;
+    width: auto;
+    font-size: 9px;
+  }
+}
