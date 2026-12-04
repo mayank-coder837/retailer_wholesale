@@ -88,7 +88,13 @@ from app.modules.parties.schemas import (
 from app.modules.pdc import service as pdc_service
 from app.modules.pdc.models import PdcDirection, PdcIntendedBill
 from app.modules.pdc.schemas import IntendedBillIn, PdcIn
-from app.modules.people.models import Employee, EmployeeDocument
+from app.modules.people.models import (
+    Employee,
+    EmployeeDocument,
+    PayrollLine,
+    PayrollRun,
+    PayrollSetting,
+)
 from app.modules.pos.models import PosRegister, PosReturn, PosSale, PosShift
 from app.modules.pricing import service as pricing
 from app.modules.pricing.engine import PromotionKind
@@ -949,6 +955,49 @@ async def _employee_document(session: AsyncSession, seed: TenantSeed) -> Any:
     return row.id
 
 
+async def _payroll_setting(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PayrollSetting(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        employer_id="123",
+        employer_routing_code="456",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _payroll_run(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PayrollRun(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        branch_id=(await _any_warehouse(session, seed))[0],
+        year=2026,
+        month=11,
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _payroll_line(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PayrollLine(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        run_id=await _payroll_run(session, seed),
+        employee_id=await _employee(session, seed),
+        basic=Decimal("3000.0000"),
+        housing=Decimal("0.0000"),
+        transport=Decimal("0.0000"),
+        other=Decimal("0.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _pos_register(session: AsyncSession, seed: TenantSeed) -> Any:
     branch_id, warehouse_id = await _any_warehouse(session, seed)
     row = PosRegister(
@@ -1199,6 +1248,9 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "cost_centre": _cost_centre,
     "employee": _employee,
     "employee_document": _employee_document,
+    "payroll_setting": _payroll_setting,
+    "payroll_run": _payroll_run,
+    "payroll_line": _payroll_line,
     "pos_register": _pos_register,
     "pos_shift": _pos_shift,
     "pos_sale": _pos_sale,

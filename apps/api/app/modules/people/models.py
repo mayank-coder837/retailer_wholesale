@@ -17,6 +17,7 @@ from sqlalchemy import (
     Numeric,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -87,3 +88,83 @@ class EmployeeDocument(TenantScoped, Base):
     expiry_date: Mapped[date | None] = mapped_column(Date)
     note: Mapped[str | None] = mapped_column(String(300))
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class PayrollSetting(TenantScoped, Base):
+    """What the bank needs to read the salary file (WPS): the employer's MOHRE id and bank routing code."""
+
+    __tablename__ = "payroll_setting"
+    __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "business_id"], ["business.tenant_id", "business.id"]),
+        UniqueConstraint("business_id"),
+    )
+
+    business_id: Mapped[uuid.UUID]
+    employer_id: Mapped[str | None] = mapped_column(String(20))
+    employer_routing_code: Mapped[str | None] = mapped_column(String(20))
+
+
+class PayrollRun(TenantScoped, Base):
+    """One month's pay for every employee on the books that month: draft, then posted, then paid."""
+
+    __tablename__ = "payroll_run"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        ForeignKeyConstraint(["tenant_id", "business_id"], ["business.tenant_id", "business.id"]),
+        CheckConstraint("status IN ('draft', 'posted', 'paid', 'cancelled')", name="status"),
+        CheckConstraint("month BETWEEN 1 AND 12", name="month"),
+        # One live run per month; a cancelled one frees the month.
+        Index(
+            "uq_payroll_run_month",
+            "business_id",
+            "year",
+            "month",
+            unique=True,
+            postgresql_where=text("status <> 'cancelled'"),
+        ),
+    )
+
+    business_id: Mapped[uuid.UUID]
+    branch_id: Mapped[uuid.UUID]
+    year: Mapped[int]
+    month: Mapped[int]
+    status: Mapped[str] = mapped_column(String(10), server_default="draft")
+    voucher_id: Mapped[uuid.UUID | None]  # the journal that posted the run
+    payment_voucher_id: Mapped[uuid.UUID | None]  # the journal that paid it
+    paid_on: Mapped[date | None] = mapped_column(Date)
+    total_gross: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    total_recovery: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    total_net: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    total_gratuity: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    cancel_reason: Mapped[str | None] = mapped_column(String(500))
+
+
+class PayrollLine(TenantScoped, Base):
+    __tablename__ = "payroll_line"
+    __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "run_id"], ["payroll_run.tenant_id", "payroll_run.id"]),
+        ForeignKeyConstraint(["tenant_id", "employee_id"], ["employee.tenant_id", "employee.id"]),
+        UniqueConstraint("run_id", "employee_id"),
+        CheckConstraint(
+            "basic >= 0 AND housing >= 0 AND transport >= 0 AND other >= 0 AND additions >= 0 "
+            "AND advance_recovery >= 0 AND unpaid_days >= 0 AND unpaid_deduction >= 0",
+            name="amounts_not_negative",
+        ),
+    )
+
+    run_id: Mapped[uuid.UUID]
+    employee_id: Mapped[uuid.UUID]
+    # Copied from the employee when the run is made; later changes to their pay do not touch this run.
+    basic: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    housing: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    transport: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    other: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    # This month's changes.
+    additions: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    unpaid_days: Mapped[Decimal] = mapped_column(Numeric(19, 6), server_default="0")
+    unpaid_deduction: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    advance_recovery: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    gross: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    net: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    gratuity_accrual: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    note: Mapped[str | None] = mapped_column(String(300))
