@@ -89,6 +89,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { id: "journal", icon: "journal", target: { to: "/vouchers/$kind", kind: "journal" } },
       { id: "ageing", icon: "trend", target: { to: "/accounts/ageing" } },
       { id: "bankMatching", icon: "bank", target: { to: "/bank" } },
+      { id: "costCentres", icon: "grid", target: { to: "/cost-centres" } },
     ],
   },
   {
@@ -111,6 +112,7 @@ export const FEATURE_GROUPS: FeatureGroup[] = [
       { id: "payroll", icon: "wallet", target: { to: "/payroll" } },
       { id: "roles", icon: "key", target: { to: "/settings/roles" } },
       { id: "importData", icon: "upload", target: { to: "/settings/import" } },
+      { id: "syncConflicts", icon: "shield", target: { to: "/sync-conflicts" } },
       { id: "catalog", icon: "gear", target: { to: "/settings/catalog" } },
       { id: "pricing", icon: "cheque", target: { to: "/settings/pricing" } },
       { id: "assistant", icon: "bars", target: { to: "/assistant" } },

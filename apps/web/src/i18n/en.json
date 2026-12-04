@@ -2027,6 +2027,12 @@
     },
     "reorder": {
       "title": "Reorder"
+    },
+    "costCentres": {
+      "title": "Cost centres"
+    },
+    "syncConflicts": {
+      "title": "Sync conflicts"
     }
   },
   "soon": {
@@ -2654,6 +2660,56 @@
     "removeFor": "Remove the level of {{item}}",
     "errors": {
       "generic": "Something went wrong. Try again."
+    }
+  },
+  "costCentres": {
+    "title": "Cost centres",
+    "intro": "Labels for a shop, a project or a route. Tag a draft document with one and everything it posts carries the tag, so profit can be read by centre.",
+    "list": "Cost centres",
+    "none": "No cost centres yet. Add one below.",
+    "code": "Code",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "add": "Add the cost centre",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archiveFor": "Archive {{name}}",
+    "restoreFor": "Restore {{name}}",
+    "profit": {
+      "title": "Profit by cost centre",
+      "hint": "Sales less cost of goods and expenses, split by the tag on each document. Untagged documents are shown apart; together they add up to the business's profit.",
+      "centre": "Cost centre",
+      "untagged": "No cost centre",
+      "sales": "Sales",
+      "costOfGoods": "Cost of goods",
+      "otherIncome": "Other income",
+      "expenses": "Expenses",
+      "net": "Net profit",
+      "total": "Total"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "cost_centre_code_taken": "Another cost centre has that code."
+    }
+  },
+  "syncConflicts": {
+    "title": "Sync conflicts",
+    "intro": "When two places change the same detail of a customer, item or other master record, one value is kept and the other is listed here. Restore puts the lost value back as a new edit by you.",
+    "openOnly": "Show only the ones still open",
+    "none": "No conflicts. Everything agrees.",
+    "what": "{{field}} of a {{table}}",
+    "kept": "Kept",
+    "lost": "Replaced",
+    "why": "Why",
+    "reason": {
+      "later_edit": "The later edit won.",
+      "head_office": "A control field: head office wins."
+    },
+    "restore": "Put the replaced value back",
+    "resolved": "Settled on {{when}}",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have access to sync conflicts."
     }
   }
 }
