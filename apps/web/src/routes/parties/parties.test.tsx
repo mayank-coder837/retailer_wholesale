@@ -124,6 +124,49 @@ describe("Customers & suppliers screens", () => {
     expect(await screen.findByRole("heading", { name: "Gulf Fabrics" })).toBeInTheDocument();
   });
 
+  it("says which field is wrong: a bad email is caught before saving", async () => {
+    window.location.hash = "#/parties/new";
+    const { api, calls } = partiesApi({ "POST /parties": { status: 201, body: PARTY } });
+    render(<App api={api} />);
+
+    await userEvent.type(await screen.findByLabelText("Name (English)"), "Gulf Fabrics");
+    await userEvent.type(screen.getByLabelText("Name (Arabic)"), "أقمشة الخليج");
+    await userEvent.type(screen.getByLabelText("Email"), "sdfdfsdfsdf");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(
+      await screen.findByText("This is not a valid email address (like name@company.com)."),
+    ).toBeInTheDocument();
+    expect(calls.some((c) => c.method === "POST" && c.path === "/parties")).toBe(false);
+  });
+
+  it("names the field the server refused, and clears it when that field is edited", async () => {
+    window.location.hash = "#/parties/new";
+    const { api } = partiesApi({
+      "POST /parties": {
+        status: 422,
+        body: {
+          code: "validation_error",
+          errors: [
+            { loc: ["body", "phone"], type: "string_too_long", msg: "too long" },
+            { loc: ["body", "addresses", 0, "city"], type: "string_too_long", msg: "too long" },
+          ],
+        },
+      },
+    });
+    render(<App api={api} />);
+
+    await userEvent.type(await screen.findByLabelText("Name (English)"), "Gulf Fabrics");
+    await userEvent.type(screen.getByLabelText("Name (Arabic)"), "أقمشة الخليج");
+    await userEvent.type(screen.getByLabelText("Phone"), "050");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByText("Not saved. Please fix: Phone, City.")).toBeInTheDocument();
+    expect(screen.getAllByText("Too long: at most 30 characters.")).toHaveLength(2);
+    await userEvent.type(screen.getByLabelText("Phone"), "1");
+    expect(screen.getAllByText("Too long: at most 30 characters.")).toHaveLength(1);
+  });
+
   it("saves customer terms with the credit limit as exact text", async () => {
     window.location.hash = "#/parties/pa1";
     const { api, calls } = partiesApi({

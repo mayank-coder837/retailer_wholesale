@@ -574,7 +574,13 @@
       "party_not_found": "This customer or supplier does not exist.",
       "price_list_not_found": "This price list does not exist.",
       "permission_denied": "You do not have permission to do this.",
-      "validation_error": "Some values are missing or not valid."
+      "validation_error": "Some values are missing or not valid.",
+      "email": "This is not a valid email address (like name@company.com).",
+      "tooLong": "Too long: at most 30 characters.",
+      "tooShort": "Too short.",
+      "format": "Not in the right format.",
+      "invalid": "This value is not valid.",
+      "checkFields": "Not saved. Please fix: {{fields}}."
     }
   },
   "accounts": {

@@ -25,5 +25,24 @@ export function partyFormErrors(form: PartyForm): Partial<Record<keyof PartyForm
   if (!form.ar.trim()) errors.ar = "parties.errors.required";
   if (form.trn && !/^\d{15}$/.test(form.trn)) errors.trn = "parties.errors.trn";
   if (form.line1.trim() && !form.emirate) errors.emirate = "parties.errors.emirate";
+  if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+    errors.email = "parties.errors.email";
+  }
+  if (form.phone.trim().length > 30) errors.phone = "parties.errors.tooLong";
+  if (form.whatsapp.trim().length > 30) errors.whatsapp = "parties.errors.tooLong";
   return errors;
 }
+
+/** The API's names for the fields of a party, as the form calls them. */
+export const PARTY_FIELD_OF: Record<string, keyof PartyForm> = {
+  name_en: "en",
+  name_ar: "ar",
+  kind: "kind",
+  trn: "trn",
+  phone: "phone",
+  whatsapp: "whatsapp",
+  email: "email",
+  line1: "line1",
+  city: "city",
+  emirate: "emirate",
+};

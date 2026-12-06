@@ -6,9 +6,23 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/use-api";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
+import { serverFieldErrors } from "@/lib/problem";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
-import { EMPTY_PARTY, partyFormErrors, type PartyForm } from "@/routes/parties/party-form";
+import { EMPTY_PARTY, PARTY_FIELD_OF, partyFormErrors, type PartyForm } from "@/routes/parties/party-form";
 import { EMIRATES, type AddressIn, type Emirate, type PartyIn } from "@/routes/parties/queries";
+
+/** The label of each field, for the line that names what to fix. */
+const FIELD_LABEL: Partial<Record<keyof PartyForm, string>> = {
+  en: "parties.nameEn",
+  ar: "parties.nameAr",
+  trn: "parties.trn",
+  phone: "parties.phone",
+  whatsapp: "parties.whatsapp",
+  email: "parties.email",
+  line1: "parties.line1",
+  city: "parties.city",
+  emirate: "parties.emirate",
+};
 
 /** Customers & suppliers → new (M1.4). The code is numbered by the server (C0001, S0001, P0001). */
 export function NewPartyPage() {
@@ -18,8 +32,18 @@ export function NewPartyPage() {
   const [form, setForm] = useState(EMPTY_PARTY);
   const [tried, setTried] = useState(false);
   const errors = partyFormErrors(form);
-  const set = (patch: Partial<PartyForm>) => setForm((f) => ({ ...f, ...patch }));
-  const shown = (key: keyof PartyForm) => (tried && errors[key] ? t(errors[key]) : null);
+  const set = (patch: Partial<PartyForm>) => {
+    setForm((f) => ({ ...f, ...patch }));
+    setRefused((r) => {
+      const next = { ...r };
+      for (const key of Object.keys(patch)) delete next[key as keyof PartyForm];
+      return next;
+    });
+  };
+  // What the server refused, field by field, shown until the person changes that field again.
+  const [refused, setRefused] = useState<Partial<Record<keyof PartyForm, string>>>({});
+  const shown = (key: keyof PartyForm) =>
+    tried && errors[key] ? t(errors[key]) : refused[key] ? t(`parties.errors.${refused[key]}`) : null;
 
   const save = useMutation({
     mutationFn: async () => {
@@ -51,6 +75,7 @@ export function NewPartyPage() {
       return unwrap(await api.POST("/parties", { body }));
     },
     onSuccess: (party) => navigate({ to: "/parties/$partyId", params: { partyId: party.id } }),
+    onError: (error) => setRefused(serverFieldErrors(error, PARTY_FIELD_OF)),
   });
 
   return (
@@ -139,7 +164,7 @@ export function NewPartyPage() {
             />
           )}
         </Field>
-        <Field label={t("parties.phone")}>
+        <Field label={t("parties.phone")} error={shown("phone")}>
           {(p) => (
             <input
               {...p}
@@ -151,7 +176,7 @@ export function NewPartyPage() {
             />
           )}
         </Field>
-        <Field label={t("parties.whatsapp")}>
+        <Field label={t("parties.whatsapp")} error={shown("whatsapp")}>
           {(p) => (
             <input
               {...p}
@@ -163,7 +188,7 @@ export function NewPartyPage() {
             />
           )}
         </Field>
-        <Field label={t("parties.email")}>
+        <Field label={t("parties.email")} error={shown("email")}>
           {(p) => (
             <input
               {...p}
@@ -181,7 +206,7 @@ export function NewPartyPage() {
         <legend className="mb-2 text-sm font-medium">
           {t("parties.billingAddress")} ({t("common.optional")})
         </legend>
-        <Field label={t("parties.line1")} className="sm:col-span-3">
+        <Field label={t("parties.line1")} className="sm:col-span-3" error={shown("line1")}>
           {(p) => (
             <input
               {...p}
@@ -191,7 +216,7 @@ export function NewPartyPage() {
             />
           )}
         </Field>
-        <Field label={t("parties.city")}>
+        <Field label={t("parties.city")} error={shown("city")}>
           {(p) => (
             <input
               {...p}
@@ -222,7 +247,13 @@ export function NewPartyPage() {
 
       {save.isError && (
         <p role="alert" className="text-sm text-destructive">
-          {t(`parties.errors.${errorCode(save.error)}`, { defaultValue: t("parties.errors.generic") })}
+          {Object.keys(refused).length > 0
+            ? t("parties.errors.checkFields", {
+                fields: Object.keys(refused)
+                  .map((k) => t(FIELD_LABEL[k as keyof PartyForm] ?? "parties.errors.generic"))
+                  .join(", "),
+              })
+            : t(`parties.errors.${errorCode(save.error)}`, { defaultValue: t("parties.errors.generic") })}
         </p>
       )}
       <div>
