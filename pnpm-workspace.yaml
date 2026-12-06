@@ -7,3 +7,7 @@ packages:
 allowBuilds:
   # Squirrel installer support; we build NSIS installers, so its script is not needed.
   electron-winstaller: false
+
+# Patched versions of packages that come in through other packages (advisories GHSA-9wx9-5pv9-3349 and its twin).
+overrides:
+  seroval: ">=1.6.11"

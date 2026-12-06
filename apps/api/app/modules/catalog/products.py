@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.core.ids import new_id
+from app.core.search import ESCAPE, contains
 from app.modules.catalog import setup, uom
 from app.modules.catalog.models import (
     Attribute,
@@ -310,8 +311,8 @@ async def list_products(
         .offset(offset)
     )
     if q:
-        pattern = f"%{q.strip()}%"
-        by_variant = select(Variant.product_id).where(Variant.sku.ilike(pattern))
+        pattern = contains(q)
+        by_variant = select(Variant.product_id).where(Variant.sku.ilike(pattern, escape=ESCAPE))
         by_barcode = (
             select(Variant.product_id)
             .join(Barcode, Barcode.variant_id == Variant.id)
@@ -319,9 +320,9 @@ async def list_products(
         )
         query = query.where(
             or_(
-                Product.sku.ilike(pattern),
-                Product.name_en.ilike(pattern),
-                Product.name_ar.ilike(pattern),
+                Product.sku.ilike(pattern, escape=ESCAPE),
+                Product.name_en.ilike(pattern, escape=ESCAPE),
+                Product.name_ar.ilike(pattern, escape=ESCAPE),
                 Product.id.in_(by_variant),
                 Product.id.in_(by_barcode),
             )

@@ -11,12 +11,14 @@ from fastapi.staticfiles import StaticFiles
 
 from app import __version__
 from app.core import backup, discovery, health, pairing
-from app.core.config import JobsBackend, Settings, get_settings
+from app.core.config import Environment, JobsBackend, Settings, get_settings
+from app.core.csp import API_POLICY, web_policy
 from app.core.db import create_engine, create_sessionmaker
 from app.core.errors import register_error_handlers
 from app.core.hardening import HardeningMiddleware
 from app.core.idempotency import IdempotencyMiddleware
 from app.core.jobs import Worker
+from app.core.ratelimit import RateLimitMiddleware
 from app.core.request_id import RequestIdMiddleware
 from app.core.storage import LocalStorage
 from app.modules.accounting import router as accounting_router
@@ -85,13 +87,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         await worker.stop()
         await engine.dispose()
 
+    docs_on = settings.environment is not Environment.PROD  # the API's map is not published on a live system
     app = FastAPI(
         title=f"{settings.product.name} API",
         version=__version__,
         lifespan=lifespan,
+        docs_url="/docs" if docs_on else None,
+        redoc_url="/redoc" if docs_on else None,
+        openapi_url="/openapi.json" if docs_on else None,
     )
     app.dependency_overrides[get_settings] = lambda: settings
-    # Last added runs first: hardening → request id → CORS → idempotency → routes.
+    # Last added runs first: rate limit → hardening → request id → CORS → idempotency → routes.
     app.add_middleware(IdempotencyMiddleware, settings=settings)
     app.add_middleware(
         CORSMiddleware,
@@ -103,7 +109,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         expose_headers=["X-Request-ID", "Idempotent-Replayed"],
     )
     app.add_middleware(RequestIdMiddleware)
-    app.add_middleware(HardeningMiddleware, max_body_bytes=settings.max_upload_bytes)
+    policy = web_policy(settings.web_dir) if settings.web_dir is not None else API_POLICY
+    app.add_middleware(HardeningMiddleware, max_body_bytes=settings.max_upload_bytes, csp=policy)
+    if settings.rate_limit_enabled:
+        # Outermost: a flood is refused before anything else spends time on it.
+        app.add_middleware(
+            RateLimitMiddleware,
+            per_minute=settings.rate_limit_per_minute,
+            auth_per_minute=settings.rate_limit_auth_per_minute,
+            auth_burst=settings.rate_limit_auth_burst,
+            max_in_flight=settings.max_in_flight_requests,
+            trust_proxy_headers=settings.trust_proxy_headers,
+        )
     register_error_handlers(app)
     app.include_router(health.router)
     app.include_router(identity_router.router)

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.core.money import currency_decimals
+from app.core.search import ESCAPE, contains
 from app.modules.accounting import periods
 from app.modules.people import gratuity
 from app.modules.people.models import Employee, EmployeeDocument
@@ -76,13 +77,13 @@ async def list_all(
     if status:
         stmt = stmt.where(Employee.status == status)
     if q:
-        like = f"%{q.strip()}%"
+        like = contains(q)
         stmt = stmt.where(
             or_(
-                Employee.code.ilike(like),
-                Employee.name_en.ilike(like),
-                Employee.name_ar.ilike(like),
-                Employee.job_title.ilike(like),
+                Employee.code.ilike(like, escape=ESCAPE),
+                Employee.name_en.ilike(like, escape=ESCAPE),
+                Employee.name_ar.ilike(like, escape=ESCAPE),
+                Employee.job_title.ilike(like, escape=ESCAPE),
             )
         )
     return list(await session.scalars(stmt))

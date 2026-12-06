@@ -36,6 +36,7 @@ def settings(tmp_path_factory: pytest.TempPathFactory) -> Settings:
         database_url=TEST_DATABASE_URL,
         files_dir=tmp_path_factory.mktemp("files"),
         worker_enabled=False,  # tests drive the worker with run_once()
+        rate_limit_enabled=False,  # a test sends far more than one person would; ratelimit has its own tests
     )
 
 

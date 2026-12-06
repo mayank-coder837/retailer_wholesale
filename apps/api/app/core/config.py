@@ -47,6 +47,23 @@ class Settings(BaseSettings):
     environment: Environment = Environment.DEV
     database_url: str = "postgresql+asyncpg://smartbiz:smartbiz@localhost:5440/smartbiz"
     database_connect_timeout_s: float = 3.0
+    # How many database connections this API may hold, and how long a request waits for one before the server
+    # answers "busy" (503). Fixed numbers, so a flood queues briefly and then says so instead of hanging.
+    database_pool_size: int = 10
+    database_max_overflow: int = 10
+    database_pool_timeout_s: float = 10.0
+    # A query running longer than this is stopped by the database, and a transaction left open and idle is
+    # closed, so one runaway request cannot hold the database for everyone.
+    database_statement_timeout_ms: int = 60_000
+    database_idle_in_transaction_timeout_ms: int = 120_000
+
+    # Rate limits per client address per minute (ratelimit.py), and how many requests run at once.
+    rate_limit_enabled: bool = True
+    rate_limit_per_minute: int = 1200
+    rate_limit_auth_per_minute: int = 15  # sustained: sign-in and sign-up per client address
+    rate_limit_auth_burst: int = 60  # an office signing in together at 8 a.m. still gets through
+    max_in_flight_requests: int = 150
+    trust_proxy_headers: bool = False  # only behind a proxy you run: it then supplies the client address
     jobs_backend: JobsBackend = JobsBackend.INPROCESS
     product_config_path: Path = DEFAULT_PRODUCT_CONFIG
     cors_origins: list[str] = ["http://localhost:5173"]

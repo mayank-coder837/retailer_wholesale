@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import audit
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.core.ids import new_id
+from app.core.search import ESCAPE, contains
 from app.modules.parties import credit
 from app.modules.parties.models import (
     CustomerGroup,
@@ -159,15 +160,15 @@ async def list_parties(
         roles.append(Party.is_supplier.is_(True))
     query = query.where(or_(*roles))
     if q:
-        pattern = f"%{q.strip()}%"
+        pattern = contains(q)
         query = query.where(
             or_(
-                Party.code.ilike(pattern),
-                Party.name_en.ilike(pattern),
-                Party.name_ar.ilike(pattern),
+                Party.code.ilike(pattern, escape=ESCAPE),
+                Party.name_en.ilike(pattern, escape=ESCAPE),
+                Party.name_ar.ilike(pattern, escape=ESCAPE),
                 Party.trn == q.strip(),
-                Party.phone.ilike(pattern),
-                Party.whatsapp.ilike(pattern),
+                Party.phone.ilike(pattern, escape=ESCAPE),
+                Party.whatsapp.ilike(pattern, escape=ESCAPE),
             )
         )
     if not include_archived:
