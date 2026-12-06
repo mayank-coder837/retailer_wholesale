@@ -20,6 +20,7 @@ const GROUPS: { key: string; reports: { key: string; to: string }[] }[] = [
     reports: [
       { key: "ageing", to: "/accounts/ageing" },
       { key: "statements", to: "/parties" },
+      { key: "statementSheet", to: "/statement-sheet" },
       { key: "cheques", to: "/accounts/cheques" },
     ],
   },

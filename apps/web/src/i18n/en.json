@@ -1558,6 +1558,10 @@
       "openOrders": {
         "title": "Orders still to receive",
         "what": "Purchase orders with goods not yet received."
+      },
+      "statementSheet": {
+        "title": "Statement sheet",
+        "what": "A customer's or supplier's account with the columns you choose, as an Excel sheet."
       }
     },
     "export": {
@@ -2063,6 +2067,9 @@
     },
     "setup": {
       "title": "Setup"
+    },
+    "statementSheet": {
+      "title": "Statement sheet"
     }
   },
   "soon": {
@@ -2906,6 +2913,65 @@
         "title": "This PC",
         "what": "Backups, network and updates of this computer."
       }
+    }
+  },
+  "sheet": {
+    "title": "Statement sheet",
+    "intro": "Pick a customer or supplier and what to show: the sheet below follows every choice, and the Excel file has exactly what you see.",
+    "choose": "What to show",
+    "who": "For",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "pick": "Choose…",
+    "show": "Show",
+    "viewStatement": "Every line",
+    "viewPending": "Only what is pending",
+    "includeSettled": "Also show bills already paid",
+    "from": "From",
+    "to": "To",
+    "allDates": "All dates",
+    "columnsTitle": "Columns",
+    "columns": {
+      "date": "Date",
+      "invoice": "Invoice no.",
+      "paid_for": "Paid for",
+      "type": "Type",
+      "narration": "Notes (how it was paid)",
+      "bill": "Bill",
+      "paid": "Paid",
+      "balance": "Balance",
+      "pending": "Pending",
+      "due": "Due date",
+      "days": "Days overdue"
+    },
+    "docTypes": {
+      "receipt": "Receipt",
+      "payment": "Payment",
+      "contra": "Transfer",
+      "credit_note": "Credit note / discount",
+      "debit_note": "Debit note / discount",
+      "sales_return": "Return",
+      "purchase_return": "Return",
+      "sales_invoice": "Invoice",
+      "purchase_bill": "Bill",
+      "journal": "Journal"
+    },
+    "choosePrompt": "Choose a customer or supplier to see the sheet.",
+    "preview": "Sheet",
+    "totalBalance": "Total Balance",
+    "opening": "OPENING",
+    "onAccount": "ON ACCOUNT",
+    "nothing": "Nothing to show for these choices.",
+    "asOf": "as of",
+    "excel": "Download Excel",
+    "csv": "CSV",
+    "print": "Print",
+    "fileLanguage": "File language",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have access to this."
     }
   }
 }

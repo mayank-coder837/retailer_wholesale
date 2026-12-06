@@ -2,7 +2,7 @@
 COMPOSE = docker compose -f infra/compose.yaml
 API = cd apps/api &&
 
-.PHONY: install up down migrate seed test test-api test-web test-desktop e2e lint gen-client dev-api dev-web dev-desktop
+.PHONY: install up down migrate seed seed-statements test test-api test-web test-desktop e2e lint gen-client dev-api dev-web dev-desktop
 
 install:
 	$(API) uv sync
@@ -19,6 +19,9 @@ migrate:
 
 seed:
 	$(API) uv run python -m app.scripts.seed
+
+seed-statements: # sample customers and suppliers for the party statement sheet (run make seed first)
+	$(API) uv run python -m app.scripts.seed_statements
 
 test: test-api test-web test-desktop
 
