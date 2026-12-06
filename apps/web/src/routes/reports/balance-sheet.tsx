@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import { Field, inputClass } from "@/components/field";
 import { todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBalanceSheet } from "@/routes/reports/queries";
+import { ExportBar } from "@/routes/reports/export-bar";
 import { ReportsNav, ResultRow, SectionRows } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Reports → balance sheet (M1.11b): what the business owns and owes on a date, and the owners' share. */
 export function BalanceSheetPage() {
@@ -17,23 +19,20 @@ export function BalanceSheetPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("reports.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("reports.title")}
+      </h1>
       <ReportsNav />
       <Field label={t("reports.asOf")} className="w-56">
         {(p) => (
-          <input
-            {...p}
-            type="date"
-            className={inputClass}
-            value={asOf}
-            onChange={(e) => setAsOf(e.target.value)}
-          />
+          <DateInput {...p} className={inputClass} value={asOf} onChange={(e) => setAsOf(e.target.value)} />
         )}
       </Field>
+      {asOf && current && <ExportBar report="balance-sheet" businessId={current.id} to={asOf} />}
       {bs.isPending && asOf && <p>{t("common.loading")}</p>}
       {bs.isError && (
         <p role="alert" className="text-destructive">
-          {t(`reports.errors.${errorCode(bs.error)}`, { defaultValue: t("reports.errors.generic") })}
+          {problemText(t, "reports.errors", bs.error, "reports.errors.generic")}
         </p>
       )}
       {bs.data && (

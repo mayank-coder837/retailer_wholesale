@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { inputClass } from "@/components/field";
 import { money, useBranches } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { InventoryNav } from "@/routes/inventory/inventory-nav";
 import {
   qty,
@@ -19,6 +18,7 @@ import {
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
 import { cn } from "@/lib/utils";
+import { problemText } from "@/lib/problem";
 
 /** Quantity and value per item, warehouse and batch, each linking to the item's stock ledger. */
 export function BalanceTable({ rows, warehouses }: { rows: Balance[]; warehouses: Warehouse[] | undefined }) {
@@ -86,12 +86,14 @@ export function StockPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("inventory.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("inventory.title")}
+      </h1>
       <InventoryNav />
       {valuation.data && (
         <section
           aria-label={t("inventory.valuation.title")}
-          className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border p-3 text-sm"
+          className="flex flex-wrap items-center gap-x-6 gap-y-1 rounded-lg border p-3 text-sm bg-card"
         >
           <span>
             {t("inventory.valuation.stock")}{" "}
@@ -140,9 +142,7 @@ export function StockPage() {
       {balances.isPending && <p>{t("common.loading")}</p>}
       {balances.isError && (
         <p role="alert" className="text-destructive">
-          {t(`inventory.errors.${errorCode(balances.error)}`, {
-            defaultValue: t("inventory.errors.generic"),
-          })}
+          {problemText(t, "inventory.errors", balances.error, "inventory.errors.generic")}
         </p>
       )}
       {balances.data?.length === 0 && (
@@ -167,15 +167,15 @@ export function NegativeStockPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("inventory.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("inventory.title")}
+      </h1>
       <InventoryNav />
       <p className="text-sm text-muted-foreground">{t("inventory.negative.hint")}</p>
       {negative.isPending && <p>{t("common.loading")}</p>}
       {negative.isError && (
         <p role="alert" className="text-destructive">
-          {t(`inventory.errors.${errorCode(negative.error)}`, {
-            defaultValue: t("inventory.errors.generic"),
-          })}
+          {problemText(t, "inventory.errors", negative.error, "inventory.errors.generic")}
         </p>
       )}
       {negative.data?.length === 0 && <p className="text-muted-foreground">{t("inventory.negative.none")}</p>}

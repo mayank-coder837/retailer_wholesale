@@ -7,6 +7,7 @@ import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { money } from "@/routes/accounts/queries";
 import { PRESETS, type Period, type Preset, type StatementRow } from "@/routes/reports/queries";
+import { DateInput } from "@/components/date-input";
 
 /** The Reports area's own menu: the list of every report, then the statements built here. */
 export function ReportsNav() {
@@ -63,9 +64,8 @@ export function PeriodPicker({
         <>
           <Field label={t("reports.from")} className="w-44">
             {(p) => (
-              <input
+              <DateInput
                 {...p}
-                type="date"
                 className={inputClass}
                 value={custom.from}
                 onChange={(e) => onCustom({ ...custom, from: e.target.value })}
@@ -74,9 +74,8 @@ export function PeriodPicker({
           </Field>
           <Field label={t("reports.to")} className="w-44">
             {(p) => (
-              <input
+              <DateInput
                 {...p}
-                type="date"
                 className={inputClass}
                 value={custom.to}
                 onChange={(e) => onCustom({ ...custom, to: e.target.value })}

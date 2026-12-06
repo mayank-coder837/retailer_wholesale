@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useParties } from "@/routes/parties/queries";
 import {
   SALES_DOC_TYPES,
@@ -13,6 +12,7 @@ import {
   type SalesDocType,
 } from "@/routes/sales/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const STATUSES: (SalesDocSummary["status"] | null)[] = [null, "draft", "posted", "cancelled", "reversed"];
 /** A return always starts from the invoice it returns, so it has no button here. */
@@ -49,7 +49,9 @@ export function SalesPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("sales.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("sales.title")}
+      </h1>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("sales.new")}>
         {STARTABLE.map((kind) => (
           <Button key={kind} asChild variant="outline">
@@ -91,7 +93,7 @@ export function SalesPage() {
       {docs.isPending && <p>{t("common.loading")}</p>}
       {docs.isError && (
         <p role="alert" className="text-destructive">
-          {t(`sales.errors.${errorCode(docs.error)}`, { defaultValue: t("sales.errors.generic") })}
+          {problemText(t, "sales.errors", docs.error, "sales.errors.generic")}
         </p>
       )}
       {docs.data?.length === 0 && <p className="text-muted-foreground">{t("sales.none")}</p>}

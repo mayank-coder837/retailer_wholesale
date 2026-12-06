@@ -104,6 +104,6 @@ test("a new trader onboards in Arabic, right to left", async ({ page }) => {
   await completeWizard(page, AR, "سالم", /البقالة والسلع الاستهلاكية/);
 
   await expect(page.getByRole("heading", { name: AR.welcome("سالم") })).toBeVisible();
-  await expect(page.getByRole("link", { name: "لوحة التحكم" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "كل الميزات" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
 });

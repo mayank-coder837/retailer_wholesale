@@ -3,11 +3,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { money, useBranches } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { InventoryNav } from "@/routes/inventory/inventory-nav";
 import { qty, useBalances, useItemLedger, useWarehouses, warehouseName } from "@/routes/inventory/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
+import { problemText } from "@/lib/problem";
 
 /** Inventory → one item's stock ledger (M1.6): every move with the running quantity and value. */
 export function ItemLedgerPage() {
@@ -22,7 +22,7 @@ export function ItemLedgerPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
         {item ? (
           <>
             <CodeTag>{item.sku}</CodeTag>
@@ -49,7 +49,7 @@ export function ItemLedgerPage() {
       {ledger.isPending && <p>{t("common.loading")}</p>}
       {ledger.isError && (
         <p role="alert" className="text-destructive">
-          {t(`inventory.errors.${errorCode(ledger.error)}`, { defaultValue: t("inventory.errors.generic") })}
+          {problemText(t, "inventory.errors", ledger.error, "inventory.errors.generic")}
         </p>
       )}
       {ledger.data && (

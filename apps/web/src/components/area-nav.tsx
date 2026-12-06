@@ -13,14 +13,17 @@ export type AreaLink = {
 export function AreaNav({ label, links }: { label: string; links: AreaLink[] }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-1 border-b pb-2 text-sm">
+    <nav aria-label={label} className="flex flex-wrap gap-1.5 text-sm">
       {links.map((l) => {
         const current = l.matches(path);
         return (
           <Link
             key={l.to}
             to={l.to}
-            className={cn("rounded-md px-3 py-1.5 hover:bg-muted", current && "bg-secondary font-semibold")}
+            className={cn(
+              "rounded-full px-4 py-1.5 font-medium hover:bg-muted",
+              current && "bg-primary text-primary-foreground hover:bg-primary",
+            )}
             aria-current={current ? "page" : undefined}
           >
             {l.label}

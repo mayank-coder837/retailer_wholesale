@@ -7,9 +7,9 @@ import type { components } from "@smartbiz/api-client";
 import { Button } from "@/components/ui/button";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useAgeing } from "@/routes/sales/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 type Buckets = components["schemas"]["AgeingBuckets"];
 const COLUMNS = [
@@ -34,7 +34,9 @@ export function AgeingPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       <div role="group" aria-label={t("ageing.side")} className="flex flex-wrap gap-1">
         {(["receivables", "payables"] as const).map((s) => (
@@ -51,7 +53,7 @@ export function AgeingPage() {
       {ageing.isPending && <p>{t("common.loading")}</p>}
       {ageing.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(ageing.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", ageing.error, "accounts.errors.generic")}
         </p>
       )}
       {ageing.data && (

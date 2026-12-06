@@ -12,6 +12,8 @@ import { usePdc, type Pdc } from "@/routes/accounts/pdc-queries";
 import { money, todayIso, useAccounts } from "@/routes/accounts/queries";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
 import { AMOUNT } from "@/routes/parties/queries";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 type Action = "deposit" | "clear" | "bounce" | "return" | "cancel";
 
@@ -32,12 +34,14 @@ export function PdcPage() {
 
   return (
     <div className="flex max-w-4xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       {pdc.isPending && <p>{t("common.loading")}</p>}
       {pdc.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(pdc.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", pdc.error, "accounts.errors.generic")}
         </p>
       )}
       {pdc.data && (
@@ -226,7 +230,7 @@ function Actions({ p }: { p: Pdc }) {
         </div>
       ) : (
         <form
-          className="flex flex-col gap-3 rounded-lg border p-4"
+          className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
           aria-label={t(`pdc.do.${mode}`)}
           onSubmit={(e) => {
             e.preventDefault();
@@ -239,9 +243,8 @@ function Actions({ p }: { p: Pdc }) {
             {dated && (
               <Field label={t(`pdc.dates.${mode}`)}>
                 {(f) => (
-                  <input
+                  <DateInput
                     {...f}
-                    type="date"
                     className={inputClass}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}

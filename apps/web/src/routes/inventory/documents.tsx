@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { InventoryNav } from "@/routes/inventory/inventory-nav";
 import {
   STOCK_DOC_TYPES,
@@ -13,6 +12,7 @@ import {
   type StockDocType,
 } from "@/routes/inventory/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const STATUSES: (StockDocSummary["status"] | null)[] = [null, "draft", "posted"];
 
@@ -26,7 +26,9 @@ export function StockDocumentsPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("inventory.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("inventory.title")}
+      </h1>
       <InventoryNav />
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("inventory.documents.new")}>
         {STOCK_DOC_TYPES.map((kind) => (
@@ -67,7 +69,7 @@ export function StockDocumentsPage() {
       {docs.isPending && <p>{t("common.loading")}</p>}
       {docs.isError && (
         <p role="alert" className="text-destructive">
-          {t(`inventory.errors.${errorCode(docs.error)}`, { defaultValue: t("inventory.errors.generic") })}
+          {problemText(t, "inventory.errors", docs.error, "inventory.errors.generic")}
         </p>
       )}
       {docs.data?.length === 0 && <p className="text-muted-foreground">{t("inventory.documents.none")}</p>}

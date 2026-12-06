@@ -286,9 +286,20 @@ class JournalLine(TenantScoped, Base):
         ),
         _business_fk("account_id", "account"),
         _tenant_fk("party_id", "party"),
+        ForeignKeyConstraint(
+            ["tenant_id", "business_id", "cost_centre_id"],
+            ["cost_centre.tenant_id", "cost_centre.business_id", "cost_centre.id"],
+            name="fk_journal_line_cost_centre",
+        ),
         CheckConstraint("debit >= 0 AND credit >= 0", name="not_negative"),
         CheckConstraint("(debit > 0) <> (credit > 0)", name="one_side"),
         Index("ix_journal_line_account", "account_id", "entry_date"),
+        Index(
+            "ix_journal_line_cost_centre",
+            "cost_centre_id",
+            "entry_date",
+            postgresql_where=text("cost_centre_id IS NOT NULL"),
+        ),
         Index(
             "ix_journal_line_party", "party_id", "entry_date", postgresql_where=text("party_id IS NOT NULL")
         ),
@@ -300,6 +311,7 @@ class JournalLine(TenantScoped, Base):
     line_no: Mapped[int] = mapped_column(Integer)
     account_id: Mapped[uuid.UUID]
     party_id: Mapped[uuid.UUID | None]
+    cost_centre_id: Mapped[uuid.UUID | None]  # copied from the document that posted the line
     debit: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default=text("0"))
     credit: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default=text("0"))
     description: Mapped[str | None] = mapped_column(String(500))

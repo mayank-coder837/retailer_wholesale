@@ -164,8 +164,9 @@ async def test_signup_seeds_six_roles_and_makes_the_user_owner(client: AsyncClie
         "warehouse",
         "accountant",
         "cashier",
+        "auditor",
     ], "default roles come first, in seed order"
-    assert len(shop.roles) == 6
+    assert len(shop.roles) == 7
     assert [(a["role_name_en"], a["business_id"]) for a in members[0]["assignments"]] == [("Owner", None)]
 
 
@@ -335,3 +336,10 @@ async def test_suspended_member_is_refused(client: AsyncClient, owner_engine: As
 
     assert response.status_code == 403
     assert response.json()["code"] == "membership_inactive"
+
+
+def test_default_role_names_are_readable_arabic() -> None:
+    """The seed once held double-encoded Arabic (migration 0032 repairs tenants made before the fix)."""
+    for role in default_roles():
+        assert not role.name_ar.startswith(("Ø", "Ù")), role.system_key
+        assert any("؀" <= ch <= "ۿ" for ch in role.name_ar), role.system_key

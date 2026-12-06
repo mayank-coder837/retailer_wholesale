@@ -15,7 +15,6 @@ import {
   type ProductDraft,
 } from "@/routes/catalog/product-form";
 import {
-  errorCode,
   unwrap,
   useAttributes,
   useBrands,
@@ -24,6 +23,7 @@ import {
   useUnits,
   type CustomField,
 } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 /** Inventory → New product (M1.2): units with exact factors, variants from attribute values, custom fields. */
 export function NewProductPage() {
@@ -63,10 +63,12 @@ export function NewProductPage() {
         create.mutate();
       }}
     >
-      <h1 className="text-2xl font-bold leading-9">{t("catalog.newProduct")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("catalog.newProduct")}
+      </h1>
       {create.isError && (
         <p role="alert" className="text-destructive">
-          {t(`catalog.errors.${errorCode(create.error)}`, { defaultValue: t("catalog.errors.generic") })}
+          {problemText(t, "catalog.errors", create.error, "catalog.errors.generic")}
         </p>
       )}
 
@@ -181,7 +183,10 @@ export function NewProductPage() {
         </Field>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-lg border p-4" aria-label={t("catalog.unitsTitle")}>
+      <section
+        className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
+        aria-label={t("catalog.unitsTitle")}
+      >
         <h2 className="font-semibold">{t("catalog.unitsTitle")}</h2>
         <Field label={t("catalog.baseUnit")} hint={t("catalog.baseUnitHint")}>
           {(p) => (
@@ -287,7 +292,7 @@ export function NewProductPage() {
 
       {(attributes.data ?? []).length > 0 && (
         <section
-          className="flex flex-col gap-3 rounded-lg border p-4"
+          className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
           aria-label={t("catalog.variantsTitle")}
         >
           <h2 className="font-semibold">{t("catalog.variantsTitle")}</h2>
@@ -333,7 +338,7 @@ export function NewProductPage() {
 
       {(fields.data ?? []).length > 0 && (
         <section
-          className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2"
+          className="grid gap-4 rounded-lg border p-4 sm:grid-cols-2 bg-card"
           aria-label={t("catalog.customFields")}
         >
           <h2 className="font-semibold sm:col-span-2">{t("catalog.customFields")}</h2>

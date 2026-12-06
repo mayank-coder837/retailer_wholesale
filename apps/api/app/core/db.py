@@ -14,14 +14,30 @@ from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import Settings
+from app.core.keyring import current_tenant
 
 
 def create_engine(settings: Settings, *, as_app_role: bool = True) -> AsyncEngine:
     engine = create_async_engine(
         settings.database_url,
         pool_pre_ping=True,
+        pool_size=settings.database_pool_size,
+        max_overflow=settings.database_max_overflow,
+        pool_timeout=settings.database_pool_timeout_s,
         connect_args={"timeout": settings.database_connect_timeout_s},
     )
+    statement_ms = int(settings.database_statement_timeout_ms)
+    idle_ms = int(settings.database_idle_in_transaction_timeout_ms)
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _limits(dbapi_connection: Any, _record: Any) -> None:
+        # Plain SETs on the connection (not startup parameters, which a connection pooler may refuse).
+        dbapi_connection.run_async(
+            lambda conn: conn.execute(
+                f"SET statement_timeout = {statement_ms}; SET idle_in_transaction_session_timeout = {idle_ms}"
+            )
+        )
+
     if as_app_role:
         role = settings.app_db_role  # validated as a plain identifier by Settings
 
@@ -47,6 +63,7 @@ async def apply_context(
     node_id: uuid.UUID | None = None,
 ) -> None:
     """Scopes the current transaction to one tenant. Must be called inside a transaction."""
+    current_tenant.set(tenant_id)  # the business whose data key protects what this request reads and writes
     await session.execute(
         text(
             "SELECT set_config('app.tenant_id', :tenant, true), "

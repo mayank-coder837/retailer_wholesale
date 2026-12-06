@@ -4,22 +4,22 @@
     {
       "system_key": "owner",
       "name_en": "Owner",
-      "name_ar": "Ø§Ù„Ù…Ø§Ù„Ùƒ",
+      "name_ar": "المالك",
       "description": "Full access, including users, roles and settings.",
       "include": ["*"]
     },
     {
       "system_key": "manager",
       "name_en": "Manager",
-      "name_ar": "Ø§Ù„Ù…Ø¯ÙŠØ±",
+      "name_ar": "المدير",
       "description": "Runs the business day to day; cannot change roles, delete users, change account settings or post into locked periods.",
       "include": ["*"],
-      "exclude": ["role.create", "role.edit", "role.delete", "membership.delete", "tenant.edit", "period.override_lock"]
+      "exclude": ["role.create", "role.edit", "role.delete", "membership.delete", "tenant.edit", "period.override_lock", "sync.view", "sync.post"]
     },
     {
       "system_key": "salesperson",
       "name_en": "Salesperson",
-      "name_ar": "Ù…Ù†Ø¯ÙˆØ¨ Ù…Ø¨ÙŠØ¹Ø§Øª",
+      "name_ar": "مندوب مبيعات",
       "description": "Quotes, orders and invoices for customers; sees stock and prices; no vouchers.",
       "include": [
         "business.view", "branch.view", "warehouse.view",
@@ -37,7 +37,7 @@
     {
       "system_key": "warehouse",
       "name_en": "Warehouse",
-      "name_ar": "Ø£Ù…ÙŠÙ† Ø§Ù„Ù…Ø³ØªÙˆØ¯Ø¹",
+      "name_ar": "أمين المستودع",
       "description": "Receives and delivers goods, counts and moves stock.",
       "include": [
         "business.view", "branch.view", "warehouse.view", "unit.view", "product.view",
@@ -53,20 +53,21 @@
     {
       "system_key": "accountant",
       "name_en": "Accountant",
-      "name_ar": "Ø§Ù„Ù…Ø­Ø§Ø³Ø¨",
+      "name_ar": "المحاسب",
       "description": "Vouchers, cheques, invoices and bills, periods and reports.",
       "include": [
         "business.view", "branch.view", "warehouse.view", "unit.view", "product.view", "price_list.view", "promotion.view",
         "customer.*", "supplier.*", "account.*",
         "receipt.*", "payment.*", "contra.*", "journal.*", "expense.*", "credit_note.*", "debit_note.*",
         "sales_invoice.*", "proforma_invoice.*", "sales_return.*", "purchase_bill.*", "purchase_return.*",
-        "pdc.*", "fiscal_period.*", "report.*", "import.*", "opening_stock.*", "period.override_lock", "credit.limit", "audit.view"
+        "pdc.*", "fiscal_period.*", "report.*", "import.*", "opening_stock.*", "ai_assistant.*", "period.override_lock", "credit.limit", "audit.view",
+        "employee.*", "payroll.*"
       ]
     },
     {
       "system_key": "cashier",
       "name_en": "Cashier",
-      "name_ar": "Ø£Ù…ÙŠÙ† Ø§Ù„ØµÙ†Ø¯ÙˆÙ‚",
+      "name_ar": "أمين الصندوق",
       "description": "Counter sales and cash received.",
       "include": [
         "business.view", "branch.view", "warehouse.view",
@@ -76,6 +77,14 @@
         "receipt.view", "receipt.create", "receipt.post",
         "pdc.view", "pdc.create"
       ]
+    },
+    {
+      "system_key": "auditor",
+      "name_en": "Accountant (view only)",
+      "name_ar": "محاسب (عرض فقط)",
+      "description": "An outside accountant or auditor: sees and exports everything of the books, changes nothing.",
+      "include": ["*.view", "*.export"],
+      "exclude": ["role.view", "membership.view", "sync.view", "backup.view"]
     }
   ]
 }

@@ -12,6 +12,7 @@ const GROUPS: { key: string; reports: { key: string; to: string }[] }[] = [
       { key: "balanceSheet", to: "/reports/balance-sheet" },
       { key: "trialBalance", to: "/accounts/trial-balance" },
       { key: "dayBook", to: "/reports/day-book" },
+      { key: "openingCheck", to: "/settings/import/reconciliation" },
     ],
   },
   {
@@ -19,6 +20,7 @@ const GROUPS: { key: string; reports: { key: string; to: string }[] }[] = [
     reports: [
       { key: "ageing", to: "/accounts/ageing" },
       { key: "statements", to: "/parties" },
+      { key: "statementSheet", to: "/statement-sheet" },
       { key: "cheques", to: "/accounts/cheques" },
     ],
   },
@@ -29,6 +31,21 @@ const GROUPS: { key: string; reports: { key: string; to: string }[] }[] = [
       { key: "negativeStock", to: "/inventory/negative" },
     ],
   },
+  {
+    key: "sales",
+    reports: [
+      { key: "salesRegister", to: "/reports/sales-register" },
+      { key: "salesSummary", to: "/reports/sales-summary" },
+    ],
+  },
+  {
+    key: "purchases",
+    reports: [
+      { key: "purchaseRegister", to: "/reports/purchase-register" },
+      { key: "purchaseSummary", to: "/reports/purchase-summary" },
+      { key: "openOrders", to: "/reports/open-purchase-orders" },
+    ],
+  },
   { key: "vat", reports: [{ key: "vatReturn", to: "/accounts/vat-return" }] },
 ];
 
@@ -37,7 +54,9 @@ export function ReportsPage() {
   const { t } = useTranslation();
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("reports.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("reports.title")}
+      </h1>
       <ReportsNav />
       <div className="grid gap-8 sm:grid-cols-2">
         {GROUPS.map((g) => (

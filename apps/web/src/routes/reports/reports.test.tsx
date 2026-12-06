@@ -241,7 +241,9 @@ describe("Reports screens", () => {
     render(<App api={api} />);
     expect(await screen.findByText("صافي الربح")).toBeInTheDocument();
     expect(screen.getByText("مجمل الربح")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "الميزانية العمومية" })).toBeInTheDocument();
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: "الميزانية العمومية" }),
+    ).toBeInTheDocument();
   });
 });
 

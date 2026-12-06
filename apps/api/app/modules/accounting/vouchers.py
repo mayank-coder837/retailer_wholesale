@@ -50,6 +50,7 @@ from app.modules.accounting.schemas import (
     VoucherOut,
     VoucherSummary,
 )
+from app.modules.approvals import service as approvals
 from app.modules.documents.models import Document, DocumentStatus
 from app.modules.parties import service as parties
 from app.modules.platform import settings as settings_service
@@ -492,6 +493,7 @@ async def post(
     reuse_number: int | None = None,
 ) -> Document:
     doc = await _locked_draft(session, doc_id)
+    await approvals.require_approved(session, doc, user_id)
     data = await _stored_input(session, doc)
     checked = await _check(session, data)
     business, kind = checked.business, data.doc_type

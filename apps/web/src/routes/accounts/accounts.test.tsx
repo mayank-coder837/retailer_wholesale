@@ -332,6 +332,40 @@ describe("Accounts screens", () => {
     expect(override?.body).toEqual({ override_lock_reason: "late bank slip" });
   });
 
+  it("tags a draft voucher with a cost centre, and offers none to a business without any", async () => {
+    window.location.hash = "#/accounts/vouchers/d1";
+    const draft = { ...POSTED, id: "d1", status: "draft", number: null, journal: [] };
+    const { api, calls } = booksApi({
+      "GET /vouchers/d1": { status: 200, body: draft },
+      "GET /cost-centres": {
+        status: 200,
+        body: [
+          {
+            id: "cc1",
+            business_id: "b1",
+            code: "SHOP1",
+            name_en: "Deira shop",
+            name_ar: "محل",
+            archived_at: null,
+          },
+        ],
+      },
+      "GET /documents/d1/cost-centre": { status: 200, body: { cost_centre_id: null } },
+      "PUT /documents/d1/cost-centre": { status: 204, body: null },
+    });
+    const user = userEvent.setup();
+    render(<App api={api} />);
+
+    const tag = await screen.findByLabelText("Cost centre of this document");
+    await within(tag).findByRole("option", { name: "SHOP1 · Deira shop" });
+    await user.selectOptions(tag, "cc1");
+    await waitFor(() =>
+      expect(calls.find((c) => c.method === "PUT" && c.path === "/documents/d1/cost-centre")?.body).toEqual({
+        cost_centre_id: "cc1",
+      }),
+    );
+  });
+
   it("locks a month", async () => {
     window.location.hash = "#/accounts/periods";
     const period = {

@@ -34,8 +34,10 @@ contextBridge.exposeInMainWorld("smartbiz", {
           setLan: (enabled) => ipcRenderer.invoke("smartbiz:runtime:lan", enabled),
           openPairing: () => ipcRenderer.invoke("smartbiz:runtime:pairing-open"),
           closePairing: () => ipcRenderer.invoke("smartbiz:runtime:pairing-close"),
-          /** @param {string} name */
-          restore: (name) => ipcRenderer.invoke("smartbiz:runtime:restore", name),
+          /** @param {string} name @param {string} [recoveryKey] only for a sealed backup this PC cannot open itself */
+          restore: (name, recoveryKey) => ipcRenderer.invoke("smartbiz:runtime:restore", name, recoveryKey),
+          /** Turns data protection on, or shows the recovery key again (admin). */
+          protect: () => ipcRenderer.invoke("smartbiz:runtime:protect"),
           /** Asks for a folder (USB drive, NAS) and copies every new backup there too. */
           chooseBackupCopy: () => ipcRenderer.invoke("smartbiz:runtime:backup-copy", true),
           stopBackupCopy: () => ipcRenderer.invoke("smartbiz:runtime:backup-copy", false),

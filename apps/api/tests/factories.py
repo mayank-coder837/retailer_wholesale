@@ -8,7 +8,7 @@ tenant context; every tenant table must have an entry (tests/test_tenant_isolati
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -17,9 +17,11 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import jobs, numbering
+from app.core.escrow_models import KeyEscrow, KeyRecoveryRequest
 from app.core.ids import new_id
 from app.core.platform_models import Attachment, AuditLog, IdempotencyKey, IndustryPackApplication, Setting
 from app.core.security import hash_password
+from app.core.sync import SyncConflict, SyncState
 from app.modules.accounting import accounts as accounting_accounts
 from app.modules.accounting import periods as accounting_periods
 from app.modules.accounting import vouchers
@@ -38,6 +40,9 @@ from app.modules.accounting.models import (
 from app.modules.accounting.models import Role as LedgerRole
 from app.modules.accounting.posting import VoucherType
 from app.modules.accounting.schemas import AccountIn, AllocationIn, VoucherIn, VoucherLineIn
+from app.modules.ai.models import AiAction
+from app.modules.approvals.models import ApprovalRequest, ApprovalRule
+from app.modules.banking.models import BankStatement, BankStatementLine
 from app.modules.catalog import products as catalog_products
 from app.modules.catalog import service as catalog
 from app.modules.catalog import setup as catalog_setup
@@ -62,7 +67,10 @@ from app.modules.catalog.schemas import (
     UnitIn,
     VariantChoice,
 )
-from app.modules.documents.models import DocumentLine, LineDirection
+from app.modules.costcentres.models import CostCentre
+from app.modules.counting.models import ReorderLevel, StockCount, StockCountLine
+from app.modules.documents.models import Document, DocumentLine, LineDirection
+from app.modules.einvoice.models import EInvoiceSubmission
 from app.modules.identity.models import Membership, Role, RoleAssignment, RolePermission, UserAccount
 from app.modules.imports.models import ImportBatch
 from app.modules.inventory import documents as stock_documents
@@ -81,12 +89,21 @@ from app.modules.parties.schemas import (
 from app.modules.pdc import service as pdc_service
 from app.modules.pdc.models import PdcDirection, PdcIntendedBill
 from app.modules.pdc.schemas import IntendedBillIn, PdcIn
+from app.modules.people.models import (
+    Employee,
+    EmployeeDocument,
+    PayrollLine,
+    PayrollRun,
+    PayrollSetting,
+)
+from app.modules.pos.models import PosRegister, PosReturn, PosSale, PosShift
 from app.modules.pricing import service as pricing
 from app.modules.pricing.engine import PromotionKind
 from app.modules.pricing.models import PriceListItem, PromotionScope
 from app.modules.pricing.schemas import PriceListIn, PriceListItemIn, PromotionIn
+from app.modules.reminders.models import Reminder, ReminderPolicy
 from app.modules.tenancy import service as tenancy
-from app.modules.tenancy.models import Emirate, Node, NodeKind
+from app.modules.tenancy.models import Emirate, Node, NodeKind, Warehouse
 from app.modules.tenancy.schemas import BranchIn, BusinessIn, WarehouseIn
 
 PASSWORD = "correct horse battery"
@@ -693,6 +710,387 @@ async def _pdc_intended_bill(session: AsyncSession, seed: TenantSeed) -> Any:
     return await session.scalar(select(PdcIntendedBill.id).where(PdcIntendedBill.pdc_id == pdc.id))
 
 
+async def _ai_action(session: AsyncSession, seed: TenantSeed) -> Any:
+    action = AiAction(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        user_id=new_id(),
+        trace_id=new_id(),
+        tool="find_party",
+        risk="read",
+        status="done",
+        args={"name": "x"},
+    )
+    session.add(action)
+    await session.flush()
+    return action.id
+
+
+async def _sync_state(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = SyncState(id=new_id(), tenant_id=seed.tenant_id, node_id=new_id())
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _sync_conflict(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = SyncConflict(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        table_name="party",
+        row_id=new_id(),
+        field="phone",
+        kept_value="1",
+        lost_value="2",
+        reason="later_edit",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _bank_account(session: AsyncSession, seed: TenantSeed) -> uuid.UUID:
+    for account in (await accounting_accounts.accounts_by_id(session, seed.business_id)).values():
+        if account.account_type == AccountType.BANK.value:
+            return account.id
+    raise AssertionError("the default chart has a bank account")
+
+
+async def _bank_statement(session: AsyncSession, seed: TenantSeed) -> Any:
+    statement = BankStatement(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        account_id=await _bank_account(session, seed),
+        filename="statement.csv",
+        date_from=date(2026, 11, 1),
+        date_to=date(2026, 11, 30),
+    )
+    session.add(statement)
+    await session.flush()
+    return statement.id
+
+
+async def _bank_statement_line(session: AsyncSession, seed: TenantSeed) -> Any:
+    statement_id = await _bank_statement(session, seed)
+    line = BankStatementLine(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        statement_id=statement_id,
+        business_id=seed.business_id,
+        account_id=await _bank_account(session, seed),
+        line_no=1,
+        line_date=date(2026, 11, 2),
+        amount=Decimal("100.0000"),
+    )
+    session.add(line)
+    await session.flush()
+    return line.id
+
+
+async def _approval_rule(session: AsyncSession, seed: TenantSeed) -> Any:
+    rule = ApprovalRule(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        doc_type="journal",
+        threshold=Decimal("1000.0000"),
+    )
+    session.add(rule)
+    await session.flush()
+    return rule.id
+
+
+async def _approval_request(session: AsyncSession, seed: TenantSeed) -> Any:
+    document_id = await _draft_with_allocation(session, seed)
+    doc = await session.get(Document, document_id)
+    assert doc is not None
+    request = ApprovalRequest(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        document_id=doc.id,
+        doc_type=doc.doc_type,
+        requested_by=seed.user_id,
+        doc_total=doc.total,
+        doc_updated_at=doc.updated_at,
+    )
+    session.add(request)
+    await session.flush()
+    return request.id
+
+
+async def _any_warehouse(session: AsyncSession, seed: TenantSeed) -> tuple[uuid.UUID, uuid.UUID]:
+    warehouse = (
+        await session.scalars(select(Warehouse).where(Warehouse.business_id == seed.business_id))
+    ).first()
+    assert warehouse is not None
+    return warehouse.branch_id, warehouse.id
+
+
+async def _stock_count(session: AsyncSession, seed: TenantSeed) -> Any:
+    branch_id, warehouse_id = await _any_warehouse(session, seed)
+    count = StockCount(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        branch_id=branch_id,
+        warehouse_id=warehouse_id,
+        count_date=date(2026, 11, 30),
+    )
+    session.add(count)
+    await session.flush()
+    return count.id
+
+
+async def _stock_count_line(session: AsyncSession, seed: TenantSeed) -> Any:
+    count_id = await _stock_count(session, seed)
+    variant_id = await _variant(session, seed)
+    line = StockCountLine(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        count_id=count_id,
+        variant_id=variant_id,
+        system_qty=Decimal("5.000000"),
+    )
+    session.add(line)
+    await session.flush()
+    return line.id
+
+
+async def _reorder_level(session: AsyncSession, seed: TenantSeed) -> Any:
+    level = ReorderLevel(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        variant_id=await _variant(session, seed),
+        min_qty=Decimal("5.000000"),
+    )
+    session.add(level)
+    await session.flush()
+    return level.id
+
+
+async def _einvoice_submission(session: AsyncSession, seed: TenantSeed) -> Any:
+    document_id = await _draft_with_allocation(session, seed)
+    row = EInvoiceSubmission(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        document_id=document_id,
+        number="INV-1",
+        xml="<Invoice/>",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _reminder_policy(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = ReminderPolicy(id=new_id(), tenant_id=seed.tenant_id, business_id=seed.business_id)
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _reminder(session: AsyncSession, seed: TenantSeed) -> Any:
+    party = await _new_party(session, seed)
+    row = Reminder(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        party_id=party.id,
+        channel="whatsapp",
+        language="en",
+        body="Dear customer",
+        overdue_total=Decimal("10.0000"),
+        status="sent",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _cost_centre(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = CostCentre(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        code="MAIN",
+        name_en="Main shop",
+        name_ar="المتجر",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _employee(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = Employee(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        code="E1",
+        name_en="Rashid Khan",
+        name_ar="راشد خان",
+        join_date=date(2025, 1, 1),
+        basic_salary=Decimal("3000.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _employee_document(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = EmployeeDocument(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        employee_id=await _employee(session, seed),
+        doc_type="passport",
+        number="P1",
+        expiry_date=date(2030, 1, 1),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _key_escrow(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = KeyEscrow(id=new_id(), tenant_id=seed.tenant_id, wrapped_key="wrapped", fingerprint="f" * 64)
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _key_recovery_request(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = KeyRecoveryRequest(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        requested_by=seed.user_id,
+        reason="The old PC was stolen",
+        release_after=datetime(2030, 1, 1, tzinfo=UTC),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _payroll_setting(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PayrollSetting(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        employer_id="123",
+        employer_routing_code="456",
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _payroll_run(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PayrollRun(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        branch_id=(await _any_warehouse(session, seed))[0],
+        year=2026,
+        month=11,
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _payroll_line(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PayrollLine(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        run_id=await _payroll_run(session, seed),
+        employee_id=await _employee(session, seed),
+        basic=Decimal("3000.0000"),
+        housing=Decimal("0.0000"),
+        transport=Decimal("0.0000"),
+        other=Decimal("0.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _pos_register(session: AsyncSession, seed: TenantSeed) -> Any:
+    branch_id, warehouse_id = await _any_warehouse(session, seed)
+    row = PosRegister(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        business_id=seed.business_id,
+        branch_id=branch_id,
+        warehouse_id=warehouse_id,
+        code="T1",
+        name="Till",
+        cash_account_id=await cash_account(session, seed),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _pos_shift(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = PosShift(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        register_id=await _pos_register(session, seed),
+        business_id=seed.business_id,
+        opened_by=seed.user_id,
+        opened_at=datetime(2026, 12, 2, 8, 0),
+        opening_float=Decimal("100.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _pos_sale(session: AsyncSession, seed: TenantSeed) -> Any:
+    party = await _new_party(session, seed)
+    row = PosSale(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        shift_id=await _pos_shift(session, seed),
+        business_id=seed.business_id,
+        invoice_id=await _draft_with_allocation(session, seed),
+        party_id=party.id,
+        total=Decimal("10.0000"),
+        cash_applied=Decimal("10.0000"),
+        card_applied=Decimal("0.0000"),
+        change_given=Decimal("0.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _pos_return(session: AsyncSession, seed: TenantSeed) -> Any:
+    sale_id = await _pos_sale(session, seed)
+    sale = await session.get(PosSale, sale_id)
+    assert sale is not None
+    row = PosReturn(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        shift_id=sale.shift_id,
+        sale_id=sale_id,
+        business_id=seed.business_id,
+        return_id=await _draft_with_allocation(session, seed),
+        party_id=sale.party_id,
+        total=Decimal("10.0000"),
+        refund_cash=Decimal("10.0000"),
+        refund_card=Decimal("0.0000"),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _import_batch(session: AsyncSession, seed: TenantSeed) -> Any:
     batch = ImportBatch(
         id=new_id(),
@@ -857,12 +1255,37 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "pdc": _pdc,
     "pdc_intended_bill": _pdc_intended_bill,
     "import_batch": _import_batch,
+    "ai_action": _ai_action,
+    "sync_state": _sync_state,
+    "sync_conflict": _sync_conflict,
+    "bank_statement": _bank_statement,
+    "approval_rule": _approval_rule,
+    "stock_count": _stock_count,
+    "stock_count_line": _stock_count_line,
+    "reorder_level": _reorder_level,
+    "einvoice_submission": _einvoice_submission,
+    "reminder_policy": _reminder_policy,
+    "reminder": _reminder,
+    "cost_centre": _cost_centre,
+    "employee": _employee,
+    "employee_document": _employee_document,
+    "key_escrow": _key_escrow,
+    "key_recovery_request": _key_recovery_request,
+    "payroll_setting": _payroll_setting,
+    "payroll_run": _payroll_run,
+    "payroll_line": _payroll_line,
+    "pos_register": _pos_register,
+    "pos_shift": _pos_shift,
+    "pos_sale": _pos_sale,
+    "pos_return": _pos_return,
+    "approval_request": _approval_request,
+    "bank_statement_line": _bank_statement_line,
 }
 
 # Column holding the tenant id, where it is not ``tenant_id``.
 TENANT_COLUMN = {"tenant": "id"}
 # Tenant tables that are never synced to the cloud (local queues) and tables the app may only append to.
-NOT_SYNCED = frozenset({"sync_outbox", "outbox_event", "idempotency_key"})
+NOT_SYNCED = frozenset({"sync_outbox", "sync_state", "sync_conflict", "outbox_event", "idempotency_key"})
 APPEND_ONLY = frozenset({"audit_log", "journal_entry", "journal_line", "bill_allocation", "stock_move"})
 # Rows a trigger guards against every change but one column: claiming them is tried by inserting a copy.
 GUARDED = frozenset({"bill"})

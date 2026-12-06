@@ -41,6 +41,7 @@ import {
 } from "@/routes/tax/tax";
 import { PriceModeFields, TaxCodeField } from "@/routes/tax/tax-fields";
 import { useBusiness } from "@/shell/use-business";
+import { DateInput } from "@/components/date-input";
 
 interface Fixed {
   sku: string | null;
@@ -433,7 +434,9 @@ function SalesEntryPage({
         }}
       >
         <BackToSales />
-        <h1 className="text-2xl font-bold leading-9">{t(`sales.types.${kind}`)}</h1>
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+          {t(`sales.types.${kind}`)}
+        </h1>
         {start && (
           <p className="text-sm text-muted-foreground">
             {t("sales.entry.from")}{" "}
@@ -451,9 +454,8 @@ function SalesEntryPage({
         <div className="grid items-start gap-3 sm:grid-cols-4">
           <Field label={t("sales.doc.date")}>
             {(p) => (
-              <input
+              <DateInput
                 {...p}
-                type="date"
                 className={inputClass}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
@@ -533,9 +535,8 @@ function SalesEntryPage({
           {(kind === "quotation" || kind === "proforma_invoice") && (
             <Field label={t("sales.doc.validUntil")} hint={t("common.optional")}>
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   min={date}
                   value={validUntil}
@@ -547,9 +548,8 @@ function SalesEntryPage({
           {isInvoice && !cashSale && (
             <Field label={t("sales.doc.dueDate")} hint={t("sales.entry.dueHint")}>
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   min={date}
                   value={dueDate}
@@ -639,7 +639,7 @@ function SalesEntryPage({
           {(p) => (
             <textarea
               {...p}
-              className={cn(inputClass, "h-16 py-2")}
+              className={cn(inputClass, "h-16 rounded-lg py-2")}
               value={narration}
               onChange={(e) => setNarration(e.target.value)}
             />
@@ -648,7 +648,7 @@ function SalesEntryPage({
 
         {priced && (
           <dl
-            className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm"
+            className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm bg-card"
             aria-label={t("sales.doc.totals")}
           >
             <dt>{t("sales.doc.subtotal")}</dt>
@@ -808,7 +808,10 @@ function HistoryPanel({
   const [q, setQ] = useState("");
   const history = useSalesHistory(businessId, customerId, q.trim());
   return (
-    <section aria-label={t("sales.history.title")} className="flex flex-col gap-2 rounded-lg border p-4">
+    <section
+      aria-label={t("sales.history.title")}
+      className="flex flex-col gap-2 rounded-lg border p-4 bg-card"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t("sales.history.title")}</h2>
         <input
@@ -940,7 +943,7 @@ function SalesLine({
   const belowMin = priced && !isReturn && minimum !== null && price !== "" && netPrice < minimum;
   const fixed = line.fixed;
   return (
-    <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3">
+    <div className="flex flex-wrap items-start gap-2 rounded-lg border p-3 bg-card">
       {fixed ? (
         <div className="flex min-w-72 flex-1 flex-col gap-1 text-sm">
           <span className="font-medium">{t("inventory.doc.item")}</span>

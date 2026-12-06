@@ -33,6 +33,12 @@ RESOURCES: dict[str, tuple[str, ...]] = {
     "role": (VIEW, CREATE, EDIT, DELETE),
     "audit": (VIEW, EXPORT),
     "import": (VIEW, CREATE, POST),  # import wizards (M1.12): upload and check, then import
+    "ai_assistant": (VIEW, CREATE),  # the assistant (M1.13): see its history, ask it to do things
+    "sync": (VIEW, POST),  # cloud sync (M2.1): a branch pulls (view) and pushes (post) as this account
+    "protection": (
+        VIEW,
+        CREATE,
+    ),  # data protection: see it, ask for the lost recovery key (owner only by default)
     "backup": (VIEW, CREATE),  # local runtime: list backups, back up now (restores need Windows admin)
     # Masters
     "unit": _MASTER,
@@ -70,6 +76,9 @@ RESOURCES: dict[str, tuple[str, ...]] = {
     "pdc": (VIEW, CREATE, EDIT, POST, EXPORT),
     "fiscal_period": (VIEW, EDIT),
     "report": (VIEW, EXPORT),
+    # People (C1, C3): salaries are private, so these are their own resources
+    "employee": (VIEW, CREATE, EDIT, EXPORT),
+    "payroll": (VIEW, CREATE, EDIT, DELETE, APPROVE, POST, CANCEL, EXPORT),
 }
 
 VOUCHERS = ("receipt", "payment", "contra", "journal", "expense", "credit_note", "debit_note")

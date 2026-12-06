@@ -5,10 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/use-api";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { useCustomerGroups } from "@/routes/parties/queries";
 import { usePriceLists } from "@/routes/pricing/queries";
 import { cn } from "@/lib/utils";
+import { problemText } from "@/lib/problem";
 
 /** Settings → Pricing → customer groups (M1.4): a group's price list is pricing step 3. */
 export function CustomerGroups({ businessId }: { businessId: string }) {
@@ -85,7 +86,7 @@ export function CustomerGroups({ businessId }: { businessId: string }) {
       )}
       <form
         aria-label={t("parties.addGroupTitle")}
-        className="flex flex-col gap-3 rounded-lg border p-4"
+        className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
         onSubmit={(e) => {
           e.preventDefault();
           if (form.en.trim() && form.ar.trim()) add.mutate();
@@ -134,9 +135,7 @@ export function CustomerGroups({ businessId }: { businessId: string }) {
       </form>
       {(add.isError || setList.isError) && (
         <p role="alert" className="text-sm text-destructive">
-          {t(`parties.errors.${errorCode(add.error ?? setList.error)}`, {
-            defaultValue: t("parties.errors.generic"),
-          })}
+          {problemText(t, "parties.errors", add.error ?? setList.error, "parties.errors.generic")}
         </p>
       )}
     </section>

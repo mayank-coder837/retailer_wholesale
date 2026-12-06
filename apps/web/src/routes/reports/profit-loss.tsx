@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
+import { ExportBar } from "@/routes/reports/export-bar";
 import { presetPeriod, useProfitLoss, type Period, type Preset } from "@/routes/reports/queries";
 import { PeriodPicker, ReportsNav, ResultRow, SectionRows } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Reports → profit and loss (M1.11b): sales − cost of goods sold = gross profit; + other income − expenses. */
 export function ProfitLossPage() {
@@ -25,14 +26,19 @@ export function ProfitLossPage() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("reports.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("reports.title")}
+      </h1>
       <ReportsNav />
       <PeriodPicker preset={preset} custom={custom} onPreset={setPreset} onCustom={setCustom} />
+      {period && current && (
+        <ExportBar report="profit-loss" businessId={current.id} from={period.from} to={period.to} />
+      )}
       {!period && <p className="text-muted-foreground">{t("reports.pickDates")}</p>}
       {period && pl.isPending && <p>{t("common.loading")}</p>}
       {pl.isError && (
         <p role="alert" className="text-destructive">
-          {t(`reports.errors.${errorCode(pl.error)}`, { defaultValue: t("reports.errors.generic") })}
+          {problemText(t, "reports.errors", pl.error, "reports.errors.generic")}
         </p>
       )}
       {period && pl.data && (

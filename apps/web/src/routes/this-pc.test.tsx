@@ -40,7 +40,8 @@ function bridge(role: "main" | "office", info: RuntimeInfo = INFO) {
       port: 8710,
     })),
     closePairing: vi.fn(async () => ({ ok: true as const })),
-    restore: vi.fn(async () => ({ ok: true as const })),
+    restore: vi.fn<(name: string, recoveryKey?: string) => Promise<{ ok: true }>>(async () => ({ ok: true })),
+    protect: vi.fn(async () => ({ ok: true as const, recoveryKey: "ABCDEFGH-IJKLMNOP-QRSTUVWX" })),
     chooseBackupCopy: vi.fn(async () => ({ ok: true as const })),
     stopBackupCopy: vi.fn(async () => ({ ok: true as const })),
     makeNetworkPrivate: vi.fn(async () => ({ ok: true as const })),
@@ -220,5 +221,80 @@ describe("Settings → This PC", () => {
 
     await screen.findByRole("heading", { name: "Welcome, Fatima Owner" });
     expect(screen.queryByRole("link", { name: "This PC" })).toBeNull();
+  });
+
+  it("turns data protection on, shows the recovery key once, and asks for it to restore a sealed backup", async () => {
+    const { runtime } = bridge("main");
+    const off = {
+      fields_protected: false,
+      backups_sealed: false,
+      backups: 1,
+      backups_sealed_count: 0,
+      backups_plain_count: 1,
+    };
+    const sealed = { ...BACKUPS, backups: [{ ...BACKUPS.backups[0], sealed: true }] };
+    const { api } = shopApi({
+      signedIn: true,
+      "GET /system/backups": { status: 200, body: sealed },
+      "GET /system/protection": { status: 200, body: off },
+    });
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<App api={api} />);
+
+    const panel = await screen.findByRole("region", { name: "Data protection" });
+    expect(within(panel).getByText(/Protection is off/)).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole("button", { name: "Turn on data protection" }));
+    expect(runtime.protect).toHaveBeenCalled();
+    expect(await screen.findByTestId("recovery-key")).toHaveTextContent("ABCDEFGH-IJKLMNOP-QRSTUVWX");
+    const done = screen.getByRole("button", { name: "Done" });
+    expect(done).toBeDisabled(); // not until the person says the key is safe
+    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(done);
+    expect(screen.queryByTestId("recovery-key")).not.toBeInTheDocument();
+
+    expect(await screen.findByText(/Sealed/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Restore" }));
+    await userEvent.type(screen.getByRole("textbox", { name: /Recovery key/ }), "AAAA-BBBB");
+    await userEvent.click(screen.getByRole("button", { name: "Restore this backup" }));
+    expect(runtime.restore).toHaveBeenCalledWith("smartbiz-20261011-020000.dump", "AAAA-BBBB");
+  });
+
+  it("lets the owner ask for a lost recovery key, shows the wait, and cancels", async () => {
+    bridge("main");
+    const on = {
+      fields_protected: true,
+      backups_sealed: true,
+      backups: 0,
+      backups_sealed_count: 0,
+      backups_plain_count: 0,
+    };
+    const pending = {
+      id: "r1",
+      reason: "The old PC was stolen",
+      status: "pending",
+      created_at: "2026-12-07T08:00:00Z",
+      release_after: "2026-12-09T08:00:00Z",
+      released_at: null,
+    };
+    const none = { active: true, fingerprint: "ab".repeat(32), wait_hours: 48, requests: [] };
+    const { api, calls } = shopApi({
+      signedIn: true,
+      "GET /system/backups": { status: 200, body: { keep: 14, backups: [] } },
+      "GET /system/protection": { status: 200, body: on },
+      "GET /system/protection/escrow": { status: 200, body: none },
+      "POST /system/protection/recovery-requests": { status: 201, body: pending },
+    });
+    render(<App api={api} />);
+
+    const panel = await screen.findByRole("region", { name: "Lost the recovery key?" });
+    expect(within(panel).getByText(/you wait 48 hours first/)).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole("button", { name: "I lost the recovery key" }));
+    const send = within(panel).getByRole("button", { name: "Send the request" });
+    expect(send).toBeDisabled(); // a reason of at least a sentence is required
+    await userEvent.type(within(panel).getByLabelText(/What happened/), "The old PC was stolen last week");
+    await userEvent.click(send);
+    expect(calls.some((c) => c.method === "POST" && c.path === "/system/protection/recovery-requests")).toBe(
+      true,
+    );
   });
 });

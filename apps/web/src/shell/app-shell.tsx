@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Navigate, Outlet, useNavigate } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { Link, Navigate, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import product from "@smartbiz/config";
@@ -11,39 +11,11 @@ import { inputClass } from "@/components/field";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { FeatureRail } from "@/shell/feature-rail";
 import { ServerStatus } from "@/shell/server-status";
+import { ThemeToggle } from "@/theme/theme-toggle";
 import { useDesktopShortcuts } from "@/shell/shortcuts";
 import { BusinessContext, rememberedBusinessKey, type Business } from "@/shell/use-business";
-
-const NAV = [
-  { to: "/dashboard", key: "dashboard" },
-  { to: "/sales", key: "sales" },
-  { to: "/purchases", key: "purchases" },
-  { to: "/parties", key: "parties" },
-  { to: "/inventory", key: "inventory" },
-  { to: "/accounts", key: "accounts" },
-  { to: "/reports", key: "reports" },
-] as const;
-
-const SETTINGS = [
-  { to: "/settings/roles", key: "roles" },
-  { to: "/settings/catalog", key: "catalog" },
-  { to: "/settings/pricing", key: "pricing" },
-] as const;
-
-/** A sidebar entry; on a phone, choosing one folds the menu away. */
-function MenuLink({ to, onPick, children }: { to: string; onPick: () => void; children: ReactNode }) {
-  return (
-    <Link
-      to={to}
-      onClick={onPick}
-      className="rounded-md px-3 py-2 hover:bg-muted"
-      activeProps={{ className: "bg-secondary font-semibold", "aria-current": "page" }}
-    >
-      {children}
-    </Link>
-  );
-}
 
 function readRemembered(key: string): string | null {
   try {
@@ -53,7 +25,26 @@ function readRemembered(key: string): string | null {
   }
 }
 
-/** The signed-in layout: guard, sidebar, top bar (business and account switchers), and the page. */
+/** The product's mark: a gold tile with an S, beside the name. */
+function Brand() {
+  return (
+    <Link to="/dashboard" className="flex items-center gap-3" aria-label={product.name}>
+      <svg width="38" height="38" viewBox="0 0 32 32" aria-hidden>
+        <rect width="32" height="32" rx="10" fill="var(--accent)" />
+        <path
+          d="M21 11c-1.2-1.6-3-2.2-5-2.2-2.6 0-4.5 1.3-4.5 3.2 0 4.6 9.5 2 9.5 7 0 2-2 3.2-5 3.2-2 0-3.8-.7-5-2.2"
+          fill="none"
+          stroke="var(--brand)"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+      <span className="text-xl font-extrabold tracking-tight">{product.name}</span>
+    </Link>
+  );
+}
+
+/** The signed-in layout: guard, dark top bar, the page, and the feature rail (all screens) on the right. */
 export function AppShell() {
   const { t } = useTranslation();
   const { status } = useSession();
@@ -64,6 +55,14 @@ export function AppShell() {
   return <SignedInShell />;
 }
 
+function initials(name: string | undefined): string {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  return parts
+    .slice(0, 2)
+    .map((p) => p.charAt(0).toUpperCase())
+    .join("");
+}
+
 function SignedInShell() {
   const { t, i18n } = useTranslation();
   const api = useApi();
@@ -71,8 +70,8 @@ function SignedInShell() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   useDesktopShortcuts();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
+  const [query, setQuery] = useState("");
+  const railRef = useRef<HTMLDivElement>(null);
 
   const me = useQuery({
     queryKey: ["me", session.tenantId],
@@ -126,109 +125,120 @@ function SignedInShell() {
 
   const businessName = (b: Business) => (i18n.language === "ar" ? b.legal_name_ar : b.legal_name_en);
   const memberships = me.data?.memberships ?? [];
+  const dir = i18n.dir();
+  const pagePath = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <BusinessContext.Provider value={businessValue}>
-      <div className="flex min-h-screen flex-col md:flex-row">
-        <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-3 md:hidden">
-          <Link to="/dashboard" className="text-lg font-bold">
-            {product.name}
-          </Link>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-expanded={menuOpen}
-            aria-controls="app-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
-          </Button>
-        </div>
-        <aside
-          id="app-menu"
-          className={cn(
-            menuOpen ? "flex" : "hidden",
-            "shrink-0 flex-col gap-4 border-b bg-muted/40 p-4",
-            "md:sticky md:top-0 md:flex md:h-screen md:w-60 md:overflow-y-auto md:border-e md:border-b-0",
+      <div className="flex min-h-screen flex-col">
+        <header className="flex flex-wrap items-center gap-x-4 gap-y-3 bg-brand print:hidden px-[clamp(1rem,2.2vw,2rem)] py-4 text-brand-foreground">
+          <Brand />
+          {businessValue.businesses.length > 0 && (
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-brand-foreground/75">{t("shell.business")}</span>
+              <select
+                className={cn(inputClass, "w-auto text-foreground")}
+                value={businessValue.current?.id ?? ""}
+                onChange={(e) => businessValue.select(e.target.value)}
+              >
+                {businessValue.businesses.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {businessName(b)}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-        >
-          <Link to="/dashboard" className="hidden text-lg font-bold md:block">
-            {product.name}
-          </Link>
-          <nav aria-label={t("nav.main")} className="flex flex-col gap-1 text-sm">
-            {NAV.map((item) => (
-              <MenuLink key={item.to} to={item.to} onPick={closeMenu}>
-                {t(`nav.${item.key}`)}
-              </MenuLink>
-            ))}
-          </nav>
-          {/* Settings sit at the bottom, above the server status: daily work stays on top. */}
-          <div className="mt-auto flex flex-col gap-4">
-            <nav aria-label={t("nav.settings")} className="flex flex-col gap-1 text-sm">
-              <p className="px-3 text-xs font-medium uppercase text-muted-foreground">{t("nav.settings")}</p>
-              {SETTINGS.map((item) => (
-                <MenuLink key={item.to} to={item.to} onPick={closeMenu}>
-                  {t(`nav.${item.key}`)}
-                </MenuLink>
-              ))}
-              {window.smartbiz?.role && (
-                <MenuLink to="/settings/this-pc" onPick={closeMenu}>
-                  {t("nav.thisPc")}
-                </MenuLink>
-              )}
-            </nav>
-            <ServerStatus />
+          {memberships.length > 1 && (
+            <label className="flex items-center gap-2 text-sm">
+              <span className="text-brand-foreground/75">{t("shell.account")}</span>
+              <select
+                className={cn(inputClass, "w-auto text-foreground")}
+                value={session.tenantId ?? ""}
+                onChange={(e) => void switchAccount(e.target.value)}
+              >
+                {memberships.map((m) => (
+                  <option key={m.tenant_id} value={m.tenant_id}>
+                    {m.tenant_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label className="ms-auto flex h-10 min-w-[min(100%,16rem)] max-w-[30rem] flex-1 items-center gap-2 rounded-full bg-card px-4 text-sm text-foreground">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden
+              className="text-muted-foreground"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t("rail.search")}
+              aria-label={t("rail.search")}
+              className="w-full bg-transparent outline-none placeholder:text-muted-foreground"
+            />
+          </label>
+          {/* The white pill buttons keep dark text; only the name beside them takes the bar's light text. */}
+          <div className="flex items-center gap-3 text-foreground">
+            <Button
+              variant="outline"
+              size="sm"
+              className="lg:hidden"
+              onClick={() => railRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            >
+              {t("rail.jump")}
+            </Button>
+            <span className="hidden text-sm text-brand-foreground sm:inline" data-testid="user-name">
+              {me.data?.user.full_name}
+            </span>
+            <span
+              aria-hidden
+              className="grid size-9 place-items-center rounded-full bg-accent text-sm font-bold text-accent-foreground"
+            >
+              {initials(me.data?.user.full_name)}
+            </span>
+            <LanguageSwitch />
+            <ThemeToggle />
+            <Button variant="outline" size="sm" onClick={() => void logout()}>
+              {t("shell.logout")}
+            </Button>
           </div>
-        </aside>
+        </header>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
-            {businessValue.businesses.length > 0 && (
-              <label className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">{t("shell.business")}</span>
-                <select
-                  className={cn(inputClass, "w-auto")}
-                  value={businessValue.current?.id ?? ""}
-                  onChange={(e) => businessValue.select(e.target.value)}
-                >
-                  {businessValue.businesses.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {businessName(b)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            {memberships.length > 1 && (
-              <label className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">{t("shell.account")}</span>
-                <select
-                  className={cn(inputClass, "w-auto")}
-                  value={session.tenantId ?? ""}
-                  onChange={(e) => void switchAccount(e.target.value)}
-                >
-                  {memberships.map((m) => (
-                    <option key={m.tenant_id} value={m.tenant_id}>
-                      {m.tenant_name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <div className="ms-auto flex items-center gap-3">
-              <span className="text-sm" data-testid="user-name">
-                {me.data?.user.full_name}
-              </span>
-              <LanguageSwitch />
-              <Button variant="outline" size="sm" onClick={() => void logout()}>
-                {t("shell.logout")}
-              </Button>
+        {/* The page and the rail sit side by side with the rail always on the physical right, in English and
+            in Arabic; each keeps its own text direction. On a narrow screen the rail drops below the page. */}
+        <div
+          dir="ltr"
+          className="mx-auto flex w-full max-w-[120rem] flex-1 flex-wrap items-start gap-6 px-[clamp(1rem,2.2vw,2rem)] py-6"
+        >
+          <main dir={dir} className="min-w-0 flex-[999_1_36rem]">
+            <div key={pagePath} className="page-enter">
+              <Outlet />
             </div>
-          </header>
-          <main className="flex-1 p-4 md:p-6">
-            <Outlet />
           </main>
+          <div
+            ref={railRef}
+            dir={dir}
+            className="min-w-[min(100%,18rem)] max-w-[23rem] flex-[1_1_20rem] print:hidden"
+          >
+            <FeatureRail query={query} />
+          </div>
         </div>
+
+        <footer className="flex flex-wrap items-center gap-x-6 gap-y-1 border-t bg-card px-[clamp(1rem,2.2vw,2rem)] py-3">
+          <ServerStatus />
+        </footer>
       </div>
     </BusinessContext.Provider>
   );

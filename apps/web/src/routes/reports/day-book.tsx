@@ -5,10 +5,11 @@ import type { TFunction } from "i18next";
 import { CodeTag } from "@/components/code-tag";
 import { DocLink } from "@/components/correction-panel";
 import { todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { presetPeriod, useDayBook, type Period, type Preset } from "@/routes/reports/queries";
+import { ExportBar } from "@/routes/reports/export-bar";
 import { Amount, PeriodPicker, ReportsNav } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 function docTypeName(t: TFunction, docType: string | null): string {
   if (!docType) return t("reports.dayBook.entry");
@@ -38,14 +39,19 @@ export function DayBookPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("reports.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("reports.title")}
+      </h1>
       <ReportsNav />
       <PeriodPicker preset={preset} custom={custom} onPreset={setPreset} onCustom={setCustom} />
+      {period && current && (
+        <ExportBar report="day-book" businessId={current.id} from={period.from} to={period.to} />
+      )}
       {!period && <p className="text-muted-foreground">{t("reports.pickDates")}</p>}
       {period && book.isPending && <p>{t("common.loading")}</p>}
       {book.isError && (
         <p role="alert" className="text-destructive">
-          {t(`reports.errors.${errorCode(book.error)}`, { defaultValue: t("reports.errors.generic") })}
+          {problemText(t, "reports.errors", book.error, "reports.errors.generic")}
         </p>
       )}
       {period && book.data && book.data.entries.length === 0 && (

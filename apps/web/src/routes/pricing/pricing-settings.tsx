@@ -5,10 +5,12 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/use-api";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { CustomerGroups } from "@/routes/parties/customer-groups";
 import { showMoney, usePriceLists, usePromotions } from "@/routes/pricing/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Settings → Pricing (M1.3): the business's price lists and promotions. Prices themselves are set per product. */
 export function PricingSettingsPage() {
@@ -18,7 +20,9 @@ export function PricingSettingsPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold leading-9">{t("pricing.settingsTitle")}</h1>
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+          {t("pricing.settingsTitle")}
+        </h1>
         <p className="text-sm text-muted-foreground">{t("pricing.settingsHint")}</p>
       </div>
       <PriceLists businessId={current.id} currency={current.base_currency} />
@@ -77,7 +81,7 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
       )}
       <form
         aria-label={t("pricing.addList")}
-        className="flex flex-col gap-3 rounded-lg border p-4"
+        className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
         onSubmit={(e) => {
           e.preventDefault();
           add.mutate();
@@ -110,10 +114,9 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
           </Field>
           <Field label={t("pricing.validFrom")}>
             {(p) => (
-              <input
+              <DateInput
                 {...p}
                 className={inputClass}
-                type="date"
                 value={form.from}
                 onChange={(e) => setForm({ ...form, from: e.target.value })}
               />
@@ -121,10 +124,9 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
           </Field>
           <Field label={t("pricing.validTo")}>
             {(p) => (
-              <input
+              <DateInput
                 {...p}
                 className={inputClass}
-                type="date"
                 value={form.to}
                 onChange={(e) => setForm({ ...form, to: e.target.value })}
               />
@@ -141,7 +143,7 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
         </label>
         {add.isError && (
           <p role="alert" className="text-sm text-destructive">
-            {t(`pricing.errors.${errorCode(add.error)}`, { defaultValue: t("catalog.errors.generic") })}
+            {problemText(t, "pricing.errors", add.error, "catalog.errors.generic")}
           </p>
         )}
         <Button type="submit" className="self-start" disabled={add.isPending}>

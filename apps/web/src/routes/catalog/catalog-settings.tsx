@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { localName } from "@/routes/catalog/product-form";
 import {
-  errorCode,
   unwrap,
   useAttributes,
   useBrands,
@@ -16,6 +15,7 @@ import {
   useCustomFields,
   useUnits,
 } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 const TABS = ["units", "categories", "brands", "attributes", "fields"] as const;
 type Tab = (typeof TABS)[number];
@@ -26,7 +26,9 @@ export function CatalogSettingsPage() {
   const [tab, setTab] = useState<Tab>("units");
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("catalog.setup")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("catalog.setup")}
+      </h1>
       <div role="tablist" className="flex flex-wrap gap-1 border-b pb-2 text-sm">
         {TABS.map((name) => (
           <button
@@ -71,7 +73,7 @@ function AddForm({
   return (
     <form
       aria-label={title}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
         onSubmit();
@@ -81,7 +83,7 @@ function AddForm({
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {t(`catalog.errors.${errorCode(error)}`, { defaultValue: t("catalog.errors.generic") })}
+          {problemText(t, "catalog.errors", error, "catalog.errors.generic")}
         </p>
       ) : null}
       <Button type="submit" className="self-start" disabled={pending}>

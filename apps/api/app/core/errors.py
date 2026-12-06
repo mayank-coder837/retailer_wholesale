@@ -6,6 +6,8 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import TimeoutError as SATimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 PROBLEM_JSON = "application/problem+json"
@@ -135,7 +137,43 @@ async def _validation_error_handler(request: Request, exc: Exception) -> JSONRes
     )
 
 
+async def _pool_busy_handler(request: Request, exc: Exception) -> JSONResponse:
+    """Every database connection stayed busy for the whole wait: say so quickly instead of failing oddly."""
+    response = problem(
+        request,
+        status=HTTPStatus.SERVICE_UNAVAILABLE,
+        code="server_busy",
+        title="The server is busy: try again in a moment",
+    )
+    response.headers["Retry-After"] = "2"
+    return response
+
+
+async def _database_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, DBAPIError)
+    state = str(getattr(exc.orig, "sqlstate", None) or "")
+    if state == "57014":  # the statement timeout stopped a runaway query
+        return problem(
+            request,
+            status=HTTPStatus.GATEWAY_TIMEOUT,
+            code="query_timeout",
+            title="That took too long and was stopped",
+        )
+    if state.startswith(
+        "22"
+    ):  # a "data exception": text or a number the database cannot hold (a NUL byte...)
+        return problem(
+            request,
+            status=HTTPStatus.UNPROCESSABLE_ENTITY,
+            code="invalid_input",
+            title="Some of the text or numbers sent cannot be stored",
+        )
+    raise exc
+
+
 def register_error_handlers(app: FastAPI) -> None:
+    app.add_exception_handler(SATimeoutError, _pool_busy_handler)
+    app.add_exception_handler(DBAPIError, _database_error_handler)
     app.add_exception_handler(DomainError, _domain_error_handler)
     app.add_exception_handler(StarletteHTTPException, _http_error_handler)
     app.add_exception_handler(RequestValidationError, _validation_error_handler)

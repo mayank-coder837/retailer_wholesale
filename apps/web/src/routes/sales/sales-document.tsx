@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { CodeTag } from "@/components/code-tag";
+import { CostCentreTag } from "@/components/cost-centre-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
 import { useDocState } from "@/components/doc-state";
 import { Field, inputClass } from "@/components/field";
@@ -23,6 +24,7 @@ import {
 } from "@/routes/sales/queries";
 import { BackToSales } from "@/routes/sales/sales";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Documents with a printed form (M1.10c): the tax invoice and the tax credit note. */
 const PRINTABLE = ["sales_invoice", "sales_return"];
@@ -98,7 +100,7 @@ export function SalesDocumentPage() {
   if (doc.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`sales.errors.${errorCode(doc.error)}`, { defaultValue: t("sales.errors.generic") })}
+        {problemText(t, "sales.errors", doc.error, "sales.errors.generic")}
       </p>
     );
   const d = doc.data;
@@ -116,7 +118,7 @@ export function SalesDocumentPage() {
     <div className="flex max-w-5xl flex-col gap-5">
       <BackToSales />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
           {t(`sales.types.${d.doc_type}`)}{" "}
           <span className="font-mono" dir="ltr">
             {d.number ?? ""}
@@ -256,7 +258,7 @@ export function SalesDocumentPage() {
       )}
       {priced && (
         <dl
-          className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm"
+          className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm bg-card"
           aria-label={t("sales.doc.totals")}
         >
           <dt>{t("sales.doc.subtotal")}</dt>
@@ -296,6 +298,7 @@ export function SalesDocumentPage() {
 
       {d.status === "draft" ? (
         <div className="flex flex-col gap-3">
+          <CostCentreTag docId={d.id} />
           {lockReason !== null && (
             <Field label={t("accounts.voucher.lockReason")} hint={t("accounts.voucher.lockHint")}>
               {(p) => (
@@ -341,9 +344,7 @@ export function SalesDocumentPage() {
               <p role="alert" className="text-destructive">
                 {t(`sales.errors.${errorCode(failure)}`, {
                   defaultValue: t(`inventory.errors.${errorCode(failure)}`, {
-                    defaultValue: t(`accounts.errors.${errorCode(failure)}`, {
-                      defaultValue: t("sales.errors.generic"),
-                    }),
+                    defaultValue: problemText(t, "accounts.errors", failure, "sales.errors.generic"),
                   }),
                 })}
               </p>

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useParties } from "@/routes/parties/queries";
 import {
   PURCHASE_DOC_TYPES,
@@ -13,6 +12,7 @@ import {
   type PurchaseDocType,
 } from "@/routes/purchasing/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const STATUSES: (PurchaseDocSummary["status"] | null)[] = [null, "draft", "posted", "cancelled", "reversed"];
 /** A return always starts from the bill or receipt it returns, so it has no button here. */
@@ -43,7 +43,9 @@ export function PurchasesPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("purchasing.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("purchasing.title")}
+      </h1>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("purchasing.new")}>
         {STARTABLE.map((kind) => (
           <Button key={kind} asChild variant="outline">
@@ -85,7 +87,7 @@ export function PurchasesPage() {
       {docs.isPending && <p>{t("common.loading")}</p>}
       {docs.isError && (
         <p role="alert" className="text-destructive">
-          {t(`purchasing.errors.${errorCode(docs.error)}`, { defaultValue: t("purchasing.errors.generic") })}
+          {problemText(t, "purchasing.errors", docs.error, "purchasing.errors.generic")}
         </p>
       )}
       {docs.data?.length === 0 && <p className="text-muted-foreground">{t("purchasing.none")}</p>}

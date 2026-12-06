@@ -32,6 +32,7 @@ from app.core.numbering import NotNumberOwnerError
 from app.modules.accounting import service as accounting
 from app.modules.accounting.models import JournalLine, Role
 from app.modules.accounting.posting import VAT_RATES
+from app.modules.approvals import service as approvals
 from app.modules.catalog import products as catalog
 from app.modules.catalog.models import ProductType
 from app.modules.documents.models import Document, DocumentLine, DocumentStatus
@@ -714,6 +715,7 @@ async def post(
     reuse_number: int | None = None,
 ) -> tuple[Document, list[SalesWarningOut]]:
     doc = await _locked_draft(session, doc_id)
+    await approvals.require_approved(session, doc, user_id)
     data = await _stored_input(session, doc)
     checked = await _check(session, data, lock_sources=True)
     business, kind = checked.business, data.doc_type

@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { Button } from "@/components/ui/button";
-import { errorCode } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 type Lang = "en" | "ar";
 
@@ -43,7 +43,9 @@ export function SalesPrintPage() {
         {t("print.back")}
       </Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">{t("print.title")}</h1>
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+          {t("print.title")}
+        </h1>
         <div className="flex flex-wrap gap-2">
           <div role="group" aria-label={t("print.language")} className="flex gap-1">
             {(["en", "ar"] as const).map((l) => (
@@ -70,7 +72,7 @@ export function SalesPrintPage() {
       {html.isPending && <p>{t("common.loading")}</p>}
       {html.isError && (
         <p role="alert" className="text-destructive">
-          {t(`print.errors.${errorCode(html.error)}`, { defaultValue: t("print.errors.generic") })}
+          {problemText(t, "print.errors", html.error, "print.errors.generic")}
         </p>
       )}
       {html.data && (

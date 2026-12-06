@@ -20,6 +20,7 @@ import {
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
+import { problemText } from "@/lib/problem";
 
 /** Inventory → one stock document (M1.6): its lines and what they moved; a draft can be posted or deleted. */
 export function StockDocumentPage() {
@@ -71,7 +72,7 @@ export function StockDocumentPage() {
   if (doc.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`inventory.errors.${errorCode(doc.error)}`, { defaultValue: t("inventory.errors.generic") })}
+        {problemText(t, "inventory.errors", doc.error, "inventory.errors.generic")}
       </p>
     );
   const d = doc.data;
@@ -81,7 +82,7 @@ export function StockDocumentPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
           {t(`inventory.docTypes.${d.doc_type}`)}{" "}
           <span className="font-mono" dir="ltr">
             {d.number ?? ""}
@@ -194,9 +195,7 @@ export function StockDocumentPage() {
           {failure && !(errorCode(failure) === "period_locked" && lockReason !== null) && (
             <p role="alert" className="text-destructive">
               {t(`inventory.errors.${errorCode(failure)}`, {
-                defaultValue: t(`accounts.errors.${errorCode(failure)}`, {
-                  defaultValue: t("inventory.errors.generic"),
-                }),
+                defaultValue: problemText(t, "accounts.errors", failure, "inventory.errors.generic"),
               })}
             </p>
           )}

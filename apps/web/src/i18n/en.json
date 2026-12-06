@@ -15,6 +15,10 @@
     "label": "Language",
     "switchTo": "العربية"
   },
+  "theme": {
+    "toDark": "Switch to dark mode",
+    "toLight": "Switch to light mode"
+  },
   "login": {
     "title": "Log in",
     "tagline": "Accounts, stock and sales in one place.",
@@ -98,7 +102,9 @@
     "thisPc": "This PC",
     "catalog": "Catalog",
     "pricing": "Pricing",
-    "parties": "Customers & suppliers"
+    "parties": "Customers & suppliers",
+    "import": "Import data",
+    "assistant": "Assistant"
   },
   "shell": {
     "business": "Business",
@@ -116,7 +122,10 @@
   "dashboard": {
     "welcome": "Welcome, {{name}}",
     "subtitle": "Today at a glance",
-    "phase1": "Available in Phase 1",
+    "unavailable": "Not available to you",
+    "chequeCount_one": "{{count}} cheque",
+    "chequeCount_other": "{{count}} cheques",
+    "lowStockHint": "At or below the reorder level, or negative",
     "kpi": {
       "salesToday": "Sales today",
       "receivables": "Receivables",
@@ -124,6 +133,18 @@
       "chequesDue": "Cheques due this week",
       "cashBank": "Cash and bank",
       "lowStock": "Low-stock items"
+    },
+    "soldToday": "AED {{amount}} sold so far today",
+    "pinned": "Pinned for you",
+    "attention": {
+      "title": "Needs your attention",
+      "none": "Nothing needs your attention right now.",
+      "lowStock_one": "{{count}} item is low on stock",
+      "lowStock_other": "{{count}} items are low on stock",
+      "cheques_one": "{{count}} cheque is due this week",
+      "cheques_other": "{{count}} cheques are due this week",
+      "receivables": "Customers owe you money: see who is late",
+      "view": "View"
     }
   },
   "roles": {
@@ -161,6 +182,10 @@
   "resources": {
     "audit": "Audit log",
     "backup": "Backups",
+    "import": "Data import",
+    "ai_assistant": "Assistant",
+    "sync": "Cloud sync",
+    "proforma_invoice": "Proforma invoices",
     "promotion": "Promotions",
     "unit": "Units of measure",
     "tenant": "Account settings",
@@ -549,7 +574,13 @@
       "party_not_found": "This customer or supplier does not exist.",
       "price_list_not_found": "This price list does not exist.",
       "permission_denied": "You do not have permission to do this.",
-      "validation_error": "Some values are missing or not valid."
+      "validation_error": "Some values are missing or not valid.",
+      "email": "This is not a valid email address (like name@company.com).",
+      "tooLong": "Too long: at most 30 characters.",
+      "tooShort": "Too short.",
+      "format": "Not in the right format.",
+      "invalid": "This value is not valid.",
+      "checkFields": "Not saved. Please fix: {{fields}}."
     }
   },
   "accounts": {
@@ -1465,7 +1496,9 @@
       "accounts": "Accounts",
       "parties": "Customers and suppliers",
       "stock": "Stock",
-      "vat": "VAT"
+      "vat": "VAT",
+      "sales": "Sales",
+      "purchases": "Purchases"
     },
     "list": {
       "profitLoss": {
@@ -1507,7 +1540,1524 @@
       "vatReturn": {
         "title": "VAT return",
         "what": "The VAT 201 boxes for a period, with their documents."
+      },
+      "openingCheck": {
+        "title": "Opening balances check",
+        "what": "Whether the imported trial balance, bills and stock tie to your old books."
+      },
+      "salesRegister": {
+        "title": "Sales register",
+        "what": "Every invoice and return of a period with its VAT, and the totals."
+      },
+      "salesSummary": {
+        "title": "Sales summary",
+        "what": "What was sold, by customer or by item, biggest first."
+      },
+      "purchaseRegister": {
+        "title": "Purchase register",
+        "what": "Every supplier bill and return of a period with its VAT, and the totals."
+      },
+      "purchaseSummary": {
+        "title": "Purchase summary",
+        "what": "What was bought, by supplier or by item, biggest first."
+      },
+      "openOrders": {
+        "title": "Orders still to receive",
+        "what": "Purchase orders with goods not yet received."
+      },
+      "statementSheet": {
+        "title": "Statement sheet",
+        "what": "A customer's or supplier's account with the columns you choose, as an Excel sheet."
       }
+    },
+    "export": {
+      "excel": "Excel",
+      "csv": "CSV",
+      "print": "Print or save as PDF"
+    }
+  },
+  "import": {
+    "title": "Import data",
+    "hint": "Bring your customers, suppliers, items, opening balances, unpaid bills and stock across from Excel, CSV or Tally. Nothing is saved until the file is clean.",
+    "stepsLabel": "Steps",
+    "steps": {
+      "pick": "What to import",
+      "file": "File",
+      "match": "Match columns",
+      "check": "Check",
+      "done": "Done"
+    },
+    "recommended": "Best order: chart of accounts, customers and suppliers, items, opening trial balance, unpaid bills, then opening stock.",
+    "choose": "Choose",
+    "chosen": "Importing: {{kind}}",
+    "change": "Choose something else",
+    "defaultBranch": "Head office (default)",
+    "duplicate": "This exact file was already imported. You can check it, but it will not be imported again.",
+    "importButton": "Import",
+    "importing": "Importing…",
+    "file": {
+      "template": "Start from a template:",
+      "templateEn": "Template (English headings)",
+      "templateAr": "Template (Arabic headings)",
+      "choose": "File",
+      "hint": "A CSV, Excel (.xlsx) or Tally export (.xml) file, up to 20 MB.",
+      "upload": "Upload and read the file",
+      "uploading": "Reading the file…",
+      "section": "Choose and send the file"
+    },
+    "match": {
+      "title": "Match the columns",
+      "hint": "Say which column of your file holds what. Fields marked * are needed.",
+      "field": "Field",
+      "column": "Column in your file",
+      "none": "— not in my file —",
+      "sample": "First row",
+      "options": "Choices for this file",
+      "back": "Choose another file"
+    },
+    "check": {
+      "button": "Check the file",
+      "checking": "Checking…",
+      "result": "Result of the check",
+      "rows": "Rows of the file",
+      "row": "Row",
+      "item": "Item",
+      "state": "Result",
+      "problem": "Problem",
+      "back": "Change the columns",
+      "clean": "Nothing is wrong. Importing creates all the new rows in one step: all or nothing.",
+      "nothingNew": "There is nothing new to import in this file.",
+      "notClean": "Fix the file and upload it again. Nothing is imported until every row is right.",
+      "truncated": "Only the first rows are listed here; the counts cover the whole file."
+    },
+    "counts": {
+      "total": "Rows",
+      "new": "New",
+      "exists": "Already there",
+      "skipped": "Nothing to import",
+      "errors": "Wrong"
+    },
+    "rowStatus": {
+      "new": "New",
+      "exists": "Already there",
+      "skipped": "Skipped",
+      "error": "Wrong"
+    },
+    "summary": {
+      "opening_date": "Opening date",
+      "accounts_posted": "Accounts to post",
+      "file_debit": "Total debit in the file",
+      "file_credit": "Total credit in the file",
+      "receivable": "Customers owe you",
+      "receivable_advances": "Paid in advance by customers",
+      "payable": "You owe suppliers",
+      "payable_advances": "Paid in advance to suppliers",
+      "lines": "Stock lines",
+      "warehouses": "Warehouses",
+      "value": "Stock value",
+      "equity": "Goes to opening balance equity",
+      "controls": "Left for the bills and the stock",
+      "controlsHint": "Receivables, payables and stock are not posted from the trial balance: the unpaid bills and the opening stock make them up, and the check afterwards compares.",
+      "side": {
+        "debit": "Dr",
+        "credit": "Cr"
+      }
+    },
+    "optionValues": {
+      "customer": "customers",
+      "supplier": "suppliers",
+      "both": "both customers and suppliers",
+      "stock": "goods kept in stock",
+      "service": "services",
+      "non_stock": "goods not kept in stock"
+    },
+    "done": {
+      "title": "Imported.",
+      "another": "Import another file",
+      "opening": "Next, open the opening balances check to see that the books tie.",
+      "counts": {
+        "created": "Created",
+        "customers": "Customers",
+        "suppliers": "Suppliers",
+        "skipped": "Skipped",
+        "priced": "With a price",
+        "barcodes": "Barcodes",
+        "accounts": "Accounts",
+        "controls": "Control accounts",
+        "vouchers": "Vouchers",
+        "bills": "Bills",
+        "advances": "Advances",
+        "exists": "Already there",
+        "lines": "Lines",
+        "documents": "Documents",
+        "value": "Value"
+      },
+      "look": {
+        "chart": "Chart of accounts",
+        "parties": "Customers and suppliers",
+        "items": "Items",
+        "trialBalance": "Trial balance",
+        "reconciliation": "Opening balances check",
+        "ageing": "Ageing",
+        "stock": "Stock"
+      }
+    },
+    "recent": {
+      "title": "Recent imports",
+      "empty": "Nothing imported yet.",
+      "date": "Date",
+      "kind": "What",
+      "file": "File",
+      "state": "State",
+      "check": "Opening balances check",
+      "undo": "Undo",
+      "undoSure": "Undo this import?",
+      "undoYes": "Yes, undo",
+      "undoNo": "No"
+    },
+    "status": {
+      "uploaded": "Uploaded",
+      "checked": "Checked",
+      "committed": "Imported",
+      "undone": "Undone"
+    },
+    "notes": {
+      "debit_negative": "Debit balances are written with a minus sign in this file (as Tally does).",
+      "debit_positive": "Debit balances are written as positive numbers in this file.",
+      "addresses_left_out": "{{count}} address(es) were left out because the file names no emirate for them.",
+      "zero_balance": "Nothing to import: the balance is zero.",
+      "control_account": "Not posted from here: the bills and the stock make this balance; kept for the check.",
+      "zero_amount": "Nothing to import: the amount is zero.",
+      "zero_quantity": "Nothing to import: the quantity is zero."
+    },
+    "problems": {
+      "required": "Needed, but empty.",
+      "too_long": "Too long.",
+      "not_a_number": "Not a number.",
+      "not_a_date": "Not a date; write it as 31/03/2026.",
+      "date_out_of_range": "The date is out of range.",
+      "unknown_value": "Not one of the allowed values.",
+      "invalid": "Not valid.",
+      "duplicate_in_file": "Appears twice in the file.",
+      "code_taken": "This code belongs to another party.",
+      "unknown_unit": "No such unit: add the unit first.",
+      "invalid_price": "A price is zero or more, with at most 4 decimals.",
+      "barcode_taken": "This barcode belongs to another item.",
+      "invalid_barcode": "Not a valid barcode.",
+      "invalid_tax_code": "This VAT code cannot be used here.",
+      "unknown_group": "Not a group on the chart of accounts.",
+      "system_type": "Receivable, payable and stock accounts are made by the system.",
+      "wrong_group": "This type of account cannot sit in that group.",
+      "unknown_account": "Not on the chart of accounts: import the account first.",
+      "ambiguous_account": "Matches more than one account: use its code.",
+      "is_group": "A group, not a ledger: remove subtotal rows.",
+      "archived": "This account is archived.",
+      "is_equity": "Opening balance equity is filled by the import itself.",
+      "system_only": "This account is posted by the system only.",
+      "negative": "Cannot be negative.",
+      "both_sides": "A row has a debit or a credit, not both.",
+      "decimals": "Too many decimal places.",
+      "balance_and_columns": "Use debit and credit, or one balance column, not both.",
+      "too_large": "Too large to be right.",
+      "unknown_party": "Not a customer or supplier yet: import the party first.",
+      "wrong_role": "This party is not of that kind.",
+      "after_opening": "Dated after the opening date.",
+      "due_before_invoice": "Due before it is dated.",
+      "sign_and_mark": "Use a minus sign or a Dr / Cr mark, not both.",
+      "not_allowed": "You may not create this.",
+      "unknown_item": "Not an item yet: import the items first.",
+      "ambiguous_item": "Matches several items: use the SKU.",
+      "not_stock": "This item is not kept in stock.",
+      "unknown_warehouse": "Not a warehouse of this branch.",
+      "no_warehouse": "The branch has no warehouse.",
+      "no_cost": "A cost is needed: a unit cost or a total value.",
+      "cost_and_value": "Give a unit cost or a total value, not both.",
+      "value_not_exact": "This value is not the quantity times a unit cost: give the unit cost.",
+      "zero_cost": "A cost of zero is not accepted: give the real cost.",
+      "batch_needed": "This item is kept by batch: give the batch number.",
+      "expiry_needed": "This item has an expiry date: give it.",
+      "not_batch_item": "This item is not kept by batch.",
+      "stock_exists": "This item already has stock in that warehouse.",
+      "unit_conflict": "The unit after the quantity differs from the Unit column.",
+      "not_whole": "Must be a whole number."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You are not allowed to do this.",
+      "unreadable_file": "The file cannot be read. Use a CSV, an Excel (.xlsx) file or a Tally XML export.",
+      "too_many_rows": "The file has too many rows (at most 20,000): split it.",
+      "file_too_large": "The file is too large (at most 20 MB).",
+      "mapping_incomplete": "Match every field marked * to a column.",
+      "import_has_errors": "The file has rows with problems; nothing was imported. Check it again.",
+      "import_closed": "This import is finished. Upload the file again to start another.",
+      "import_not_checked": "Check the file before importing it.",
+      "already_imported": "This file was already imported.",
+      "opening_already_imported": "An opening trial balance is already imported. Undo it first.",
+      "opening_no_fiscal_year": "There is no fiscal year for the opening date. Create the year first (Accounts → Periods).",
+      "opening_period_closed": "The month of the opening date is locked.",
+      "invalid_import_option": "One of the choices is not valid.",
+      "not_undoable": "This kind of import cannot be undone.",
+      "import_not_committed": "Only an import that was done can be undone.",
+      "import_not_found": "There is no such import.",
+      "unknown_import_kind": "There is no such kind of import."
+    },
+    "recon": {
+      "title": "Opening balances check",
+      "hint": "The trial balance you imported against what the books now say, account by account. Opening balance equity must be zero.",
+      "none": "No opening trial balance has been imported yet.",
+      "goImport": "Import one",
+      "ties": "Everything ties.",
+      "differs": "Differences found.",
+      "openingDate": "Opening date",
+      "account": "Account",
+      "file": "In your file",
+      "books": "In the books",
+      "difference": "Difference",
+      "control": "from bills / stock",
+      "equity": "Opening balance equity",
+      "equityOk": "Zero: all ties",
+      "equityNot": "Not zero",
+      "fileTotals": "Your file: total debit / total credit",
+      "booksTotals": "The books: total debit / total credit",
+      "whatToDo": "A difference on receivables, payables or inventory means a bill or a stock line is missing or differs from your file; a difference on another account means the trial balance row was not imported as given. Fix it with Undo and a corrected file, or find the entry in the Day book."
+    }
+  },
+  "assistant": {
+    "title": "Assistant",
+    "hint": "Type what happened, in your own words. The assistant prepares it for you and waits for your yes before anything is final.",
+    "ask": "What would you like to do?",
+    "placeholder": "Received 5,000 cash from Ali Traders against INV-1093",
+    "send": "Ask",
+    "working": "Working…",
+    "answer": "Answer",
+    "waiting": "Waiting for you",
+    "nothingWaiting": "Nothing is waiting for your decision.",
+    "recent": "Recent activity",
+    "noHistory": "Nothing yet.",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "openDraft": "Open the document",
+    "examples": {
+      "receipt": "Received 5,000 cash from Ali Traders against INV-1093",
+      "payment": "Paid 3,000 to Mill Textiles against BILL-12",
+      "owed": "Who owes me?",
+      "owe": "Who do I owe?"
+    },
+    "tools": {
+      "find_party": "Look up a customer or supplier",
+      "get_open_bills": "Unpaid invoices",
+      "get_receivables_ageing": "What customers owe",
+      "get_payables_ageing": "What is owed to suppliers",
+      "list_industry_packs": "Ready-made setups",
+      "create_draft_receipt": "Draft receipt",
+      "create_draft_payment": "Draft payment",
+      "post_voucher": "Post to the books",
+      "cancel_document": "Cancel a document",
+      "apply_industry_pack": "Apply a setup"
+    },
+    "status": {
+      "done": "Done",
+      "pending": "Waiting for you",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "denied": "Not allowed",
+      "failed": "Could not do it"
+    },
+    "risk": {
+      "read": "Looks something up",
+      "draft": "Prepares a draft",
+      "commit": "Changes the books"
+    },
+    "messages": {
+      "not_understood": "I did not understand that. Try one of the examples below the box.",
+      "party_not_found": "I could not find “{{name}}”. Check the spelling, or add them first.",
+      "party_ambiguous": "More than one match for “{{name}}”. Type the full name:",
+      "assistant_not_configured": "The smart assistant is not set up yet. Short sentences like the examples still work."
+    },
+    "summary": {
+      "draft": "{{party}}: {{amount}}",
+      "settles": "Settles {{bill}} for {{amount}}.",
+      "onAccount": "The rest, {{amount}}, stays on account.",
+      "allOnAccount": "All of it stays on account.",
+      "stillDraft": "This is only a draft. Open it, check it and post it.",
+      "willPost": "Will post this draft to the books when you confirm.",
+      "posted": "Posted as {{number}}.",
+      "willCancel": "Will cancel this document when you confirm.",
+      "cancelled": "Cancelled.",
+      "pack": "Will apply the setup “{{code}}”.",
+      "noParties": "No one matches.",
+      "noBills": "No unpaid invoices.",
+      "nobodyOwes": "Nothing is outstanding.",
+      "total": "Total"
+    },
+    "codes": {
+      "generic": "Something went wrong.",
+      "permission_denied": "You do not have permission to do this.",
+      "ai_invalid_arguments": "The request was incomplete.",
+      "bill_not_found": "That invoice or bill is not open for this customer or supplier.",
+      "wrong_party_kind": "This is not that kind of party.",
+      "no_money_account": "There is no cash or bank account to use.",
+      "no_branch": "The business has no branch.",
+      "voucher_not_found": "That document was not found.",
+      "voucher_not_draft": "Only a draft can be posted.",
+      "not_found": "That was not found."
+    },
+    "errors": {
+      "generic": "Something went wrong. Nothing was changed.",
+      "permission_denied": "You do not have permission to use the assistant.",
+      "ai_not_your_action": "Only the person who asked can decide this.",
+      "ai_action_not_pending": "This was already decided.",
+      "ai_action_not_found": "This action no longer exists."
+    }
+  },
+  "rail": {
+    "title": "All features",
+    "search": "Find a feature: receipt, stock, VAT",
+    "jump": "All features",
+    "noMatch": "Nothing matches that. Try a shorter word.",
+    "soon": "Soon",
+    "groups": {
+      "buy": {
+        "title": "Procurement",
+        "sub": "Suppliers, orders and bills"
+      },
+      "stock": {
+        "title": "Inventory",
+        "sub": "Stock, counts and transfers"
+      },
+      "sell": {
+        "title": "Sales & Distribution",
+        "sub": "Invoicing, till and reminders"
+      },
+      "collect": {
+        "title": "Finance & Banking",
+        "sub": "Receipts, payments and banks"
+      },
+      "report": {
+        "title": "Reports & Compliance",
+        "sub": "Statements, VAT and filing"
+      },
+      "behind": {
+        "title": "Administration",
+        "sub": "People, access and setup"
+      }
+    },
+    "count_one": "{{count}} screen",
+    "count_other": "{{count}} screens"
+  },
+  "features": {
+    "suppliers": {
+      "title": "Suppliers"
+    },
+    "purchaseOrder": {
+      "title": "Purchase orders"
+    },
+    "purchaseBill": {
+      "title": "Purchase bill",
+      "hint": "Shortcut F9"
+    },
+    "purchaseReturn": {
+      "title": "Purchase return"
+    },
+    "purchaseList": {
+      "title": "All purchases"
+    },
+    "approvals": {
+      "title": "Approvals"
+    },
+    "items": {
+      "title": "Items",
+      "hint": "Products and units"
+    },
+    "stockOnHand": {
+      "title": "Stock on hand"
+    },
+    "stockAdjustment": {
+      "title": "Stock adjustment"
+    },
+    "branchTransfer": {
+      "title": "Branch transfers"
+    },
+    "stockCount": {
+      "title": "Stock count"
+    },
+    "barcodeLabels": {
+      "title": "Barcode labels",
+      "desc": "Print price and barcode labels for shelves and bags."
+    },
+    "newInvoice": {
+      "title": "New sales invoice",
+      "hint": "Shortcut F8"
+    },
+    "salesList": {
+      "title": "Sales documents"
+    },
+    "till": {
+      "title": "Open the till"
+    },
+    "reminders": {
+      "title": "Collection reminders"
+    },
+    "receipt": {
+      "title": "Receipts",
+      "hint": "Money in from a customer"
+    },
+    "payment": {
+      "title": "Payments",
+      "hint": "Pay a supplier or an expense"
+    },
+    "cheques": {
+      "title": "Post-dated cheques"
+    },
+    "journal": {
+      "title": "Journal voucher"
+    },
+    "ageing": {
+      "title": "Ageing"
+    },
+    "bankMatching": {
+      "title": "Bank matching"
+    },
+    "dayBook": {
+      "title": "Day book"
+    },
+    "profitLoss": {
+      "title": "Profit and loss"
+    },
+    "balanceSheet": {
+      "title": "Balance sheet"
+    },
+    "trialBalance": {
+      "title": "Trial balance"
+    },
+    "vatReturn": {
+      "title": "VAT return"
+    },
+    "moreReports": {
+      "title": "More reports"
+    },
+    "employees": {
+      "title": "Employees",
+      "desc": "Staff records, with visa and Emirates ID expiry alerts."
+    },
+    "payroll": {
+      "title": "Payroll and WPS",
+      "desc": "Monthly pay run and the WPS salary file for the bank."
+    },
+    "roles": {
+      "title": "Who can do what"
+    },
+    "importData": {
+      "title": "Import data"
+    },
+    "catalog": {
+      "title": "Catalog setup"
+    },
+    "pricing": {
+      "title": "Price lists"
+    },
+    "assistant": {
+      "title": "Assistant"
+    },
+    "thisPc": {
+      "title": "This PC"
+    },
+    "reorder": {
+      "title": "Reorder"
+    },
+    "costCentres": {
+      "title": "Cost centres"
+    },
+    "syncConflicts": {
+      "title": "Sync conflicts"
+    },
+    "setup": {
+      "title": "Setup"
+    },
+    "statementSheet": {
+      "title": "Statement sheet"
+    }
+  },
+  "soon": {
+    "back": "Back to home",
+    "unknown": "That screen does not exist.",
+    "note": "This screen is in the build plan and is not available yet. Everything else in the list works today."
+  },
+  "approvals": {
+    "title": "Approvals",
+    "intro": "Documents that wait for a manager before they can be posted, and the rules that decide which ones wait.",
+    "inbox": "Approval requests",
+    "filter": "Show",
+    "filters": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "all": "All"
+    },
+    "none": {
+      "pending": "Nothing is waiting for approval.",
+      "approved": "No approved requests yet.",
+      "rejected": "No rejected requests.",
+      "all": "No approval requests yet."
+    },
+    "asked": "Asked {{when}}",
+    "statuses": {
+      "pending": "Waiting",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "reason": "Reason",
+    "reasonLabel": "Reason (optional)",
+    "approve": "Approve",
+    "reject": "Reject",
+    "rules": "Approval rules",
+    "rulesIntro": "A document whose total is above the amount waits for approval. One rule per kind of document.",
+    "noRules": "No rules yet: nothing waits for approval.",
+    "above": "Above AED {{amount}}",
+    "selfOk": "The person who asked may approve",
+    "selfNo": "Someone else must approve",
+    "remove": "Remove",
+    "removeRule": "Remove the rule for {{type}}",
+    "addRule": "Add or change a rule",
+    "docType": "Kind of document",
+    "threshold": "Needs approval above (AED)",
+    "allowSelf": "The person who asked may approve",
+    "saveRule": "Save rule",
+    "docTypes": {
+      "quotation": "Quotation",
+      "sales_order": "Sales order",
+      "delivery_note": "Delivery note",
+      "sales_invoice": "Sales invoice",
+      "sales_return": "Sales return",
+      "purchase_order": "Purchase order",
+      "goods_receipt": "Goods receipt",
+      "purchase_bill": "Purchase bill",
+      "purchase_return": "Purchase return",
+      "stock_adjustment": "Stock adjustment",
+      "payment": "Payment voucher",
+      "expense": "Expense voucher"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "cannot_approve_own_request": "Someone else must approve this request.",
+      "approval_request_not_pending": "This request has already been answered.",
+      "approval_request_not_found": "This request no longer exists.",
+      "approval_reason_required": "Give a reason when you reject a request.",
+      "approval_draft_changed": "The draft changed after it was sent for approval. Ask again.",
+      "no_approval_needed": "No rule asks approval for this document.",
+      "approval_not_a_draft": "Only a draft can be sent for approval."
+    }
+  },
+  "counting": {
+    "title": "Stock counts",
+    "intro": "Count a warehouse against the books. The differences become a draft stock adjustment when you finish.",
+    "start": "Start a count",
+    "warehouse": "Warehouse",
+    "date": "Count date",
+    "note": "Note (optional)",
+    "list": "Counts",
+    "none": "No counts yet.",
+    "countOf": "Count of {{date}}",
+    "back": "All counts",
+    "statuses": {
+      "open": "Counting",
+      "finished": "Finished",
+      "cancelled": "Cancelled"
+    },
+    "item": "Item",
+    "books": "In the books",
+    "counted": "Counted",
+    "difference": "Difference",
+    "countedFor": "Counted quantity of {{item}}",
+    "save": "Save counts",
+    "saveFirst": "Save the quantities you typed before you finish.",
+    "uncounted": "Items nobody counted",
+    "skip": "Leave them as they are",
+    "zero": "Treat them as none left",
+    "finish": "Finish and make the adjustment",
+    "cancel": "Cancel this count",
+    "adjustment": "The differences are in a draft stock adjustment.",
+    "openAdjustment": "Open the adjustment",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "stock_count_not_found": "This count no longer exists.",
+      "stock_count_not_open": "This count is already finished or cancelled.",
+      "warehouse_not_in_branch": "That warehouse does not belong to the branch.",
+      "count_line_not_in_count": "A line does not belong to this count."
+    }
+  },
+  "bank": {
+    "title": "Bank matching",
+    "intro": "Bring in a bank statement and match each line to what is in the books, so the bank balance and the books agree.",
+    "noAccounts": "There is no bank account yet. Add one in the chart of accounts first.",
+    "account": "Bank account",
+    "reconciliation": "Does the bank agree with the books?",
+    "reconciled": "Agrees",
+    "notReconciled": "Differences left",
+    "statementClosing": "Statement closing balance",
+    "bookBalance": "Balance in the books",
+    "adjustedBank": "Bank, adjusted",
+    "adjustedBook": "Books, adjusted",
+    "difference": "Difference",
+    "unmatchedNote": "Not yet in the books: AED {{bank}}. Not yet in the bank: AED {{books}}.",
+    "import": "Import a statement",
+    "importHint": "A CSV or Excel file with a date, an amount (or debit and credit columns), and optionally a description and reference. Money out is negative.",
+    "file": "Statement file",
+    "opening": "Opening balance (optional)",
+    "closing": "Closing balance (optional)",
+    "importButton": "Import statement",
+    "imported": "{{lines}} lines read, {{duplicates}} already imported before, {{matched}} matched to the books.",
+    "statements": "Statements",
+    "noStatements": "No statement imported for this account yet.",
+    "openLines_one": "{{count}} line is not matched yet",
+    "openLines_other": "{{count}} lines are not matched yet",
+    "autoMatch": "Match automatically",
+    "autoMatched_one": "{{count}} line matched",
+    "autoMatched_other": "{{count}} lines matched",
+    "date": "Date",
+    "line": "Statement line",
+    "amount": "Amount (AED)",
+    "match": "Match",
+    "matched": "Matched",
+    "unmatch": "Undo",
+    "nothingToMatch": "Nothing in the books with this amount",
+    "matchWith": "Book entry for the statement line of {{date}}",
+    "matchButton": "Match",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "not_a_bank_account": "That account is not a bank account.",
+      "bank_statement_not_found": "This statement no longer exists.",
+      "bank_statement_line_not_found": "This statement line no longer exists.",
+      "bank_line_already_matched": "This line is already matched.",
+      "bank_match_amounts_differ": "The amounts are different, so they cannot be matched.",
+      "bank_match_wrong_account": "That entry belongs to a different bank account.",
+      "bank_statement_unreadable": "The file could not be read. Check it has a date and an amount column."
+    }
+  },
+  "reminders": {
+    "title": "Collection reminders",
+    "intro": "Remind customers with overdue invoices, on the days you choose, once for each stage.",
+    "recordingNote": "Messages are recorded here until a WhatsApp or e-mail service is connected.",
+    "policy": "When to remind",
+    "enabled": "Send reminders automatically",
+    "stages": "Days after the due date",
+    "stagesHint": "Enter up to 8 different days between 1 and 365, such as 1, 7, 14, 30.",
+    "channel": "Send by",
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "email": "E-mail"
+    },
+    "language": "Message language",
+    "languages": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "minAmount": "Skip below (AED)",
+    "save": "Save settings",
+    "saved": "Saved.",
+    "run": "Run the reminders",
+    "runHint": "Each customer who reaches a new stage is reminded once. Running it again does not repeat a reminder.",
+    "runNow": "Run reminders now",
+    "runResult": "{{sent}} reminded, {{already}} already reminded at this stage, {{notDue}} not due yet, {{skipped}} without a number or address, {{failed}} failed.",
+    "sendOne": "Remind one customer now",
+    "customer": "Customer",
+    "sendNow": "Send a reminder now",
+    "sentTo": "Reminder recorded for AED {{amount}} overdue.",
+    "history": "What was sent",
+    "noHistory": "No reminders yet.",
+    "customerUnknown": "A customer",
+    "automatic": "Automatic",
+    "manual": "Sent by hand",
+    "statuses": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "skipped": "Skipped"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have permission to do that.",
+      "nothing_overdue": "This customer has nothing overdue.",
+      "reminder_stages_invalid": "Reminder days must be between 1 and 365, each once.",
+      "messaging_unknown_provider": "The messaging service is not set up on this server.",
+      "nothing_open": "This customer owes nothing, so there is no statement to send."
+    },
+    "sendStatement": "Send a statement of account",
+    "statementSent": "Statement recorded: AED {{amount}} due.",
+    "statementKind": "Statement of account"
+  },
+  "till": {
+    "title": "The till",
+    "intro": "Open a shift, ring up sales with cash and card, and close the shift with a cash count.",
+    "register": "Till",
+    "setup": {
+      "title": "Set up your first till",
+      "hint": "A till takes its stock from one warehouse, keeps cash in a cash account, and (optionally) takes card payments into a bank account.",
+      "name": "Name",
+      "code": "Code",
+      "warehouse": "Stock comes from",
+      "cashAccount": "Cash account",
+      "cardAccount": "Card payments go to",
+      "noCard": "This till takes no cards",
+      "create": "Create the till"
+    },
+    "open": {
+      "title": "Open a shift on {{name}}",
+      "hint": "Count the cash already in the drawer. This is the opening float.",
+      "float": "Opening float (AED)",
+      "button": "Open the shift"
+    },
+    "xreport": "Shift so far (X report)",
+    "shift": {
+      "opened": "opened {{when}}",
+      "sales": "Sales",
+      "total": "Total sold (AED)",
+      "cash": "Cash kept (AED)",
+      "card": "Card (AED)",
+      "changeGiven": "Change given (AED)",
+      "expectedCash": "Cash that should be in the drawer (AED)",
+      "refunded": "Cash refunded"
+    },
+    "search": {
+      "label": "Find an item",
+      "placeholder": "Name, SKU or scan a barcode",
+      "none": "No item matches that.",
+      "chooseVariant": "Choose the variant",
+      "addFailed": "That item could not be added. Check it has an active variant."
+    },
+    "cart": {
+      "title": "This sale",
+      "item": "Item",
+      "qty": "Qty",
+      "price": "Price (excl. VAT)",
+      "amount": "Amount",
+      "remove": "Remove",
+      "removeFor": "Remove {{item}}",
+      "qtyFor": "Quantity of {{item}}",
+      "priceFor": "Price of {{item}}",
+      "noPrice": "type a price",
+      "empty": "Nothing in this sale yet. Find an item above."
+    },
+    "net": "Subtotal",
+    "vat": "VAT",
+    "total": "Total",
+    "estimate": "Amounts here are an estimate; the posted invoice decides.",
+    "pay": {
+      "title": "Payment",
+      "cash": "Cash handed over (AED)",
+      "card": "Card (AED)",
+      "exact": "Exact",
+      "fullCard": "Full amount",
+      "owed": "Still to pay: AED {{amount}}",
+      "change": "Change: AED {{amount}}",
+      "cardTooMuch": "The card amount cannot be more than the total.",
+      "complete": "Complete the sale",
+      "onAccount": "On account: AED {{amount}}",
+      "onAccountLabel": "On account"
+    },
+    "receipt": {
+      "title": "Sale complete",
+      "invoice": "Invoice",
+      "change": "Give change: AED {{amount}}",
+      "newSale": "New sale",
+      "onAccount": "Left on account"
+    },
+    "close": {
+      "start": "Close the shift",
+      "title": "Close the shift",
+      "hint": "Count the drawer and enter what is there now.",
+      "expected": "Should hold",
+      "counted": "Counted (AED)",
+      "button": "Close and save",
+      "cancel": "Not now",
+      "done": "Shift closed",
+      "exact": "The drawer is exactly right.",
+      "short": "The drawer is short by AED {{amount}}.",
+      "over": "The drawer is over by AED {{amount}}."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "A manager must approve a refund.",
+      "pos_register_not_found": "This till no longer exists.",
+      "pos_shift_not_found": "This shift no longer exists.",
+      "pos_shift_already_open": "This till already has an open shift.",
+      "pos_shift_not_open": "This shift is closed.",
+      "pos_register_code_taken": "Another till already uses that code.",
+      "pos_register_account_invalid": "Pick a cash account for the drawer and a bank account for cards.",
+      "pos_no_card_account": "This till takes no cards.",
+      "pos_card_exceeds_total": "The card amount cannot be more than the total.",
+      "pos_underpaid": "The payment does not cover the total.",
+      "below_minimum_price": "A price is below the item's minimum price.",
+      "idempotency_key_reused": "That sale was already sent with different items. Start a new sale.",
+      "pos_sale_not_found": "No till sale has that invoice number.",
+      "pos_return_unknown_line": "That line is not part of the sale."
+    },
+    "customer": {
+      "title": "Customer",
+      "label": "Sell to a customer (optional)",
+      "placeholder": "Search customers",
+      "walkIn": "No customer: a walk-in sale, paid in full.",
+      "selling": "Selling to",
+      "clear": "Change"
+    },
+    "slip": {
+      "receipt": "Receipt",
+      "zReport": "Z report: end of shift",
+      "change": "Change",
+      "thanks": "Thank you",
+      "opened": "Opened",
+      "closed": "Closed",
+      "float": "Opening float",
+      "difference": "Difference",
+      "printReceipt": "Print receipt",
+      "printZ": "Print Z report"
+    },
+    "held": {
+      "hold": "Hold this sale",
+      "title": "Held sales ({{count}})",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "recall": "Recall",
+      "discard": "Discard",
+      "cartNotEmpty": "Finish or hold the current sale first."
+    },
+    "returns": {
+      "open": "Take a sale back",
+      "title": "Take a sale back",
+      "hint": "Find the sale by its invoice number, then say how much comes back. A manager approves the refund.",
+      "close": "Close",
+      "number": "Invoice number",
+      "find": "Find the sale",
+      "nothingLeft": "Everything on this sale has already come back.",
+      "canReturn": "Can come back",
+      "bringsBack": "Bringing back",
+      "qtyFor": "Quantity coming back of {{item}}",
+      "method": "Refund by",
+      "cash": "Cash",
+      "card": "Card",
+      "refund": "Take back and refund",
+      "done": "Return {{number}} posted",
+      "refundCash": "Give back in cash: AED {{amount}}",
+      "refundCard": "Refund to the card: AED {{amount}}",
+      "noRefund": "Nothing to pay back: it came off what the customer owed.",
+      "onAccountReduced": "Taken off what the customer owed: AED {{amount}}",
+      "another": "Another return"
+    },
+    "offline": {
+      "title": "Sales waiting to be sent",
+      "waiting_one": "{{count}} sale is saved on this PC and waits for the connection.",
+      "waiting_other": "{{count}} sales are saved on this PC and wait for the connection.",
+      "sendNow": "Send now",
+      "refused": "The sale of {{time}} (AED {{total}}) was refused: {{reason}}",
+      "discard": "Discard",
+      "savedTitle": "Saved on this PC",
+      "savedHint": "The branch PC cannot be reached. This sale is kept here and is sent by itself when the connection is back. Give the customer the goods; no receipt can be printed yet.",
+      "blocksClose": "Send the {{count}} waiting sale(s) before closing the shift."
+    }
+  },
+  "labels": {
+    "title": "Barcode labels",
+    "intro": "Pick items, say how many labels of each, and print them for shelves, bags and cartons.",
+    "add": "Add items",
+    "search": "Find an item",
+    "searchPlaceholder": "Name, SKU or barcode",
+    "noBarcode": "{{item}} has no barcode yet.",
+    "createBarcode": "Create an in-store barcode and add it",
+    "list": "Labels to print",
+    "empty": "No labels yet. Search for an item above.",
+    "item": "Item",
+    "barcode": "Barcode",
+    "copies": "Copies",
+    "copiesFor": "Copies of the label for {{item}}",
+    "remove": "Remove",
+    "removeFor": "Remove {{item}}",
+    "print": "Print",
+    "size": "Label size",
+    "sizes": {
+      "roll50x30": "Roll label 50 × 30 mm",
+      "roll40x25": "Roll label 40 × 25 mm",
+      "sheetA4": "A4 sheet, 3 × 8 labels"
+    },
+    "withPrice": "Show the price",
+    "withArabic": "Show the Arabic name",
+    "priceNote": "The price is the current selling price including VAT, as the pricing engine quotes it for one unit.",
+    "preview": "Preview",
+    "printButton_one": "Print {{count}} label",
+    "printButton_other": "Print {{count}} labels",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "barcode_taken": "That barcode is already used."
+    }
+  },
+  "people": {
+    "title": "Staff",
+    "intro": "Who works for the business, what they are paid, and which papers are running out.",
+    "toPayroll": "Payroll",
+    "add": "Add an employee",
+    "list": "Staff list",
+    "search": "Search staff",
+    "show": "Show",
+    "empty": "No employees yet.",
+    "details": "Details and pay",
+    "monthlyTotal": "Monthly pay",
+    "status": {
+      "active": "Working",
+      "left": "Left",
+      "all": "Everyone"
+    },
+    "col": {
+      "employee": "Employee",
+      "job": "Job",
+      "joined": "Joined",
+      "monthly": "Monthly pay",
+      "status": "Status"
+    },
+    "expiring": {
+      "title": "Papers running out ({{count}})"
+    },
+    "expiry": {
+      "expired_one": "Expired {{count}} day ago",
+      "expired_other": "Expired {{count}} days ago",
+      "today": "Expires today",
+      "inDays_one": "Expires in {{count}} day",
+      "inDays_other": "Expires in {{count}} days"
+    },
+    "docTypes": {
+      "passport": "Passport",
+      "residence_visa": "Residence visa",
+      "emirates_id": "Emirates ID",
+      "labour_card": "Labour card",
+      "health_insurance": "Health insurance",
+      "driving_licence": "Driving licence",
+      "other": "Other"
+    },
+    "docs": {
+      "title": "Papers",
+      "none": "No papers recorded yet.",
+      "noExpiry": "No expiry date",
+      "type": "Paper",
+      "number": "Number",
+      "issued": "Issued",
+      "expires": "Expires",
+      "add": "Add the paper",
+      "remove": "Remove",
+      "removeFor": "Remove the {{type}}"
+    },
+    "gratuity": {
+      "title": "End-of-service gratuity",
+      "hint": "What would be owed if service ended on the day chosen (default: today). 21 days of basic pay a year for the first five years, 30 after, at least one year of service.",
+      "asOf": "Service ends on",
+      "service": "Years of service",
+      "days": "Days of pay owed",
+      "amount": "Gratuity",
+      "notYet": "Less than one year of service: no gratuity is owed yet.",
+      "capped": "Capped at two years of basic pay."
+    },
+    "leaving": {
+      "title": "Leaving",
+      "left": "Left on {{date}}.",
+      "bringBack": "Bring back",
+      "lastDay": "Last day",
+      "mark": "Mark as left"
+    },
+    "form": {
+      "who": "Who",
+      "pay": "Monthly pay (AED)",
+      "bank": "How they are paid (for the bank file)",
+      "code": "Employee code",
+      "nameEn": "Name in English",
+      "nameAr": "Name in Arabic",
+      "jobTitle": "Job title",
+      "department": "Department",
+      "nationality": "Nationality",
+      "joinDate": "Joined on",
+      "phone": "Phone",
+      "email": "Email",
+      "basic": "Basic salary",
+      "housing": "Housing",
+      "transport": "Transport",
+      "other": "Other allowances",
+      "personCode": "Person code (labour card, 14 digits)",
+      "routingCode": "Bank routing code",
+      "iban": "IBAN",
+      "create": "Add the employee",
+      "save": "Save changes",
+      "saved": "Saved.",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "employee_code_taken": "Another employee has that code.",
+      "employee_dates_invalid": "The dates do not fit: leaving before joining, or a paper expiring before it was issued.",
+      "employee_not_found": "There is no such employee.",
+      "permission_denied": "You do not have access to staff records."
+    }
+  },
+  "payroll": {
+    "title": "Payroll",
+    "intro": "One run a month: check each person's pay, post it to the books, pay it, and send the bank file.",
+    "toStaff": "Staff",
+    "runs": "Payroll runs",
+    "none": "No payroll run yet.",
+    "runTitle": "Payroll for {{month}}",
+    "paidOn": "paid on {{date}}",
+    "status": {
+      "draft": "Draft",
+      "posted": "Posted",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    },
+    "col": {
+      "month": "Month",
+      "status": "Status",
+      "gross": "Gross pay",
+      "net": "Net pay"
+    },
+    "new": {
+      "title": "Make a payroll run",
+      "month": "Month",
+      "year": "Year",
+      "branch": "Branch",
+      "make": "Make the run",
+      "hint": "Everyone on the books that month gets a line, with their current pay. Someone who joined or left part-way is paid for their days only."
+    },
+    "line": {
+      "employee": "Employee",
+      "fixed": "Monthly pay",
+      "additions": "Added",
+      "unpaid": "Unpaid days",
+      "deduction": "Taken off",
+      "advance": "Advance taken back",
+      "net": "Net pay",
+      "additionsFor": "Added to the pay of {{name}}",
+      "unpaidFor": "Unpaid days of {{name}}",
+      "advanceFor": "Advance taken back from {{name}}"
+    },
+    "totals": "Totals (net pay, advances taken back)",
+    "gratuityNote": "This run also adds AED {{amount}} to the end-of-service provision.",
+    "actions": "Actions",
+    "post": "Post to the books",
+    "delete": "Delete the draft",
+    "payFrom": "Pay from",
+    "pay": "Pay the salaries",
+    "cancelRun": "Cancel the run",
+    "cancelPayment": "Cancel the payment",
+    "reason": "Reason",
+    "close": "Close",
+    "sif": "Download the bank file (WPS)",
+    "sifHint": "Needs the employer's bank details below and each person's code, routing code and IBAN.",
+    "settings": {
+      "title": "Bank file settings (WPS)",
+      "hint": "The employer's id (MOHRE) and bank routing code that go on the salary file.",
+      "employerId": "Employer id (MOHRE)",
+      "routing": "Employer bank routing code",
+      "save": "Save",
+      "saved": "Saved."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "payroll_run_exists": "That month already has a payroll run: cancel or delete it first.",
+      "payroll_no_employees": "Nobody was on the books in that month.",
+      "payroll_future_month": "A payroll cannot be made for a month that has not started.",
+      "payroll_net_negative": "The deductions are more than the pay.",
+      "payroll_not_draft": "Only a draft can be changed or deleted.",
+      "payroll_wrong_status": "The run is not in the right state for that.",
+      "payroll_accounts_missing": "The chart of accounts lacks an account payroll posts to (6110, 6260, 2150, 1510 or 2510).",
+      "payroll_sif_incomplete": "The bank file needs the employer's details and each person's code, routing code and IBAN.",
+      "permission_denied": "You do not have access to payroll.",
+      "period_closed": "That period is locked."
+    }
+  },
+  "reorder": {
+    "title": "Reorder",
+    "intro": "Say how low each item may fall; see what is low now and turn it into a draft purchase order.",
+    "low": "Time to order",
+    "levels": "Reorder levels",
+    "nothingLow": "Nothing is at or below its minimum.",
+    "noLevels": "No levels set yet. Add one below.",
+    "noSupplier": "Add a supplier first: a purchase order needs one.",
+    "order": "Order",
+    "includeFor": "Include {{item}} in the order",
+    "qtyFor": "Quantity to order of {{item}}",
+    "col": {
+      "item": "Item",
+      "onHand": "On hand",
+      "min": "Minimum",
+      "max": "Order up to",
+      "sold": "Sold, 30 days",
+      "order": "To order"
+    },
+    "supplier": "Supplier",
+    "warehouse": "Deliver to",
+    "makePo_one": "Make a draft purchase order ({{count}} item)",
+    "makePo_other": "Make a draft purchase order ({{count}} items)",
+    "made_one": "Draft purchase order made with {{count}} line.",
+    "made_other": "Draft purchase order made with {{count}} lines.",
+    "open": "Open it",
+    "setLevel": "Set a level",
+    "findItem": "Find an item",
+    "change": "Change",
+    "min": "Minimum",
+    "max": "Order up to (optional)",
+    "maxHint": "At or below the minimum an item is suggested. Without a maximum, the order brings it back to twice the minimum.",
+    "saveLevel": "Save the level",
+    "remove": "Remove",
+    "removeFor": "Remove the level of {{item}}",
+    "errors": {
+      "generic": "Something went wrong. Try again."
+    }
+  },
+  "costCentres": {
+    "title": "Cost centres",
+    "intro": "Labels for a shop, a project or a route. Tag a draft document with one and everything it posts carries the tag, so profit can be read by centre.",
+    "list": "Cost centres",
+    "none": "No cost centres yet. Add one below.",
+    "code": "Code",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "add": "Add the cost centre",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archiveFor": "Archive {{name}}",
+    "restoreFor": "Restore {{name}}",
+    "profit": {
+      "title": "Profit by cost centre",
+      "hint": "Sales less cost of goods and expenses, split by the tag on each document. Untagged documents are shown apart; together they add up to the business's profit.",
+      "centre": "Cost centre",
+      "untagged": "No cost centre",
+      "sales": "Sales",
+      "costOfGoods": "Cost of goods",
+      "otherIncome": "Other income",
+      "expenses": "Expenses",
+      "net": "Net profit",
+      "total": "Total"
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "cost_centre_code_taken": "Another cost centre has that code."
+    },
+    "tag": "Cost centre of this document",
+    "noTag": "No cost centre"
+  },
+  "syncConflicts": {
+    "title": "Sync conflicts",
+    "intro": "When two places change the same detail of a customer, item or other master record, one value is kept and the other is listed here. Restore puts the lost value back as a new edit by you.",
+    "openOnly": "Show only the ones still open",
+    "none": "No conflicts. Everything agrees.",
+    "what": "{{field}} of a {{table}}",
+    "kept": "Kept",
+    "lost": "Replaced",
+    "why": "Why",
+    "reason": {
+      "later_edit": "The later edit won.",
+      "head_office": "A control field: head office wins."
+    },
+    "restore": "Put the replaced value back",
+    "resolved": "Settled on {{when}}",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have access to sync conflicts."
+    }
+  },
+  "registers": {
+    "none": "Nothing in this period.",
+    "return": "return",
+    "totalFor_one": "Total of {{count}} document",
+    "totalFor_other": "Total of {{count}} documents",
+    "col": {
+      "document": "Document",
+      "date": "Date",
+      "net": "Before VAT",
+      "vat": "VAT",
+      "total": "Total"
+    },
+    "sales": {
+      "title": "Sales register",
+      "party": "Customer",
+      "hint": "Posted invoices and returns by date. A return is shown as a negative; cancelled documents are left out."
+    },
+    "purchases": {
+      "title": "Purchase register",
+      "party": "Supplier",
+      "hint": "Posted supplier bills and returns by date. A return is shown as a negative; cancelled documents are left out."
+    }
+  },
+  "summary": {
+    "groupBy": "Group by",
+    "by": {
+      "sales": "Customer",
+      "purchases": "Supplier",
+      "item": "Item"
+    },
+    "documents": "Documents",
+    "qty": "Quantity",
+    "total": "Total",
+    "sales": {
+      "title": "Sales summary"
+    },
+    "purchases": {
+      "title": "Purchase summary"
+    }
+  },
+  "openOrders": {
+    "title": "Orders still to receive",
+    "hint": "Posted purchase orders with goods not yet received, oldest first.",
+    "none": "Every order has been received.",
+    "order": "Order",
+    "status": "State",
+    "ordered": "Ordered",
+    "left": "Still to receive",
+    "state": {
+      "open": "Nothing received",
+      "partly_received": "Partly received"
+    }
+  },
+  "setup": {
+    "title": "Setup",
+    "intro": "Every place the business is set up, grouped the way you work.",
+    "groups": {
+      "pos": "Point of sale",
+      "selling": "Selling",
+      "buying": "Buying",
+      "stock": "Stock",
+      "accounting": "Accounts and tax",
+      "people": "People",
+      "data": "Data and this PC"
+    },
+    "items": {
+      "tills": {
+        "title": "Tills",
+        "what": "Set up a till with its cash and card accounts, then open shifts."
+      },
+      "cashiers": {
+        "title": "Cashier access",
+        "what": "Who may sell, take cash and refund at the till."
+      },
+      "labels": {
+        "title": "Barcode labels",
+        "what": "Print price and barcode labels for shelves and bags."
+      },
+      "customers": {
+        "title": "Customers",
+        "what": "Customer records, credit limits and price lists."
+      },
+      "pricing": {
+        "title": "Price lists and promotions",
+        "what": "What each item sells for, and to whom."
+      },
+      "reminders": {
+        "title": "Collection reminders",
+        "what": "When overdue customers are reminded, and statements of account."
+      },
+      "suppliers": {
+        "title": "Suppliers",
+        "what": "Supplier records and payment terms."
+      },
+      "approvals": {
+        "title": "Approvals",
+        "what": "Which documents wait for a manager before they post."
+      },
+      "reorder": {
+        "title": "Reorder levels",
+        "what": "How low each item may fall, and a draft purchase order from what is low."
+      },
+      "catalog": {
+        "title": "Items, units and categories",
+        "what": "The product catalogue and how things are measured."
+      },
+      "counts": {
+        "title": "Stock counts",
+        "what": "Count the shelves and correct the stock."
+      },
+      "negative": {
+        "title": "Negative stock",
+        "what": "Items sold below zero, to put right."
+      },
+      "chart": {
+        "title": "Chart of accounts",
+        "what": "The accounts the books are kept in."
+      },
+      "periods": {
+        "title": "Periods and year end",
+        "what": "Lock a month or close the year."
+      },
+      "costCentres": {
+        "title": "Cost centres",
+        "what": "Labels to read profit by shop, project or route."
+      },
+      "vat": {
+        "title": "VAT return",
+        "what": "The VAT 201 figures for a period."
+      },
+      "bank": {
+        "title": "Bank matching",
+        "what": "Match the bank statement to the books."
+      },
+      "staff": {
+        "title": "Staff",
+        "what": "Employees, their pay and papers."
+      },
+      "payroll": {
+        "title": "Payroll and bank file",
+        "what": "Monthly runs and the employer's bank details for the salary file."
+      },
+      "roles": {
+        "title": "Roles and access",
+        "what": "Who can see and do what."
+      },
+      "import": {
+        "title": "Import data",
+        "what": "Bring in items, customers, balances and stock from files or Tally."
+      },
+      "conflicts": {
+        "title": "Sync conflicts",
+        "what": "Differences between places, to settle."
+      },
+      "thisPc": {
+        "title": "This PC",
+        "what": "Backups, network and updates of this computer."
+      }
+    }
+  },
+  "sheet": {
+    "title": "Statement sheet",
+    "intro": "Pick a customer or supplier and what to show: the sheet below follows every choice, and the Excel file has exactly what you see.",
+    "choose": "What to show",
+    "who": "For",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "pick": "Choose…",
+    "show": "Show",
+    "viewStatement": "Every line",
+    "viewPending": "Only what is pending",
+    "includeSettled": "Also show bills already paid",
+    "from": "From",
+    "to": "To",
+    "allDates": "All dates",
+    "columnsTitle": "Columns",
+    "columns": {
+      "date": "Date",
+      "invoice": "Invoice no.",
+      "paid_for": "Paid for",
+      "type": "Type",
+      "narration": "Notes (how it was paid)",
+      "bill": "Bill",
+      "paid": "Paid",
+      "balance": "Balance",
+      "pending": "Pending",
+      "due": "Due date",
+      "days": "Days overdue"
+    },
+    "docTypes": {
+      "receipt": "Receipt",
+      "payment": "Payment",
+      "contra": "Transfer",
+      "credit_note": "Credit note / discount",
+      "debit_note": "Debit note / discount",
+      "sales_return": "Return",
+      "purchase_return": "Return",
+      "sales_invoice": "Invoice",
+      "purchase_bill": "Bill",
+      "journal": "Journal"
+    },
+    "choosePrompt": "Choose a customer or supplier to see the sheet.",
+    "preview": "Sheet",
+    "totalBalance": "Total Balance",
+    "opening": "OPENING",
+    "onAccount": "ON ACCOUNT",
+    "nothing": "Nothing to show for these choices.",
+    "asOf": "as of",
+    "excel": "Download Excel",
+    "csv": "CSV",
+    "print": "Print",
+    "fileLanguage": "File language",
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "permission_denied": "You do not have access to this."
+    }
+  },
+  "problem": {
+    "check": "Check: {{fields}}.",
+    "reason": {
+      "required": "required",
+      "tooShort": "too short",
+      "tooLong": "too long",
+      "format": "wrong format",
+      "email": "not a valid email address",
+      "invalid": "not valid"
+    },
+    "fields": {
+      "name_en": "English name",
+      "name_ar": "Arabic name",
+      "email": "email",
+      "phone": "phone",
+      "whatsapp": "WhatsApp",
+      "trn": "TRN",
+      "code": "code",
+      "sku": "SKU",
+      "qty": "quantity",
+      "unit_price": "unit price",
+      "amount": "amount",
+      "debit": "debit",
+      "credit": "credit",
+      "doc_date": "date",
+      "due_date": "due date",
+      "join_date": "joining date",
+      "expiry_date": "expiry date",
+      "reason": "reason",
+      "narration": "notes",
+      "reference": "reference",
+      "iban": "IBAN",
+      "min_qty": "minimum",
+      "max_qty": "maximum",
+      "opening_float": "opening float",
+      "counted_cash": "counted cash",
+      "credit_days": "credit days",
+      "credit_limit": "credit limit",
+      "line1": "address",
+      "city": "city"
+    }
+  },
+  "date": {
+    "placeholder": "dd/mm/yyyy",
+    "pick": "Open the calendar"
+  },
+  "protection": {
+    "title": "Data protection",
+    "intro": "Seals salaries, payroll amounts, IBANs and every backup file, so a stolen disk or USB stick shows nothing. Turn it on once. Keep the printed recovery key safe: without it, sealed data cannot be recovered if this PC is lost.",
+    "on": "Protection is on.",
+    "off": "Protection is off: salaries, IBANs and backups are stored as plain text.",
+    "plainBackups": "{{count}} older backup(s) are not sealed yet. Press the button below to seal them.",
+    "turnOn": "Turn on data protection",
+    "showKey": "Show the recovery key",
+    "keyTitle": "Recovery key",
+    "keyHelp": "Print this key and keep it somewhere safe, away from this PC. Do not photograph it or send it by message.",
+    "print": "Print",
+    "saved": "I have printed it and put it somewhere safe",
+    "done": "Done",
+    "sealedBadge": "Sealed",
+    "restoreKeyLabel": "Recovery key (leave empty to use this PC's own key)",
+    "restoreKeyConfirm": "Restore this backup",
+    "cancel": "Cancel"
+  },
+  "recovery": {
+    "title": "Lost the recovery key?",
+    "noEscrow": "No emergency copy of the key is held for this business, so a lost key cannot be recovered.",
+    "intro": "If the printed key and the PC are both lost, you can ask the platform administrator to release it. The administrator checks your identity, and you wait {{hours}} hours first, so you can cancel a request you did not make.",
+    "released": "The key was released to you on {{date}}.",
+    "lost": "I lost the recovery key",
+    "reasonLabel": "What happened? (at least a short sentence)",
+    "send": "Send the request",
+    "waiting": "Request sent. The key cannot be released before {{date}}. If you did not ask for this, cancel it now and change your password.",
+    "cancel": "Cancel the request",
+    "errors": {
+      "failed": "The request could not be sent.",
+      "recovery_already_requested": "A request is already waiting.",
+      "no_escrow": "No emergency copy of the key exists."
     }
   }
 }

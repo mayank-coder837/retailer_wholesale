@@ -51,7 +51,7 @@ test("order → part receipt → bill, then cancel, reuse the number and reverse
   await expect(page.getByRole("heading", { name: "Welcome, Buyer Owner" })).toBeVisible();
 
   // The order: 2 rolls at 380.
-  await page.getByRole("link", { name: "Purchases" }).click();
+  await page.goto("/#/purchases");
   await page.getByRole("link", { name: "New order" }).click();
   await page.getByLabel("Supplier", { exact: true }).selectOption(supplier);
   await page.getByLabel("Item", { exact: true }).selectOption({ label: "FAB Poplin fabric" });

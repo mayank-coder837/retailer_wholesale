@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { errorCode, unwrap, type Product } from "@/routes/catalog/queries";
 import { showMoney, splitSource, usePriceLists, type Quote } from "@/routes/pricing/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Product page → Pricing (M1.3): base and minimum price per unit, list prices, promotions, a price check. */
 export function ProductPricing({
@@ -35,7 +37,7 @@ function Problem({ error }: { error: unknown }) {
   return (
     <p role="alert" className="text-sm text-destructive">
       {t(`pricing.errors.${errorCode(error)}`, {
-        defaultValue: t(`catalog.errors.${errorCode(error)}`, { defaultValue: t("catalog.errors.generic") }),
+        defaultValue: problemText(t, "catalog.errors", error, "catalog.errors.generic"),
       })}
     </p>
   );
@@ -61,7 +63,7 @@ function UnitPrices({ product }: { product: Product }) {
   });
   return (
     <div
-      className="flex flex-col gap-2 rounded-lg border p-4"
+      className="flex flex-col gap-2 rounded-lg border p-4 bg-card"
       role="group"
       aria-label={t("pricing.unitPrices")}
     >
@@ -150,7 +152,7 @@ function ListPrice({
   return (
     <form
       aria-label={t("pricing.addListPrice")}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
       onSubmit={(e) => {
         e.preventDefault();
         setSaved(false);
@@ -294,7 +296,7 @@ function NewPromotion({
   return (
     <form
       aria-label={t("pricing.addPromotion")}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
       onSubmit={(e) => {
         e.preventDefault();
         setSaved(false);
@@ -376,10 +378,9 @@ function NewPromotion({
         <span />
         <Field label={t("pricing.validFrom")}>
           {(p) => (
-            <input
+            <DateInput
               {...p}
               className={inputClass}
-              type="date"
               value={form.from}
               onChange={(e) => setForm({ ...form, from: e.target.value })}
             />
@@ -387,10 +388,9 @@ function NewPromotion({
         </Field>
         <Field label={t("pricing.validTo")}>
           {(p) => (
-            <input
+            <DateInput
               {...p}
               className={inputClass}
-              type="date"
               value={form.to}
               onChange={(e) => setForm({ ...form, to: e.target.value })}
             />
@@ -438,7 +438,7 @@ function PriceCheck({
   return (
     <form
       aria-label={t("pricing.check")}
-      className="flex flex-col gap-3 rounded-lg border p-4"
+      className="flex flex-col gap-3 rounded-lg border p-4 bg-card"
       onSubmit={(e) => {
         e.preventDefault();
         check.mutate();

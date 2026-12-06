@@ -1,52 +1,98 @@
 @import "tailwindcss";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/fraunces";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The "Command" design (approved by the founder, 2026-12): a cool light surface, a deep green brand bar, one gold
+ * accent, white cards with large radii and pill-shaped controls, DM Sans for text and Fraunces for headlines,
+ * and a black and gold icon set. Light is the default; dark is a choice the person makes with the toggle.
+ * Values marked "derived" were worked out from the approved ones (contrast checked).
+ */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --border: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --background: #eef1ee;
+  --foreground: #14231c;
+  --card: #ffffff;
+  --card-foreground: #14231c;
+  --muted: #e3ebe6;
+  --muted-foreground: #4a5a52;
+  --primary: #0f3d2e;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #14231c;
+  --accent: #c8962e;
+  --accent-foreground: #1f1604;
+  --accent-soft: #f4e6c3;
+  --border: #d5dcd8;
+  --ring: #c8962e;
   --success: oklch(0.6 0.15 150);
   --destructive: oklch(0.577 0.245 27.325);
-  --radius: 0.625rem;
+  --radius: 1.25rem;
+  /* The brand bar across the top of every signed-in page. */
+  --brand: #0f3d2e;
+  --brand-foreground: #f3f6f4;
+  --sidebar: #ffffff;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --border: oklch(1 0 0 / 10%);
-    --ring: oklch(0.556 0 0);
-  }
+.dark {
+  color-scheme: dark;
+  /* derived: the same green and gold on near-black green surfaces */
+  --background: #0e1411;
+  --foreground: #eef1ee;
+  --card: #161d19;
+  --card-foreground: #eef1ee;
+  --muted: #1f2923;
+  --muted-foreground: #a3b2a9;
+  --primary: #e8c879;
+  --primary-foreground: #1f1604;
+  --secondary: #161d19;
+  --secondary-foreground: #eef1ee;
+  --accent: #c8962e;
+  --accent-foreground: #1f1604;
+  --accent-soft: #4a3a14;
+  --brand: #0b2a20;
+  --brand-foreground: #f3f6f4;
+  --sidebar: #161d19;
+  --border: #ffffff1f;
+  --ring: #e8c879;
+}
+
+/*
+ * Spacing that follows the screen. Text and spacing are in rem, and the root size grows smoothly with the
+ * viewport (15px on a phone to 17px on a wide monitor); rem keeps it in step with the person's own browser text
+ * size. Layouts use fractions and clamp() ranges rather than fixed pixel widths (see the shell and dashboard).
+ */
+html {
+  font-size: clamp(0.9375rem, 0.8125rem + 0.35vw, 1.0625rem);
 }
 
 @theme inline {
+  --font-sans:
+    "DM Sans Variable", "Segoe UI", Tahoma, system-ui, -apple-system, "Noto Sans Arabic", sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Segoe UI", Tahoma, serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
   --color-border: var(--border);
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-destructive: var(--destructive);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius) - 6px);
   --radius-lg: var(--radius);
 }
 
@@ -55,6 +101,157 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+}
+
+/* Printing a till slip: only the .print-sheet is shown, 80 mm wide (a receipt roll). It is hidden on screen. */
+.print-sheet {
+  display: none;
+}
+@media print {
+  /* A named page, so only the slip is 80 mm wide: an ordinary page keeps the browser's own paper. */
+  @page slip {
+    size: 80mm auto;
+    margin: 3mm;
+  }
+  /* Only when a slip is on the page: an ordinary page still prints as it is. */
+  body:has(.print-sheet) > *:not(.print-sheet) {
+    display: none !important;
+  }
+  .print-sheet {
+    page: slip;
+    display: block;
+    width: 74mm;
+    color: #000;
+    background: #fff;
+    font-size: 11px;
+    line-height: 1.35;
+  }
+}
+
+/* Barcode labels: a named page so each label size sets its own paper (see the style tag in the labels screen). */
+.label-bars {
+  display: block;
+  width: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+}
+@media print {
+  .print-sheet--labels {
+    page: labels;
+    width: auto;
+    font-size: 9px;
+  }
+}
+
+/*
+ * Motion. One easing and a few short durations, used everywhere, so the whole product moves the same way: a
+ * quick start that settles softly. Everything here is switched off for people who ask for reduced motion.
+ */
+:root {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* A page change: the new page rises a few pixels as it fades in. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: page-enter 280ms var(--ease-soft) both;
+}
+
+/* Messages that appear (errors, confirmations, results) ease in instead of snapping into place. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[role="alert"],
+[role="status"] {
+  animation: pop-in 240ms var(--ease-soft) both;
+}
+
+/* The feature rail's groups: the panel's height eases between closed and open. */
+.rail-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 320ms var(--ease-soft),
+    opacity 220ms ease;
+}
+.rail-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.rail-panel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Rows of a table light up gently under the pointer. */
+tbody tr {
+  transition: background-color 150ms ease;
+}
+tbody tr:hover {
+  background-color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+/* The theme switch fades instead of flashing. */
+body {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+/* A <details> panel (settings, advanced options) slides open where the browser can animate it. */
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 300ms var(--ease-soft),
+    opacity 220ms ease,
+    content-visibility 300ms allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+details > summary {
+  transition: color 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
   }
 }

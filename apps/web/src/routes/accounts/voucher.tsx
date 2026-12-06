@@ -10,8 +10,10 @@ import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { money, useVoucher } from "@/routes/accounts/queries";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
 import { CodeTag } from "@/components/code-tag";
+import { CostCentreTag } from "@/components/cost-centre-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
 import { useParty } from "@/routes/parties/queries";
+import { problemText } from "@/lib/problem";
 
 /** Accounts → one voucher (M1.5): what it posted; a draft can be posted or deleted here. */
 export function VoucherPage() {
@@ -57,7 +59,7 @@ export function VoucherPage() {
   if (voucher.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`accounts.errors.${errorCode(voucher.error)}`, { defaultValue: t("accounts.errors.generic") })}
+        {problemText(t, "accounts.errors", voucher.error, "accounts.errors.generic")}
       </p>
     );
   const v = voucher.data;
@@ -66,7 +68,7 @@ export function VoucherPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
           {t(`accounts.voucherTypes.${v.doc_type}`)}{" "}
           <span className="font-mono" dir="ltr">
             {v.number ?? ""}
@@ -136,6 +138,7 @@ export function VoucherPage() {
 
       {v.status === "draft" && (
         <div className="flex flex-col gap-3">
+          <CostCentreTag docId={v.id} />
           {lockReason !== null && (
             <Field label={t("accounts.voucher.lockReason")} hint={t("accounts.voucher.lockHint")}>
               {(p) => (
@@ -150,7 +153,7 @@ export function VoucherPage() {
           )}
           {failure && !(errorCode(failure) === "period_locked" && lockReason !== null) && (
             <p role="alert" className="text-destructive">
-              {t(`accounts.errors.${errorCode(failure)}`, { defaultValue: t("accounts.errors.generic") })}
+              {problemText(t, "accounts.errors", failure, "accounts.errors.generic")}
             </p>
           )}
           <div className="flex gap-2">

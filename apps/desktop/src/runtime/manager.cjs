@@ -16,13 +16,14 @@ const { product } = require("./layout.cjs");
 const network = require("./network.cjs");
 const pg = require("./postgres.cjs");
 const { powershell, psQuote } = require("./runner.cjs");
+const sealing = require("./backup-crypto.cjs");
 const { generateSecrets, readSecrets, writeSecrets } = require("./secrets.cjs");
 
 /**
  * @typedef {import("./runner.cjs").Runner} Runner
  * @typedef {import("./hosts.cjs").Host} Host
  * @typedef {ReturnType<typeof import("./layout.cjs").layout>} Layout
- * @typedef {{ runner: Runner, host: Host, layout: Layout, log?: (message: string) => void, healthTimeoutMs?: number }} Context
+ * @typedef {{ runner: Runner, host: Host, layout: Layout, log?: (message: string) => void, healthTimeoutMs?: number, escrowPublicKey?: string | null }} Context
  */
 
 const BACKUP_PREFIX = "smartbiz-";
@@ -328,6 +329,42 @@ async function setLan(ctx, enabled) {
   return config;
 }
 
+/** Replaces a plain file with its sealed form; the plain bytes exist only until this returns. @param {string} file @param {Buffer} key */
+function sealInPlace(file, key) {
+  const sealed = `${file}.sealing`;
+  try {
+    sealing.sealFile(file, sealed, key);
+    fs.renameSync(sealed, file);
+  } finally {
+    fs.rmSync(sealed, { force: true });
+  }
+}
+
+/**
+ * Runs `use` with a plain copy of a backup. A sealed file is opened into the secrets folder (administrators only)
+ * and the copy removed afterwards. The key is the one typed in from the printed recovery key, else this PC's own.
+ * @template T
+ * @param {Layout} l @param {string} file @param {{ data_key?: string }} secrets @param {string | undefined} recoveryKey
+ * @param {(plain: string) => Promise<T>} use
+ */
+async function withPlainBackup(l, file, secrets, recoveryKey, use) {
+  if (!sealing.isSealed(file)) return use(file);
+  const key = recoveryKey
+    ? sealing.keyFromRecovery(recoveryKey)
+    : secrets.data_key
+      ? sealing.decodeKey(secrets.data_key)
+      : null;
+  if (!key) throw new Error("this backup is sealed: the recovery key is needed");
+  fs.mkdirSync(l.secrets, { recursive: true });
+  const plain = path.join(l.secrets, `restore-${crypto.randomUUID()}.dump`);
+  try {
+    sealing.openFile(file, plain, key);
+    return await use(plain);
+  } finally {
+    fs.rmSync(plain, { force: true });
+  }
+}
+
 /** @param {Date} now */
 function backupName(now) {
   const pad = (/** @type {number} */ n) => String(n).padStart(2, "0");
@@ -372,6 +409,7 @@ async function backupNow(ctx, options = {}) {
     fs.rmSync(partial, { force: true });
     throw error;
   }
+  if (secrets.data_key) sealInPlace(partial, sealing.decodeKey(secrets.data_key));
   fs.renameSync(partial, target);
   for (const old of listBackups(l).slice(BACKUP_KEEP)) fs.rmSync(old.file, { force: true });
   if (config.backupCopyDir) copyOut(target, config.backupCopyDir);
@@ -438,7 +476,11 @@ async function setBackupCopy(ctx, folder) {
   return config;
 }
 
-/** Replaces the database with a backup, with the API stopped. @param {Context} ctx @param {string} file @param {{ version?: string }} [options] */
+/**
+ * Replaces the database with a backup, with the API stopped. A sealed backup needs this PC's key or the printed
+ * recovery key; a recovery key typed on a PC that has none is kept as its key afterwards, so the restored data opens.
+ * @param {Context} ctx @param {string} file @param {{ version?: string, recoveryKey?: string }} [options]
+ */
 async function restore(ctx, file, options = {}) {
   const l = ctx.layout;
   const config = readConfig(l.configFile);
@@ -446,22 +488,16 @@ async function restore(ctx, file, options = {}) {
   if (!version) throw new Error("not set up");
   if (!fs.existsSync(file)) throw new Error(`backup not found: ${file}`);
   const secrets = await readSecrets(ctx.runner, l.secretsFile);
-  const c = pg.connection({ port: config.dbPort, user: pg.OWNER, password: secrets.owner_password });
+  const sealed = sealing.isSealed(file);
   await ctx.host.stopApi();
   try {
-    await ctx.runner(
-      path.join(l.runtime(version).pgBin, "pg_restore.exe"),
-      [
-        ...c.args,
-        "--clean",
-        "--if-exists",
-        "--single-transaction",
-        "--exit-on-error",
-        `--dbname=${pg.DATABASE}`,
-        file,
-      ],
-      { env: c.env },
+    await withPlainBackup(l, file, secrets, options.recoveryKey, (plain) =>
+      restoreWith(ctx, plain, version, secrets.owner_password, config.dbPort),
     );
+    if (sealed && options.recoveryKey && !secrets.data_key) {
+      const key = sealing.keyFromRecovery(options.recoveryKey);
+      await writeSecrets(ctx.runner, l.secretsFile, { ...secrets, data_key: sealing.encodeKey(key) });
+    }
   } finally {
     await ctx.host.startApi(version, config);
   }
@@ -469,6 +505,67 @@ async function restore(ctx, file, options = {}) {
     fingerprint: pin(config),
     timeoutMs: ctx.healthTimeoutMs,
   });
+}
+
+/**
+ * Turns data protection on, or checks it and returns the recovery key again. Makes the key if there is none and
+ * saves it first (an interrupted run is simply run again), seals salaries, IBANs and payroll amounts already in the
+ * database, and seals the backups already on disk (also in the owner's copy folder). Returns the recovery key for
+ * the owner to print: it is the only way back into sealed data if this PC is lost.
+ * @param {Context} ctx @returns {Promise<{ recoveryKey: string, sealedRows: number, sealedBackups: number }>}
+ */
+async function protect(ctx) {
+  const escrowPem = ctx.escrowPublicKey === undefined ? product.escrowPublicKey : ctx.escrowPublicKey;
+  const l = ctx.layout;
+  const log = ctx.log ?? (() => {});
+  const config = readConfig(l.configFile);
+  const version = config.runtimeVersion;
+  if (!version) throw new Error("not set up");
+  let secrets = await readSecrets(ctx.runner, l.secretsFile);
+  if (!secrets.data_key) {
+    secrets = { ...secrets, data_key: sealing.encodeKey(sealing.newKey()) };
+    await writeSecrets(ctx.runner, l.secretsFile, secrets);
+    log("data key made");
+  }
+  const key = sealing.decodeKey(/** @type {string} */ (secrets.data_key));
+  const rt = l.runtime(version);
+  await ctx.host.stopApi();
+  let sealedRows = 0;
+  try {
+    const { stdout } = await ctx.runner(rt.python, ["-m", "app.scripts.protect_data", "seal"], {
+      cwd: rt.api,
+      env: {
+        SMARTBIZ_DATABASE_URL: pg.databaseUrl(pg.OWNER, config.dbPort, secrets.owner_password),
+        SMARTBIZ_PRODUCT_CONFIG_PATH: rt.productConfig,
+        SMARTBIZ_DATA_KEY: /** @type {string} */ (secrets.data_key),
+        // A copy of the key that only the platform administrator's private key can open (lost recovery key).
+        ...(escrowPem
+          ? {
+              SMARTBIZ_ESCROW_WRAPPED: sealing.wrapForEscrow(key, escrowPem),
+              SMARTBIZ_ESCROW_FINGERPRINT: sealing.escrowFingerprint(escrowPem),
+            }
+          : {}),
+      },
+    });
+    sealedRows = Number(/(\d+) rows changed/.exec(stdout)?.[1] ?? 0);
+  } finally {
+    await ctx.host.startApi(version, config); // the service reads the secrets file as it starts
+  }
+  await waitForHealthy(localApiUrl(config), { fingerprint: pin(config), timeoutMs: ctx.healthTimeoutMs });
+  let sealedBackups = 0;
+  for (const folder of [l.backups, config.backupCopyDir].filter(Boolean)) {
+    for (const name of fs.existsSync(/** @type {string} */ (folder))
+      ? fs.readdirSync(/** @type {string} */ (folder))
+      : []) {
+      if (!name.startsWith(BACKUP_PREFIX) || !name.endsWith(".dump")) continue;
+      const file = path.join(/** @type {string} */ (folder), name);
+      if (sealing.isSealed(file)) continue;
+      sealInPlace(file, key);
+      sealedBackups++;
+    }
+  }
+  log(`protection on: ${sealedRows} rows, ${sealedBackups} backups sealed`);
+  return { recoveryKey: sealing.recoveryKey(key), sealedRows, sealedBackups };
 }
 
 /**
@@ -500,7 +597,9 @@ async function upgrade(ctx, options) {
   } catch (error) {
     log(`upgrade to ${newVersion} failed, rolling back: ${error}`);
     await ctx.host.stopApi();
-    await restoreWith(ctx, backup, oldVersion, secrets.owner_password, config.dbPort);
+    await withPlainBackup(l, backup, secrets, undefined, (plain) =>
+      restoreWith(ctx, plain, oldVersion, secrets.owner_password, config.dbPort),
+    );
     await ctx.host.installApi(oldVersion, config);
     await ctx.host.startApi(oldVersion, config);
     await waitForHealthy(localApiUrl(config), {
@@ -588,6 +687,7 @@ module.exports = {
   backupNow,
   listBackups,
   restore,
+  protect,
   upgrade,
   openPairing,
   closePairing,

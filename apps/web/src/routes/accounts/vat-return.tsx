@@ -21,6 +21,8 @@ import {
 } from "@/routes/accounts/vat-queries";
 import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 type Length = "quarter" | "month" | "custom";
 const SECTIONS = [
@@ -60,7 +62,9 @@ export function VatReturnPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       <div className="flex flex-wrap items-end gap-4">
         <div role="group" aria-label={t("vat.period")} className="flex flex-wrap gap-1">
@@ -79,9 +83,8 @@ export function VatReturnPage() {
           <>
             <Field label={t("vat.from")} className="w-44">
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   value={custom.from}
                   onChange={(e) => choose(() => setCustom({ ...custom, from: e.target.value }))}
@@ -90,9 +93,8 @@ export function VatReturnPage() {
             </Field>
             <Field label={t("vat.to")} className="w-44">
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   value={custom.to}
                   onChange={(e) => choose(() => setCustom({ ...custom, to: e.target.value }))}
@@ -125,9 +127,7 @@ export function VatReturnPage() {
       {vat.isError && (
         <p role="alert" className="text-destructive">
           {t(`vat.errors.${errorCode(vat.error)}`, {
-            defaultValue: t(`accounts.errors.${errorCode(vat.error)}`, {
-              defaultValue: t("accounts.errors.generic"),
-            }),
+            defaultValue: problemText(t, "accounts.errors", vat.error, "accounts.errors.generic"),
           })}
         </p>
       )}
@@ -187,7 +187,7 @@ function Outcome({ payable, period }: { payable: string; period: Period }) {
   const zero = money(payable) === "0.00";
   const key = zero ? "nil" : refundable ? "refundable" : "payable";
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg border p-4">
+    <div className="flex flex-wrap items-baseline justify-between gap-3 rounded-lg border p-4 bg-card">
       <p>
         <span className="block text-sm text-muted-foreground">
           {t("vat.periodShown", { from: period.from, to: period.to })}

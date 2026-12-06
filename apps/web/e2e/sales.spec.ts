@@ -68,7 +68,7 @@ test("quotation → order → delivery → invoice, sent, cancelled; the books a
   await expect(page.getByRole("heading", { name: "Welcome, Seller Owner" })).toBeVisible();
 
   // The quotation: 20 m at 10, numbered when saved.
-  await page.getByRole("link", { name: "Sales", exact: true }).click();
+  await page.goto("/#/sales");
   await page.getByRole("link", { name: "New quotation" }).click();
   await page.getByLabel("Customer", { exact: true }).selectOption(customer);
   await page.getByLabel("Item", { exact: true }).selectOption({ label: "FAB Poplin fabric" });

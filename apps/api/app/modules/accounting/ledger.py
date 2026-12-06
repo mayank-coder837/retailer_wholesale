@@ -77,10 +77,16 @@ async def write_entry(
     )
     session.add(entry)
     await session.flush()
+    cost_centre_id = (
+        await session.scalar(select(Document.cost_centre_id).where(Document.id == header.source_document_id))
+        if header.source_document_id is not None
+        else None
+    )
     rows = [
         JournalLine(
             tenant_id=header.tenant_id,
             entry_id=entry.id,
+            cost_centre_id=cost_centre_id,
             business_id=header.business_id,
             entry_date=header.entry_date,
             line_no=n,
@@ -376,6 +382,51 @@ async def open_bills(
     return list((await session.scalars(stmt.order_by(Bill.bill_date, Bill.created_at))).all())
 
 
+async def bills_by_document(
+    session: AsyncSession, document_ids: Sequence[uuid.UUID], account_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, list[Bill]]:
+    """The bills each document opened on the given accounts (an invoice opens one)."""
+    if not document_ids:
+        return {}
+    rows = await session.scalars(
+        select(Bill)
+        .where(Bill.document_id.in_(document_ids), Bill.account_id.in_(account_ids))
+        .order_by(Bill.bill_date, Bill.created_at)
+    )
+    out: dict[uuid.UUID, list[Bill]] = {}
+    for bill in rows:
+        if bill.document_id is not None:
+            out.setdefault(bill.document_id, []).append(bill)
+    return out
+
+
+async def settled_references(
+    session: AsyncSession, document_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, list[str]]:
+    """For each document, the references of the bills its lines settled (a receipt's "paid for")."""
+    if not document_ids:
+        return {}
+    undone = select(BillAllocation.reversal_of_id).where(BillAllocation.reversal_of_id.is_not(None))
+    rows = await session.execute(
+        select(JournalEntry.source_document_id, Bill.reference)
+        .select_from(BillAllocation)
+        .join(Bill, Bill.id == BillAllocation.bill_id)
+        .join(JournalLine, JournalLine.id == BillAllocation.journal_line_id)
+        .join(JournalEntry, JournalEntry.id == JournalLine.entry_id)
+        .where(
+            BillAllocation.amount > 0,
+            BillAllocation.id.not_in(undone),
+            JournalEntry.source_document_id.in_(document_ids),
+        )
+        .order_by(Bill.bill_date, Bill.reference)
+    )
+    out: dict[uuid.UUID, list[str]] = {}
+    for document_id, reference in rows.all():
+        if document_id is not None and reference not in out.setdefault(document_id, []):
+            out[document_id].append(reference)
+    return out
+
+
 async def open_bills_on(
     session: AsyncSession, business_id: uuid.UUID, account_type: AccountType
 ) -> list[Bill]:
@@ -438,3 +489,99 @@ async def party_balance_by_side(
 
 def signed_open(bill: Bill) -> Decimal:
     return bill.amount_open if bill.direction == Direction.DEBIT.value else -bill.amount_open
+
+
+@dataclass(frozen=True, slots=True)
+class BookLine:
+    """One posted ledger line of an account, with its id (bank reconciliation matches on it)."""
+
+    line_id: uuid.UUID
+    entry_date: date
+    amount: Decimal  # debit positive, credit negative
+    narration: str | None
+    number: str | None
+    doc_type: str | None
+
+
+async def book_lines(
+    session: AsyncSession,
+    business_id: uuid.UUID,
+    account_id: uuid.UUID,
+    *,
+    date_from: date | None = None,
+    date_to: date | None = None,
+) -> list[BookLine]:
+    """The account's live ledger lines (a cancelled document and its mirror are hidden), oldest first."""
+    filters = [JournalLine.business_id == business_id, JournalLine.account_id == account_id]
+    if date_from is not None:
+        filters.append(JournalLine.entry_date >= date_from)
+    if date_to is not None:
+        filters.append(JournalLine.entry_date <= date_to)
+    rows = await session.execute(
+        select(
+            JournalLine.id,
+            JournalLine.entry_date,
+            JournalLine.debit - JournalLine.credit,
+            JournalEntry.narration,
+            JournalEntry.number,
+            Document.doc_type,
+        )
+        .join(JournalEntry, JournalEntry.id == JournalLine.entry_id)
+        .outerjoin(Document, Document.id == JournalEntry.source_document_id)
+        .where(*filters, _not_cancelled_pair())
+        .order_by(JournalLine.entry_date, JournalEntry.posted_at, JournalLine.line_no)
+    )
+    return [BookLine(*row) for row in rows]
+
+
+async def book_line(
+    session: AsyncSession, line_id: uuid.UUID
+) -> tuple[uuid.UUID, uuid.UUID, BookLine] | None:
+    """(business, account, line) for a ledger line id, or nothing."""
+    row = (
+        await session.execute(
+            select(
+                JournalLine.business_id,
+                JournalLine.account_id,
+                JournalLine.id,
+                JournalLine.entry_date,
+                JournalLine.debit - JournalLine.credit,
+                JournalEntry.narration,
+                JournalEntry.number,
+                Document.doc_type,
+            )
+            .join(JournalEntry, JournalEntry.id == JournalLine.entry_id)
+            .outerjoin(Document, Document.id == JournalEntry.source_document_id)
+            .where(JournalLine.id == line_id)
+        )
+    ).first()
+    if row is None:
+        return None
+    return row[0], row[1], BookLine(*row[2:])
+
+
+async def movement_by_cost_centre(
+    session: AsyncSession, business_id: uuid.UUID, date_from: date, date_to: date
+) -> dict[uuid.UUID | None, dict[uuid.UUID, Decimal]]:
+    """What each account moved in a period, per cost centre (``None``: lines with no cost centre), debit
+    positive. A cancelled document and its mirror are hidden, like in every ledger."""
+    rows = await session.execute(
+        select(
+            JournalLine.cost_centre_id,
+            JournalLine.account_id,
+            func.sum(JournalLine.debit - JournalLine.credit),
+        )
+        .join(JournalEntry, JournalEntry.id == JournalLine.entry_id)
+        .outerjoin(Document, Document.id == JournalEntry.source_document_id)
+        .where(
+            JournalLine.business_id == business_id,
+            JournalLine.entry_date >= date_from,
+            JournalLine.entry_date <= date_to,
+            _not_cancelled_pair(),
+        )
+        .group_by(JournalLine.cost_centre_id, JournalLine.account_id)
+    )
+    out: dict[uuid.UUID | None, dict[uuid.UUID, Decimal]] = {}
+    for centre, account, amount in rows:
+        out.setdefault(centre, {})[account] = amount or ZERO
+    return out

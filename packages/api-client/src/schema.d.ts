@@ -1274,6 +1274,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/fiscal-years/{year_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Fiscal Year
+         * @description Year-end: the year must be over with no drafts; its months are locked and the year marked closed.
+         */
+        post: operations["close_fiscal_year"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/fiscal-years/{year_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reopen Fiscal Year
+         * @description Undo a close: the year is open again and its months are unlocked.
+         */
+        post: operations["reopen_fiscal_year"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/vouchers": {
         parameters: {
             query?: never;
@@ -1354,6 +1394,47 @@ export interface paths {
         };
         /** Party Ledger */
         get: operations["party_ledger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parties/{party_id}/statement-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Party Statement Sheet
+         * @description The account of one customer or supplier as a running statement, or only what is still unpaid, with the
+         *     columns chosen. The Excel file (``/file``) has exactly these rows.
+         */
+        get: operations["party_statement_sheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parties/{party_id}/statement-sheet/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Party Statement Sheet File
+         * @description The statement sheet as an Excel (or CSV) file: a yellow total band, a black header, one line each.
+         */
+        get: operations["party_statement_sheet_file"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1902,6 +1983,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard
+         * @description The owner's six home-screen figures for today.
+         */
+        get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/reports/profit-loss": {
         parameters: {
             query?: never;
@@ -1915,6 +2016,26 @@ export interface paths {
          *     = net profit.
          */
         get: operations["profit_loss"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/cash-flow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cash Flow
+         * @description Where the cash came from and went (indirect): net profit, working capital, fixed assets, financing.
+         */
+        get: operations["cash_flow"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1955,6 +2076,127 @@ export interface paths {
          * @description Every posted journal entry in the period with its lines, oldest first (at most 500 entries).
          */
         get: operations["day_book"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/sales-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales Register
+         * @description Every posted sales invoice and return of the period (a return is negative), with the totals.
+         */
+        get: operations["sales_register"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/purchase-register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Purchase Register
+         * @description Every posted purchase bill and return of the period (a return is negative), with the totals.
+         */
+        get: operations["purchase_register"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/sales-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales Summary
+         * @description What was sold in the period by customer or by item, returns taken off, biggest first.
+         */
+        get: operations["sales_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/purchase-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Purchase Summary
+         * @description What was bought in the period by supplier or by item, returns taken off, biggest first.
+         */
+        get: operations["purchase_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/open-purchase-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Purchase Orders
+         * @description Posted purchase orders with goods still to receive, oldest first.
+         */
+        get: operations["open_purchase_orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exports/{report}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Report
+         * @description A report as an Excel or CSV file. Period reports need ``from`` and ``to``; others ``as_of`` (default
+         *     today).
+         */
+        get: operations["export_report"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2094,6 +2336,1290 @@ export interface paths {
         put?: never;
         /** Undo Import */
         post: operations["undo_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ai Tools */
+        get: operations["list_ai_tools"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Chat */
+        post: operations["ai_chat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/call": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ai Call */
+        post: operations["ai_call"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Ai Actions */
+        get: operations["list_ai_actions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/actions/{action_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Ai Action */
+        post: operations["confirm_ai_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/ai/actions/{action_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Ai Action */
+        post: operations["reject_ai_action"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/statements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Statements */
+        get: operations["list_bank_statements"];
+        put?: never;
+        /**
+         * Import Statement
+         * @description CSV or Excel: a Date, an Amount (or Debit/Credit, Withdrawal/Deposit), and optionally Description and
+         *     Reference. Lines already imported from an overlapping statement are skipped; the rest are matched.
+         */
+        post: operations["import_bank_statement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/statements/{statement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Statement */
+        get: operations["get_bank_statement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/statements/{statement_id}/auto-match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Auto Match */
+        post: operations["auto_match_bank_statement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/lines/{line_id}/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Match Line */
+        post: operations["match_bank_line"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/lines/{line_id}/unmatch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unmatch Line */
+        post: operations["unmatch_bank_line"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/accounts/{account_id}/unmatched-book-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unmatched Book Lines
+         * @description What is in the books for this bank account and not yet matched to a statement line.
+         */
+        get: operations["unmatched_book_lines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/bank/accounts/{account_id}/reconciliation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reconciliation */
+        get: operations["bank_reconciliation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Rules */
+        get: operations["list_approval_rules"];
+        /**
+         * Put Rule
+         * @description One rule per document type per business: a total above the threshold needs approval before posting.
+         */
+        put: operations["put_approval_rule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Rule */
+        delete: operations["delete_approval_rule"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Requests
+         * @description Yours, and everyone's of the kinds you may approve.
+         */
+        get: operations["list_approval_requests"];
+        put?: never;
+        /** Request Approval */
+        post: operations["request_approval"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Approval */
+        get: operations["document_approval"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/requests/{request_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve */
+        post: operations["approve_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/approvals/requests/{request_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject */
+        post: operations["reject_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Counts */
+        get: operations["list_stock_counts"];
+        put?: never;
+        /**
+         * Start Count
+         * @description Freezes what the books say for the warehouse (or the chosen items) as the sheet to count against.
+         */
+        post: operations["start_stock_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-counts/{count_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Count */
+        get: operations["get_stock_count"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-counts/{count_id}/counted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Record */
+        put: operations["record_stock_count"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-counts/{count_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish
+         * @description The differences become a draft stock adjustment (post it like any other; approval if a rule asks).
+         */
+        post: operations["finish_stock_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock-counts/{count_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_stock_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reorder/levels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Levels */
+        get: operations["list_reorder_levels"];
+        /** Put Level */
+        put: operations["put_reorder_level"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reorder/levels/{level_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Level */
+        delete: operations["delete_reorder_level"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reorder/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggestions
+         * @description Items at or below their minimum: how much to order, how fast they sell, what they last cost.
+         */
+        get: operations["reorder_suggestions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reorder/draft-purchase-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft Po */
+        post: operations["reorder_draft_po"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cost-centres": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cost Centres */
+        get: operations["list_cost_centres"];
+        put?: never;
+        /** Create Cost Centre */
+        post: operations["create_cost_centre"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cost-centres/{cost_centre_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Cost Centre */
+        patch: operations["update_cost_centre"];
+        trace?: never;
+    };
+    "/documents/{document_id}/cost-centre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Document Cost Centre
+         * @description The cost centre a document carries (empty when none), draft or posted.
+         */
+        get: operations["get_document_cost_centre"];
+        /**
+         * Set Document Cost Centre
+         * @description Tags a draft (or clears the tag). Every journal line the document posts then carries it.
+         */
+        put: operations["set_document_cost_centre"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reports/profit-by-cost-centre": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profit By Cost Centre
+         * @description Profit and loss split by cost centre; the centres add up to the business's profit for the period.
+         */
+        get: operations["profit_by_cost_centre"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/einvoice/documents/{document_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit
+         * @description Builds the structured invoice of a posted sales invoice or return and sends it through the provider
+         *     adapter. Calling it again re-sends one that has not been accepted.
+         */
+        post: operations["submit_einvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/einvoice/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Submissions */
+        get: operations["list_einvoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/einvoice/submissions/{submission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Submission */
+        get: operations["get_einvoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/einvoice/submissions/{submission_id}/xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Xml */
+        get: operations["einvoice_xml"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/einvoice/submissions/{submission_id}/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resend */
+        post: operations["resend_einvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Policy */
+        get: operations["get_reminder_policy"];
+        /** Put Policy */
+        put: operations["put_reminder_policy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run
+         * @description The automatic run: each customer reaching a new overdue stage is reminded once. Safe to repeat.
+         */
+        post: operations["run_reminders"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/parties/{party_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Now
+         * @description Remind one customer now about everything overdue, whatever the policy says.
+         */
+        post: operations["send_reminder_now"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders/parties/{party_id}/statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Statement
+         * @description Send one customer a statement of account now (every open invoice and the balance), by the policy's
+         *     channel and language. Recorded like a reminder; nothing leaves until a provider is connected (R27).
+         */
+        post: operations["send_statement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reminders */
+        get: operations["list_reminders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Employees */
+        get: operations["list_employees"];
+        put?: never;
+        /** Create Employee */
+        post: operations["create_employee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/expiring-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Expiring Documents
+         * @description Documents of current employees that expire within ``days`` days, or already have.
+         */
+        get: operations["list_expiring_employee_documents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{employee_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Employee */
+        get: operations["get_employee"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Employee */
+        patch: operations["update_employee"];
+        trace?: never;
+    };
+    "/employees/{employee_id}/gratuity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Employee Gratuity */
+        get: operations["employee_gratuity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employees/{employee_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Document */
+        post: operations["add_employee_document"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/employee-documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Document */
+        put: operations["update_employee_document"];
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_employee_document"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Settings */
+        get: operations["get_payroll_settings"];
+        /** Put Settings */
+        put: operations["put_payroll_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Runs */
+        get: operations["list_payroll_runs"];
+        put?: never;
+        /**
+         * Create Run
+         * @description Makes a draft for the month: a line for everyone on the books that month, from their current pay.
+         */
+        post: operations["create_payroll_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_payroll_run"];
+        put?: never;
+        post?: never;
+        /** Delete Run */
+        delete: operations["delete_payroll_run"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/lines/{line_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Line */
+        patch: operations["update_payroll_line"];
+        trace?: never;
+    };
+    "/payroll/runs/{run_id}/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Run */
+        post: operations["post_payroll_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{run_id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Pay Run */
+        post: operations["pay_payroll_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{run_id}/cancel-payment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Payment */
+        post: operations["cancel_payroll_payment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Run */
+        post: operations["cancel_payroll_run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/payroll/runs/{run_id}/sif": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sif File
+         * @description The WPS salary file for the bank (R35): plain text, one line per person and a summary line.
+         */
+        get: operations["payroll_sif_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/registers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Registers */
+        get: operations["list_pos_registers"];
+        put?: never;
+        /** Create Register */
+        post: operations["create_pos_register"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shifts */
+        get: operations["list_pos_shifts"];
+        put?: never;
+        /** Open Shift */
+        post: operations["open_pos_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/registers/{register_id}/shift": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Current Shift
+         * @description The open shift of a register with its running figures, or nothing.
+         */
+        get: operations["current_pos_shift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Shift */
+        get: operations["get_pos_shift"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/shifts/{shift_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close Shift
+         * @description Closes the till with what was counted: the difference to what it should hold is kept on the shift.
+         */
+        post: operations["close_pos_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/sales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sale
+         * @description Rings up a sale: a posted sales invoice and a receipt for each way of paying. Send an
+         *     Idempotency-Key so a
+         *     retry from a till that lost its connection cannot ring the sale twice.
+         */
+        post: operations["pos_sale"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/sales/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find Sale
+         * @description A till sale by its invoice number, with the lines that can still come back.
+         */
+        get: operations["find_pos_sale"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/pos/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give Back
+         * @description Takes a till sale's goods back and refunds the customer from the till. Money goes out, so a manager
+         *     approves it: it needs ``sales_invoice.approve`` as well as the right to post a return and a payment.
+         */
+        post: operations["pos_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/push": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Push */
+        post: operations["sync_push"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/pull": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pull */
+        get: operations["sync_pull"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/checksum": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checksum */
+        get: operations["sync_checksum"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/conflicts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Conflicts
+         * @description Master-data clashes (ADR 0011): two places changed the same field; the other value is kept here.
+         */
+        get: operations["list_sync_conflicts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sync/conflicts/{conflict_id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Conflict
+         * @description Puts the value that lost back, as a new edit by this person (it then wins everywhere).
+         */
+        post: operations["restore_sync_conflict"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2244,6 +3770,77 @@ export interface paths {
         put?: never;
         /** Create Backup Endpoint */
         post: operations["create_backup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/protection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Protection */
+        get: operations["get_protection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/protection/escrow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Escrow */
+        get: operations["get_escrow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/protection/recovery-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Recovery */
+        post: operations["request_key_recovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/protection/recovery-requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Recovery
+         * @description The real owner stops a request they did not make (or no longer need) during the waiting period.
+         */
+        post: operations["cancel_key_recovery"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2543,6 +4140,113 @@ export interface components {
             /** Name Ar */
             name_ar: string;
         };
+        /** AiActionOut */
+        AiActionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Trace Id
+             * Format: uuid
+             */
+            trace_id: string;
+            /** Tool */
+            tool: string;
+            /** Risk */
+            risk: string;
+            /** Status */
+            status: string;
+            /** Prompt */
+            prompt: string | null;
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            } | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** AiCallIn */
+        AiCallIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Tool */
+            tool: string;
+            /** Args */
+            args?: {
+                [key: string]: unknown;
+            };
+        };
+        /** AiChatIn */
+        AiChatIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Text */
+            text: string;
+            /**
+             * Lang
+             * @default en
+             */
+            lang: string;
+        };
+        /** AiChatOut */
+        AiChatOut: {
+            /**
+             * Trace Id
+             * Format: uuid
+             */
+            trace_id: string;
+            /**
+             * Message
+             * @description A stable code when nothing ran: not_understood, party_not_found…
+             */
+            message: string | null;
+            /** Message Facts */
+            message_facts?: {
+                [key: string]: unknown;
+            };
+            /** Actions */
+            actions: components["schemas"]["AiActionOut"][];
+        };
+        /** AiDecideIn */
+        AiDecideIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+        };
+        /** AiToolOut */
+        AiToolOut: {
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Risk */
+            risk: string;
+            /** Input Schema */
+            input_schema: {
+                [key: string]: unknown;
+            };
+        };
         /** AllocationIn */
         AllocationIn: {
             type: components["schemas"]["AllocationType"];
@@ -2749,6 +4453,8 @@ export interface components {
             via_ai: boolean;
             /** On Behalf Of User Id */
             on_behalf_of_user_id: string | null;
+            /** Ai Trace Id */
+            ai_trace_id: string | null;
             /** Client */
             client: string | null;
             /** Request Id */
@@ -2772,6 +4478,13 @@ export interface components {
             } | null;
             /** Reason */
             reason: string | null;
+        };
+        /** AutoMatchOut */
+        AutoMatchOut: {
+            /** Matched */
+            matched: number;
+            /** Unmatched Statement Lines */
+            unmatched_statement_lines: number;
         };
         /**
          * BackupCopyOut
@@ -2799,6 +4512,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Sealed
+             * @default false
+             */
+            sealed: boolean;
         };
         /** BackupsOut */
         BackupsOut: {
@@ -2875,6 +4593,58 @@ export interface components {
              * @description Assets = liabilities + equity (checked, not assumed)
              */
             balanced: boolean;
+        };
+        /**
+         * BankReconciliationOut
+         * @description Statement against books: the two adjusted balances agree when everything is explained.
+         */
+        BankReconciliationOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Statement Closing
+             * @description The latest statement's closing balance, if it has one
+             */
+            statement_closing: string | null;
+            /** Book Balance */
+            book_balance: string;
+            /**
+             * Unmatched Statement Total
+             * @description In the bank, not yet in the books (signed)
+             */
+            unmatched_statement_total: string;
+            /**
+             * Unmatched Book Total
+             * @description In the books, not yet in the bank (signed)
+             */
+            unmatched_book_total: string;
+            /**
+             * Adjusted Bank
+             * @description Statement closing + what is in the books but not the bank
+             */
+            adjusted_bank: string | null;
+            /**
+             * Adjusted Book
+             * @description Book balance + what is in the bank but not the books
+             */
+            adjusted_book: string;
+            /** Difference */
+            difference: string | null;
+            /** Reconciled */
+            reconciled: boolean;
         };
         /** BarcodeIn */
         BarcodeIn: {
@@ -3014,6 +4784,25 @@ export interface components {
             /** Document Id */
             document_id: string | null;
         };
+        /** Body_import_bank_statement */
+        Body_import_bank_statement: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** File */
+            file: string;
+            /** Opening Balance */
+            opening_balance?: number | string | null;
+            /** Closing Balance */
+            closing_balance?: number | string | null;
+        };
         /** Body_upload_attachment */
         Body_upload_attachment: {
             /** Entity Type */
@@ -3037,6 +4826,30 @@ export interface components {
             kind: string;
             /** File */
             file: string;
+        };
+        /** BookLineOut */
+        BookLineOut: {
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /**
+             * Entry Date
+             * Format: date
+             */
+            entry_date: string;
+            /**
+             * Amount
+             * @description Money in the bank account positive, out negative
+             */
+            amount: string;
+            /** Narration */
+            narration: string | null;
+            /** Number */
+            number: string | null;
+            /** Doc Type */
+            doc_type: string | null;
         };
         /** BounceIn */
         BounceIn: {
@@ -3192,6 +5005,50 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /**
+         * CashFlowOut
+         * @description Indirect cash-flow statement: net profit, then each balance-sheet account's cash effect.
+         */
+        CashFlowOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            operating: components["schemas"]["SectionOut"];
+            investing: components["schemas"]["SectionOut"];
+            financing: components["schemas"]["SectionOut"];
+            /**
+             * Net Change
+             * @description Operating + investing + financing
+             */
+            net_change: string;
+            /**
+             * Opening Cash
+             * @description Cash and bank balances the day before the period
+             */
+            opening_cash: string;
+            /**
+             * Closing Cash
+             * @description Cash and bank balances at the end of the period
+             */
+            closing_cash: string;
+            /**
+             * Reconciles
+             * @description Net change = the cash and bank accounts' own movement (checked)
+             */
+            reconciles: boolean;
+        };
         /** CategoryIn */
         CategoryIn: {
             /** Name En */
@@ -3235,6 +5092,32 @@ export interface components {
             /** Archived */
             archived?: boolean | null;
         };
+        /** CentreProfitOut */
+        CentreProfitOut: {
+            /**
+             * Cost Centre Id
+             * @description Empty: lines of documents with no cost centre
+             */
+            cost_centre_id: string | null;
+            /** Code */
+            code: string | null;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Sales */
+            sales: string;
+            /** Cost Of Goods Sold */
+            cost_of_goods_sold: string;
+            /** Gross Profit */
+            gross_profit: string;
+            /** Other Income */
+            other_income: string;
+            /** Expenses */
+            expenses: string;
+            /** Net Profit */
+            net_profit: string;
+        };
         /** ChallengeIn */
         ChallengeIn: {
             /**
@@ -3251,6 +5134,23 @@ export interface components {
             server_name: string;
             /** Proof */
             proof: string;
+        };
+        /** ChecksumOut */
+        ChecksumOut: {
+            /**
+             * Journal
+             * @description Month -> [lines, total debit, total credit]
+             */
+            journal: {
+                [key: string]: string[];
+            };
+            /**
+             * Stock
+             * @description Month -> [moves, total quantity, total value]
+             */
+            stock: {
+                [key: string]: string[];
+            };
         };
         /** ClearIn */
         ClearIn: {
@@ -3273,6 +5173,57 @@ export interface components {
          * @enum {string}
          */
         ClientKind: "web" | "desktop";
+        /** CloseShiftIn */
+        CloseShiftIn: {
+            /**
+             * Counted Cash
+             * @description What is in the till now
+             */
+            counted_cash: number | string;
+        };
+        /** ConflictOut */
+        ConflictOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Table Name */
+            table_name: string;
+            /**
+             * Row Id
+             * Format: uuid
+             */
+            row_id: string;
+            /** Field */
+            field: string;
+            /** Kept Value */
+            kept_value: unknown;
+            /** Lost Value */
+            lost_value: unknown;
+            /** Kept Node Id */
+            kept_node_id: string | null;
+            /** Lost Node Id */
+            lost_node_id: string | null;
+            /** Kept At */
+            kept_at: string | null;
+            /** Lost At */
+            lost_at: string | null;
+            /**
+             * Reason
+             * @description later_edit, or head_office (a control field: head office wins)
+             */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Resolved At */
+            resolved_at: string | null;
+            /** Resolved By */
+            resolved_by: string | null;
+        };
         /** ContactIn */
         ContactIn: {
             /** Name */
@@ -3350,6 +5301,166 @@ export interface components {
             reversal_date?: string | null;
             reversal_of?: components["schemas"]["LinkedDocOut"] | null;
             reissue_of?: components["schemas"]["LinkedDocOut"] | null;
+        };
+        /** CostCentreIn */
+        CostCentreIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+        };
+        /** CostCentreOut */
+        CostCentreOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Archived At */
+            archived_at: string | null;
+        };
+        /** CostCentrePatch */
+        CostCentrePatch: {
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Archived */
+            archived?: boolean | null;
+        };
+        /** CountIn */
+        CountIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /**
+             * Count Date
+             * Format: date
+             */
+            count_date: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Variant Ids
+             * @description Only these items; empty: everything with stock in the warehouse
+             */
+            variant_ids?: string[];
+        };
+        /** CountLineOut */
+        CountLineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Sku */
+            sku: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Base Unit */
+            base_unit: string;
+            /** Batch Id */
+            batch_id: string | null;
+            /** Batch No */
+            batch_no: string | null;
+            /**
+             * System Qty
+             * @description In the books when the count started
+             */
+            system_qty: string;
+            /** Counted Qty */
+            counted_qty: string | null;
+            /**
+             * Variance
+             * @description Counted less system; empty until counted
+             */
+            variance: string | null;
+        };
+        /** CountOut */
+        CountOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /**
+             * Count Date
+             * Format: date
+             */
+            count_date: string;
+            /** Status */
+            status: string;
+            /** Note */
+            note: string | null;
+            /** Adjustment Document Id */
+            adjustment_document_id: string | null;
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["CountLineOut"][];
+        };
+        /** CountedLine */
+        CountedLine: {
+            /**
+             * Line Id
+             * Format: uuid
+             */
+            line_id: string;
+            /** Counted Qty */
+            counted_qty: number | string;
         };
         /** CreditCheckIn */
         CreditCheckIn: {
@@ -3573,6 +5684,54 @@ export interface components {
              */
             id: string;
         };
+        /**
+         * DashboardOut
+         * @description The six figures on the owner's home screen (today, in this business's time zone).
+         */
+        DashboardOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Sales Today
+             * @description Sales income booked today, from the ledger
+             */
+            sales_today: string;
+            /**
+             * Receivables
+             * @description What customers owe (open invoices less advances)
+             */
+            receivables: string;
+            /**
+             * After Pdc
+             * @description Receivables once the cheques in hand clear
+             */
+            after_pdc: string;
+            /**
+             * Cheques Due Count
+             * @description Received cheques not yet cleared, maturing in the next 7 days
+             */
+            cheques_due_count: number;
+            /** Cheques Due Amount */
+            cheques_due_amount: string;
+            /**
+             * Cash Bank
+             * @description Balance of all cash and bank accounts
+             */
+            cash_bank: string;
+            /**
+             * Low Stock Items
+             * @description Items at or below their reorder minimum, or with a negative balance
+             */
+            low_stock_items: number;
+        };
         /** DatabaseHealthOut */
         DatabaseHealthOut: {
             /** Database */
@@ -3658,6 +5817,11 @@ export interface components {
              */
             truncated: boolean;
         };
+        /** DecisionIn */
+        DecisionIn: {
+            /** Reason */
+            reason?: string | null;
+        };
         /** DepositIn */
         DepositIn: {
             /**
@@ -3676,11 +5840,99 @@ export interface components {
          * @enum {string}
          */
         Direction: "debit" | "credit";
+        /** DocumentApprovalOut */
+        DocumentApprovalOut: {
+            /**
+             * Required
+             * @description A rule applies to this document's total
+             */
+            required: boolean;
+            /** Threshold */
+            threshold: string | null;
+            /**
+             * Approved
+             * @description Approved for the draft as it is now: it may be posted
+             */
+            approved: boolean;
+            request: components["schemas"]["RequestOut"] | null;
+        };
+        /**
+         * DocumentRegisterOut
+         * @description Every posted invoice (or bill) and return of the period, with the totals the VAT return starts from.
+         */
+        DocumentRegisterOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Rows */
+            rows: components["schemas"]["RegisterRowOut"][];
+            /** Count */
+            count: number;
+            /** Net */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
+        };
         /**
          * DocumentStatus
          * @enum {string}
          */
         DocumentStatus: "draft" | "posted" | "cancelled" | "reversed";
+        /** DraftPoIn */
+        DraftPoIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /**
+             * Party Id
+             * Format: uuid
+             * @description The supplier
+             */
+            party_id: string;
+            /**
+             * Doc Date
+             * Format: date
+             */
+            doc_date: string;
+            /** Lines */
+            lines: components["schemas"]["PoLineIn"][];
+        };
+        /** DraftPoOut */
+        DraftPoOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Lines */
+            lines: number;
+        };
         /** EffectiveSetting */
         EffectiveSetting: {
             /** Key */
@@ -3702,6 +5954,339 @@ export interface components {
          * @enum {string}
          */
         Emirate: "abu_dhabi" | "dubai" | "sharjah" | "ajman" | "umm_al_quwain" | "ras_al_khaimah" | "fujairah";
+        /** EmployeeDetailOut */
+        EmployeeDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Nationality */
+            nationality: string | null;
+            /** Job Title */
+            job_title: string | null;
+            /** Department */
+            department: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Email */
+            email: string | null;
+            /**
+             * Join Date
+             * Format: date
+             */
+            join_date: string;
+            /** End Date */
+            end_date: string | null;
+            /** Status */
+            status: string;
+            /** Basic Salary */
+            basic_salary: string;
+            /** Housing Allowance */
+            housing_allowance: string;
+            /** Transport Allowance */
+            transport_allowance: string;
+            /** Other Allowance */
+            other_allowance: string;
+            /** Person Code */
+            person_code: string | null;
+            /** Bank Routing Code */
+            bank_routing_code: string | null;
+            /** Iban */
+            iban: string | null;
+            /** Documents */
+            documents: components["schemas"]["EmployeeDocumentOut"][];
+            /**
+             * Monthly Total
+             * @description Basic plus every allowance
+             */
+            monthly_total: string;
+        };
+        /** EmployeeDocumentIn */
+        EmployeeDocumentIn: {
+            /**
+             * Doc Type
+             * @enum {string}
+             */
+            doc_type: "passport" | "residence_visa" | "emirates_id" | "labour_card" | "health_insurance" | "driving_licence" | "other";
+            /** Number */
+            number?: string | null;
+            /** Issue Date */
+            issue_date?: string | null;
+            /** Expiry Date */
+            expiry_date?: string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** EmployeeDocumentOut */
+        EmployeeDocumentOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Number */
+            number: string | null;
+            /** Issue Date */
+            issue_date: string | null;
+            /** Expiry Date */
+            expiry_date: string | null;
+            /** Note */
+            note: string | null;
+        };
+        /** EmployeeIn */
+        EmployeeIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Nationality */
+            nationality?: string | null;
+            /** Job Title */
+            job_title?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /**
+             * Join Date
+             * Format: date
+             */
+            join_date: string;
+            /**
+             * Basic Salary
+             * @default 0
+             */
+            basic_salary: number | string;
+            /**
+             * Housing Allowance
+             * @default 0
+             */
+            housing_allowance: number | string;
+            /**
+             * Transport Allowance
+             * @default 0
+             */
+            transport_allowance: number | string;
+            /**
+             * Other Allowance
+             * @default 0
+             */
+            other_allowance: number | string;
+            /** Person Code */
+            person_code?: string | null;
+            /** Bank Routing Code */
+            bank_routing_code?: string | null;
+            /** Iban */
+            iban?: string | null;
+        };
+        /** EmployeeOut */
+        EmployeeOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Nationality */
+            nationality: string | null;
+            /** Job Title */
+            job_title: string | null;
+            /** Department */
+            department: string | null;
+            /** Phone */
+            phone: string | null;
+            /** Email */
+            email: string | null;
+            /**
+             * Join Date
+             * Format: date
+             */
+            join_date: string;
+            /** End Date */
+            end_date: string | null;
+            /** Status */
+            status: string;
+            /** Basic Salary */
+            basic_salary: string;
+            /** Housing Allowance */
+            housing_allowance: string;
+            /** Transport Allowance */
+            transport_allowance: string;
+            /** Other Allowance */
+            other_allowance: string;
+            /** Person Code */
+            person_code: string | null;
+            /** Bank Routing Code */
+            bank_routing_code: string | null;
+            /** Iban */
+            iban: string | null;
+        };
+        /**
+         * EmployeePatch
+         * @description Only what is sent changes. ``end_date`` marks the employee as left; ``clear_end_date`` undoes it.
+         */
+        EmployeePatch: {
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Nationality */
+            nationality?: string | null;
+            /** Job Title */
+            job_title?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Join Date */
+            join_date?: string | null;
+            /** End Date */
+            end_date?: string | null;
+            /**
+             * Clear End Date
+             * @default false
+             */
+            clear_end_date: boolean;
+            /** Basic Salary */
+            basic_salary?: number | string | null;
+            /** Housing Allowance */
+            housing_allowance?: number | string | null;
+            /** Transport Allowance */
+            transport_allowance?: number | string | null;
+            /** Other Allowance */
+            other_allowance?: number | string | null;
+            /** Person Code */
+            person_code?: string | null;
+            /** Bank Routing Code */
+            bank_routing_code?: string | null;
+            /** Iban */
+            iban?: string | null;
+        };
+        /** EntryIO */
+        EntryIO: {
+            /** Seq */
+            seq: number;
+            /** Node Id */
+            node_id: string | null;
+            /** Table */
+            table: string;
+            /**
+             * Row Id
+             * Format: uuid
+             */
+            row_id: string;
+            /** Op */
+            op: string;
+            /**
+             * Payload
+             * @description The row as JSON text; read by the database, never as floating point
+             */
+            payload: string;
+            /**
+             * Changed
+             * @description An update: the changed fields as they were before the edit (JSON text)
+             */
+            changed?: string | null;
+            /**
+             * Edited At
+             * @description When the edit really happened
+             */
+            edited_at?: string | null;
+        };
+        /** EscrowOut */
+        EscrowOut: {
+            /** Active */
+            active: boolean;
+            /** Fingerprint */
+            fingerprint: string | null;
+            /** Wait Hours */
+            wait_hours: number;
+            /** Requests */
+            requests: components["schemas"]["RecoveryRequestOut"][];
+        };
+        /** ExpiringDocumentOut */
+        ExpiringDocumentOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /** Employee Code */
+            employee_code: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Number */
+            number: string | null;
+            /**
+             * Expiry Date
+             * Format: date
+             */
+            expiry_date: string;
+            /**
+             * Days Left
+             * @description Negative: it has already expired
+             */
+            days_left: number;
+        };
+        /** FinishIn */
+        FinishIn: {
+            /**
+             * Uncounted
+             * @description Lines nobody counted: leave them alone, or treat them as none left
+             * @default skip
+             * @enum {string}
+             */
+            uncounted: "skip" | "zero";
+        };
         /** FiscalPeriodOut */
         FiscalPeriodOut: {
             /**
@@ -3769,6 +6354,55 @@ export interface components {
             status: string;
             /** Periods */
             periods: components["schemas"]["FiscalPeriodOut"][];
+        };
+        /**
+         * FoundLine
+         * @description An item counted that was not on the sheet (stock the books do not know about).
+         */
+        FoundLine: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Batch Id */
+            batch_id?: string | null;
+            /** Counted Qty */
+            counted_qty: number | string;
+        };
+        /**
+         * GratuityOut
+         * @description End-of-service gratuity on a date (R36 defaults: 21 days of basic a year for the first five years, 30
+         *     after; pro rata for part years; at least one year of service; capped at two years of pay).
+         */
+        GratuityOut: {
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Service Days */
+            service_days: number;
+            /** Service Years */
+            service_years: string;
+            /** Eligible */
+            eligible: boolean;
+            /**
+             * Daily Wage
+             * @description Basic salary over 30
+             */
+            daily_wage: string;
+            /** Days Entitled */
+            days_entitled: string;
+            /** Amount */
+            amount: string;
+            /** Capped */
+            capped: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -3923,6 +6557,8 @@ export interface components {
             options: components["schemas"]["ImportOptionOut"][];
             /** Permissions */
             permissions: string[];
+            /** Undoable */
+            undoable: boolean;
         };
         /** ImportNoteOut */
         ImportNoteOut: {
@@ -4063,6 +6699,25 @@ export interface components {
              * @description This exact file was already imported (that batch)
              */
             duplicate_of?: string | null;
+        };
+        /** ImportedOut */
+        ImportedOut: {
+            statement: components["schemas"]["StatementOut"];
+            /**
+             * Lines
+             * @description Lines read from the file and kept
+             */
+            lines: number;
+            /**
+             * Duplicates Skipped
+             * @description Lines already imported from an earlier, overlapping statement
+             */
+            duplicates_skipped: number;
+            /**
+             * Auto Matched
+             * @description Lines matched to the books straight away
+             */
+            auto_matched: number;
         };
         /** IntendedBillIn */
         IntendedBillIn: {
@@ -4255,6 +6910,14 @@ export interface components {
             /** @default web */
             client: components["schemas"]["ClientKind"];
         };
+        /** MatchIn */
+        MatchIn: {
+            /**
+             * Book Line Id
+             * Format: uuid
+             */
+            book_line_id: string;
+        };
         /** MeOut */
         MeOut: {
             user: components["schemas"]["UserOut"];
@@ -4374,6 +7037,54 @@ export interface components {
              */
             value_open?: string | null;
         };
+        /** OpenOrderOut */
+        OpenOrderOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Number */
+            number: string | null;
+            /**
+             * Doc Date
+             * Format: date
+             */
+            doc_date: string;
+            /** Party Id */
+            party_id: string | null;
+            /** Party Name En */
+            party_name_en: string | null;
+            /** Party Name Ar */
+            party_name_ar: string | null;
+            /**
+             * Status
+             * @description open: nothing received yet; partly_received
+             */
+            status: string;
+            /**
+             * Ordered Qty
+             * @description In base units
+             */
+            ordered_qty: string;
+            /**
+             * Open Qty
+             * @description Still to receive, in base units
+             */
+            open_qty: string;
+            /** Total */
+            total: string;
+        };
+        /** OpenOrdersOut */
+        OpenOrdersOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Orders */
+            orders: components["schemas"]["OpenOrderOut"][];
+        };
         /**
          * OpenSalesLineOut
          * @description What is still to do on a posted line: to order, deliver, invoice or return.
@@ -4414,6 +7125,19 @@ export interface components {
             tax_code: string | null;
             /** Vat Rate */
             vat_rate: string;
+        };
+        /** OpenShiftIn */
+        OpenShiftIn: {
+            /**
+             * Register Id
+             * Format: uuid
+             */
+            register_id: string;
+            /**
+             * Opening Float
+             * @default 0
+             */
+            opening_float: number | string;
         };
         /** PackSummary */
         PackSummary: {
@@ -4632,6 +7356,219 @@ export interface components {
             /** Archived At */
             archived_at: string | null;
         };
+        /** PayIn */
+        PayIn: {
+            /**
+             * Account Id
+             * Format: uuid
+             * @description The cash or bank account the salaries are paid from
+             */
+            account_id: string;
+            /**
+             * Pay Date
+             * @description Default: today
+             */
+            pay_date?: string | null;
+        };
+        /** PayrollLineOut */
+        PayrollLineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /** Employee Code */
+            employee_code?: string | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Basic */
+            basic: string;
+            /** Housing */
+            housing: string;
+            /** Transport */
+            transport: string;
+            /** Other */
+            other: string;
+            /** Additions */
+            additions: string;
+            /** Unpaid Days */
+            unpaid_days: string;
+            /** Unpaid Deduction */
+            unpaid_deduction: string;
+            /** Advance Recovery */
+            advance_recovery: string;
+            /** Gross */
+            gross: string;
+            /** Net */
+            net: string;
+            /** Gratuity Accrual */
+            gratuity_accrual: string;
+            /** Note */
+            note: string | null;
+        };
+        /**
+         * PayrollLinePatch
+         * @description This month's changes to one person's pay. Only what is sent changes.
+         */
+        PayrollLinePatch: {
+            /**
+             * Additions
+             * @description Overtime, bonus, anything added this month
+             */
+            additions?: number | string | null;
+            /**
+             * Unpaid Days
+             * @description Days not paid (unpaid leave, or not yet joined)
+             */
+            unpaid_days?: number | string | null;
+            /**
+             * Advance Recovery
+             * @description Taken back from a salary advance
+             */
+            advance_recovery?: number | string | null;
+            /** Note */
+            note?: string | null;
+        };
+        /** PayrollRunDetailOut */
+        PayrollRunDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /** Year */
+            year: number;
+            /** Month */
+            month: number;
+            /** Status */
+            status: string;
+            /** Voucher Id */
+            voucher_id: string | null;
+            /** Payment Voucher Id */
+            payment_voucher_id: string | null;
+            /** Paid On */
+            paid_on: string | null;
+            /** Total Gross */
+            total_gross: string;
+            /** Total Recovery */
+            total_recovery: string;
+            /** Total Net */
+            total_net: string;
+            /** Total Gratuity */
+            total_gratuity: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Lines */
+            lines: components["schemas"]["PayrollLineOut"][];
+            /** Days In Month */
+            days_in_month: number;
+        };
+        /** PayrollRunIn */
+        PayrollRunIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             * @description The branch the salary expense is posted under
+             */
+            branch_id: string;
+            /** Year */
+            year: number;
+            /** Month */
+            month: number;
+        };
+        /** PayrollRunOut */
+        PayrollRunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /** Year */
+            year: number;
+            /** Month */
+            month: number;
+            /** Status */
+            status: string;
+            /** Voucher Id */
+            voucher_id: string | null;
+            /** Payment Voucher Id */
+            payment_voucher_id: string | null;
+            /** Paid On */
+            paid_on: string | null;
+            /** Total Gross */
+            total_gross: string;
+            /** Total Recovery */
+            total_recovery: string;
+            /** Total Net */
+            total_net: string;
+            /** Total Gratuity */
+            total_gratuity: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+        };
+        /** PayrollSettingIn */
+        PayrollSettingIn: {
+            /**
+             * Employer Id
+             * @description The employer's MOHRE establishment id
+             */
+            employer_id?: string | null;
+            /**
+             * Employer Routing Code
+             * @description The employer's bank routing code
+             */
+            employer_routing_code?: string | null;
+        };
+        /** PayrollSettingOut */
+        PayrollSettingOut: {
+            /**
+             * Employer Id
+             * @description The employer's MOHRE establishment id
+             */
+            employer_id?: string | null;
+            /**
+             * Employer Routing Code
+             * @description The employer's bank routing code
+             */
+            employer_routing_code?: string | null;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+        };
         /**
          * PdcDirection
          * @enum {string}
@@ -4764,6 +7701,217 @@ export interface components {
             resource: string;
             /** Action */
             action: string;
+        };
+        /** PoLineIn */
+        PoLineIn: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /**
+             * Qty
+             * @description Default: the suggested quantity
+             */
+            qty?: number | string | null;
+            /**
+             * Unit Price
+             * @description Default: the last purchase cost
+             */
+            unit_price?: number | string | null;
+        };
+        /** PolicyIn */
+        PolicyIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Enabled
+             * @description Off: nothing is sent by the automatic run (manual sends still work)
+             */
+            enabled: boolean;
+            /**
+             * Stages Days
+             * @description Days after the oldest due date on which to remind (each once per overdue spell)
+             * @default [
+             *       1,
+             *       7,
+             *       14,
+             *       30
+             *     ]
+             */
+            stages_days: number[];
+            /**
+             * Channel
+             * @default whatsapp
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "ar";
+            /**
+             * Min Amount
+             * @description Do not chase less than this overdue
+             * @default 0
+             */
+            min_amount: number | string;
+        };
+        /** PolicyOut */
+        PolicyOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Enabled
+             * @description Off: nothing is sent by the automatic run (manual sends still work)
+             */
+            enabled: boolean;
+            /**
+             * Stages Days
+             * @description Days after the oldest due date on which to remind (each once per overdue spell)
+             * @default [
+             *       1,
+             *       7,
+             *       14,
+             *       30
+             *     ]
+             */
+            stages_days: number[];
+            /**
+             * Channel
+             * @default whatsapp
+             * @enum {string}
+             */
+            channel: "whatsapp" | "email";
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "ar";
+            /**
+             * Min Amount
+             * @description Do not chase less than this overdue
+             * @default 0
+             */
+            min_amount: string;
+            /** Id */
+            id?: string | null;
+        };
+        /** PosReturnIn */
+        PosReturnIn: {
+            /**
+             * Shift Id
+             * Format: uuid
+             * @description The open shift whose till pays the refund
+             */
+            shift_id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             * @description The till sale's invoice
+             */
+            invoice_id: string;
+            /**
+             * Method
+             * @default cash
+             * @enum {string}
+             */
+            method: "cash" | "card";
+            /** Lines */
+            lines: components["schemas"]["ReturnLineIn"][];
+            /** Narration */
+            narration?: string | null;
+        };
+        /** PosReturnOut */
+        PosReturnOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Return Id
+             * Format: uuid
+             */
+            return_id: string;
+            /** Return Number */
+            return_number: string | null;
+            /** Total */
+            total: string;
+            /** Refund Cash */
+            refund_cash: string;
+            /** Refund Card */
+            refund_card: string;
+            /**
+             * On Account Reduced
+             * @description Part of the return that cleared what was still owed
+             */
+            on_account_reduced: string;
+            voucher?: components["schemas"]["ReceiptRef"] | null;
+        };
+        /** PosSaleIn */
+        PosSaleIn: {
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /**
+             * Party Id
+             * @description A named customer (the rest can stay on account). Empty: a walk-in, paid in full
+             */
+            party_id?: string | null;
+            /** @default vat_inclusive */
+            price_mode: components["schemas"]["PriceMode"];
+            /** Narration */
+            narration?: string | null;
+            /** Lines */
+            lines: components["schemas"]["SalesLineIn"][];
+            /** Tenders */
+            tenders?: components["schemas"]["TenderIn"][];
+        };
+        /** PosSaleOut */
+        PosSaleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Total */
+            total: string;
+            /** Tax Total */
+            tax_total: string;
+            /** Cash Applied */
+            cash_applied: string;
+            /** Card Applied */
+            card_applied: string;
+            /** On Account */
+            on_account: string;
+            /** Change Given */
+            change_given: string;
+            /** Receipts */
+            receipts: components["schemas"]["ReceiptRef"][];
+            /**
+             * Warnings
+             * @default []
+             */
+            warnings: components["schemas"]["SalesWarningOut"][];
         };
         /** PostIn */
         PostIn: {
@@ -5161,6 +8309,31 @@ export interface components {
             /** Is Sales Default */
             is_sales_default?: boolean | null;
         };
+        /** ProfitByCentreOut */
+        ProfitByCentreOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Centres */
+            centres: components["schemas"]["CentreProfitOut"][];
+            /**
+             * Net Profit
+             * @description The centres added up: equals the business's profit for the period
+             */
+            net_profit: string;
+        };
         /** ProfitLossOut */
         ProfitLossOut: {
             /**
@@ -5278,6 +8451,29 @@ export interface components {
          * @enum {string}
          */
         PromotionScope: "variant" | "product" | "category" | "brand";
+        /** ProtectionOut */
+        ProtectionOut: {
+            /** Fields Protected */
+            fields_protected: boolean;
+            /** Backups Sealed */
+            backups_sealed: boolean;
+            /** Backups */
+            backups: number;
+            /** Backups Sealed Count */
+            backups_sealed_count: number;
+            /** Backups Plain Count */
+            backups_plain_count: number;
+        };
+        /** PullOut */
+        PullOut: {
+            /** Entries */
+            entries: components["schemas"]["EntryIO"][];
+            /**
+             * Cursor
+             * @description Ask again after this
+             */
+            cursor: number;
+        };
         /** PurchaseDocIn */
         PurchaseDocIn: {
             doc_type: components["schemas"]["PurchaseDocType"];
@@ -5559,6 +8755,25 @@ export interface components {
              */
             cleared_value: string | null;
         };
+        /** PushIn */
+        PushIn: {
+            /**
+             * Node Id
+             * Format: uuid
+             * @description The branch node sending
+             */
+            node_id: string;
+            /** Entries */
+            entries: components["schemas"]["EntryIO"][];
+        };
+        /** PushOut */
+        PushOut: {
+            /**
+             * Last Seq
+             * @description Everything up to here is safely applied; the branch may move on
+             */
+            last_seq: number;
+        };
         /** QuoteIn */
         QuoteIn: {
             /**
@@ -5608,6 +8823,20 @@ export interface components {
              * @default vat_exclusive
              */
             price_mode: components["schemas"]["PriceMode"];
+        };
+        /** ReceiptRef */
+        ReceiptRef: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string | null;
+            /** Method */
+            method: string;
+            /** Amount */
+            amount: string;
         };
         /** ReconciliationOut */
         ReconciliationOut: {
@@ -5683,6 +8912,42 @@ export interface components {
              */
             difference: string;
         };
+        /** RecordIn */
+        RecordIn: {
+            /** Lines */
+            lines?: components["schemas"]["CountedLine"][];
+            /** Found */
+            found?: components["schemas"]["FoundLine"][];
+        };
+        /** RecoveryRequestIn */
+        RecoveryRequestIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** RecoveryRequestOut */
+        RecoveryRequestOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Release After
+             * Format: date-time
+             */
+            release_after: string;
+            /** Released At */
+            released_at: string | null;
+        };
         /** RefreshIn */
         RefreshIn: {
             /**
@@ -5690,6 +8955,110 @@ export interface components {
              * @description Desktop sends it here; web uses the cookie
              */
             refresh_token?: string | null;
+        };
+        /** RegisterIn */
+        RegisterIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             * @description Stock for this till's sales comes out of here
+             */
+            warehouse_id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             * @description The till: a cash account
+             */
+            cash_account_id: string;
+            /**
+             * Card Account Id
+             * @description Where card payments land: a bank account. Empty: this till takes no cards
+             */
+            card_account_id?: string | null;
+        };
+        /** RegisterOut */
+        RegisterOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /**
+             * Cash Account Id
+             * Format: uuid
+             */
+            cash_account_id: string;
+            /** Card Account Id */
+            card_account_id: string | null;
+            /** Walk In Party Id */
+            walk_in_party_id: string | null;
+            /** Archived At */
+            archived_at: string | null;
+        };
+        /** RegisterRowOut */
+        RegisterRowOut: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Number */
+            number: string | null;
+            /**
+             * Doc Date
+             * Format: date
+             */
+            doc_date: string;
+            /** Party Id */
+            party_id: string | null;
+            /** Party Name En */
+            party_name_en: string | null;
+            /** Party Name Ar */
+            party_name_ar: string | null;
+            /**
+             * Net
+             * @description Before VAT; a return is negative
+             */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
         };
         /** ReleasedNumberOut */
         ReleasedNumberOut: {
@@ -5709,6 +9078,202 @@ export interface components {
              * @default false
              */
             was_sent: boolean;
+        };
+        /** ReminderOut */
+        ReminderOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Channel */
+            channel: string;
+            /**
+             * Kind
+             * @description overdue: a payment reminder; statement: a statement of account
+             */
+            kind: string;
+            /** Recipient */
+            recipient: string | null;
+            /** Language */
+            language: string;
+            /** Body */
+            body: string;
+            /** Automatic */
+            automatic: boolean;
+            /** Stage Days */
+            stage_days: number | null;
+            /** Oldest Due Date */
+            oldest_due_date: string | null;
+            /** Overdue Total */
+            overdue_total: string;
+            /** Status */
+            status: string;
+            /** Provider */
+            provider: string | null;
+            /** External Id */
+            external_id: string | null;
+            /** Detail */
+            detail: string | null;
+            /** Sent At */
+            sent_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * ReorderLevelDetailOut
+         * @description A level with the item it is for and what is on hand, so the screen can show it.
+         */
+        ReorderLevelDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Min Qty */
+            min_qty: string;
+            /** Max Qty */
+            max_qty: string | null;
+            /** Sku */
+            sku: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Base Unit */
+            base_unit: string;
+            /** On Hand */
+            on_hand: string;
+        };
+        /** ReorderLevelIn */
+        ReorderLevelIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /**
+             * Min Qty
+             * @description At or below this, reorder
+             */
+            min_qty: number | string;
+            /**
+             * Max Qty
+             * @description Order back up to this (default: twice the minimum)
+             */
+            max_qty?: number | string | null;
+        };
+        /** ReorderLevelOut */
+        ReorderLevelOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Min Qty */
+            min_qty: string;
+            /** Max Qty */
+            max_qty: string | null;
+        };
+        /** RequestIn */
+        RequestIn: {
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+        };
+        /** RequestOut */
+        RequestOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /**
+             * Requested By
+             * Format: uuid
+             */
+            requested_by: string;
+            /** Doc Total */
+            doc_total: string;
+            /** Status */
+            status: string;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Reason */
+            decision_reason: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ReturnLineIn */
+        ReturnLineIn: {
+            /**
+             * Line Id
+             * Format: uuid
+             * @description The line of the sale's invoice that comes back
+             */
+            line_id: string;
+            /**
+             * Qty
+             * @description In the unit the line was sold in
+             */
+            qty: number | string;
         };
         /** ReverseIn */
         ReverseIn: {
@@ -5775,6 +9340,113 @@ export interface components {
             description?: string | null;
             /** Permissions */
             permissions?: string[] | null;
+        };
+        /** RuleIn */
+        RuleIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Doc Type
+             * @example purchase_order
+             */
+            doc_type: string;
+            /**
+             * Threshold
+             * @description A total above this needs approval
+             */
+            threshold: number | string;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+            /**
+             * Allow Self Approval
+             * @description May the person who asked also approve (off: someone else must)
+             * @default false
+             */
+            allow_self_approval: boolean;
+        };
+        /** RuleOut */
+        RuleOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /** Doc Type */
+            doc_type: string;
+            /** Threshold */
+            threshold: string;
+            /** Active */
+            active: boolean;
+            /** Allow Self Approval */
+            allow_self_approval: boolean;
+        };
+        /** RunIn */
+        RunIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+        };
+        /** RunOut */
+        RunOut: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Sent */
+            sent: number;
+            /**
+             * Skipped
+             * @description Customers with no number or address to send to
+             */
+            skipped: number;
+            /** Failed */
+            failed: number;
+            /**
+             * Already Reminded
+             * @description Customers whose current stage was reminded before
+             */
+            already_reminded: number;
+            /**
+             * Not Due Yet
+             * @description Overdue, but no stage has been reached yet or under the minimum
+             */
+            not_due_yet: number;
+        };
+        /**
+         * SaleLookupOut
+         * @description A till sale found by its invoice number, with what can still come back.
+         */
+        SaleLookupOut: {
+            /**
+             * Invoice Id
+             * Format: uuid
+             */
+            invoice_id: string;
+            /** Invoice Number */
+            invoice_number: string | null;
+            /** Total */
+            total: string;
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Lines */
+            lines: components["schemas"]["OpenSalesLineOut"][];
         };
         /** SalesDocIn */
         SalesDocIn: {
@@ -6143,6 +9815,22 @@ export interface components {
             /** Total */
             total: string;
         };
+        /** SendNowIn */
+        SendNowIn: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+        };
+        /** SetDocumentIn */
+        SetDocumentIn: {
+            /**
+             * Cost Centre Id
+             * @description Empty removes it
+             */
+            cost_centre_id: string | null;
+        };
         /** SettingIn */
         SettingIn: {
             /** Scope */
@@ -6154,6 +9842,145 @@ export interface components {
             scope_id?: string | null;
             /** Value */
             value: unknown;
+        };
+        /** SheetRowOut */
+        SheetRowOut: {
+            /**
+             * Kind
+             * @description opening, bill, payment, discount, other or on_account
+             */
+            kind: string;
+            /**
+             * Day
+             * @description The date of the line (the column called date)
+             */
+            day: string | null;
+            /**
+             * Invoice
+             * @description The invoice or bill number; a payment shows its own number
+             */
+            invoice: string | null;
+            /**
+             * Paid For
+             * @description Payments: the invoices it settled
+             */
+            paid_for: string | null;
+            /** Doc Type */
+            doc_type: string | null;
+            /** Narration */
+            narration: string | null;
+            /**
+             * Bill
+             * @description What was invoiced
+             */
+            bill: string | null;
+            /**
+             * Paid
+             * @description What was settled: payments, discounts, credit notes
+             */
+            paid: string | null;
+            /**
+             * Balance
+             * @description Still owed: running in a statement, per bill in a pending list
+             */
+            balance: string | null;
+            /** Due */
+            due: string | null;
+            /**
+             * Days
+             * @description Days past the due date, for a bill still open
+             */
+            days: number | null;
+        };
+        /** ShiftOut */
+        ShiftOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Register Id
+             * Format: uuid
+             */
+            register_id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Opened By
+             * Format: uuid
+             */
+            opened_by: string;
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Opening Float */
+            opening_float: string;
+            /** Status */
+            status: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Closed By */
+            closed_by: string | null;
+            /** Expected Cash */
+            expected_cash: string | null;
+            /** Counted Cash */
+            counted_cash: string | null;
+            /**
+             * Difference
+             * @description Counted less expected; negative: the till is short
+             */
+            difference: string | null;
+        };
+        /** ShiftSummaryOut */
+        ShiftSummaryOut: {
+            shift: components["schemas"]["ShiftOut"];
+            /** Sales */
+            sales: number;
+            /** Total */
+            total: string;
+            /**
+             * Cash
+             * @description Cash kept from sales (after change)
+             */
+            cash: string;
+            /** Card */
+            card: string;
+            /**
+             * On Account
+             * @description Sold to a named customer and left unpaid
+             */
+            on_account: string;
+            /** Change Given */
+            change_given: string;
+            /**
+             * Returns
+             * @description Sales taken back at the till on this shift
+             * @default 0
+             */
+            returns: number;
+            /**
+             * Refunded Cash
+             * @description Cash paid back for returns
+             * @default 0
+             */
+            refunded_cash: string;
+            /**
+             * Refunded Card
+             * @description Paid back to cards for returns
+             * @default 0
+             */
+            refunded_card: string;
+            /**
+             * Expected Cash
+             * @description Opening float plus cash kept, less cash refunded: what the till should hold
+             */
+            expected_cash: string;
         };
         /**
          * Side
@@ -6186,6 +10013,106 @@ export interface components {
             /** @default web */
             client: components["schemas"]["ClientKind"];
         };
+        /** StatementDetailOut */
+        StatementDetailOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Opening Balance */
+            opening_balance: string | null;
+            /** Closing Balance */
+            closing_balance: string | null;
+            /** Lines */
+            lines: components["schemas"]["StatementLineOut"][];
+        };
+        /** StatementLineOut */
+        StatementLineOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Statement Id
+             * Format: uuid
+             */
+            statement_id: string;
+            /** Line No */
+            line_no: number;
+            /**
+             * Line Date
+             * Format: date
+             */
+            line_date: string;
+            /** Description */
+            description: string | null;
+            /** Reference */
+            reference: string | null;
+            /** Amount */
+            amount: string;
+            /** Matched Line Id */
+            matched_line_id: string | null;
+            /** Matched At */
+            matched_at: string | null;
+        };
+        /** StatementOut */
+        StatementOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Opening Balance */
+            opening_balance: string | null;
+            /** Closing Balance */
+            closing_balance: string | null;
+        };
         /**
          * StatementRowOut
          * @description One line of a statement: an account, or a calculated line (``account_id`` empty, ``key`` says
@@ -6210,6 +10137,44 @@ export interface components {
              * @description As the section reads it: income and liabilities credit-positive
              */
             amount: string;
+        };
+        /**
+         * StatementSheetOut
+         * @description A party's statement sheet: the rows and the total, with the columns the person chose.
+         */
+        StatementSheetOut: {
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /**
+             * Side
+             * @description customer or supplier
+             */
+            side: string;
+            /**
+             * View
+             * @description statement: every line; pending: only what is still unpaid
+             */
+            view: string;
+            /** Currency */
+            currency: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Columns */
+            columns: string[];
+            /** Total Balance */
+            total_balance: string;
+            /** Rows */
+            rows: components["schemas"]["SheetRowOut"][];
         };
         /** StockDocIn */
         StockDocIn: {
@@ -6447,6 +10412,141 @@ export interface components {
             /** Qty After */
             qty_after?: string | null;
         };
+        /** SubmissionOut */
+        SubmissionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Number */
+            number: string;
+            /** Status */
+            status: string;
+            /** Provider */
+            provider: string | null;
+            /** External Id */
+            external_id: string | null;
+            /** Response */
+            response: string | null;
+            /** Attempts */
+            attempts: number;
+            /** Submitted At */
+            submitted_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** SuggestionOut */
+        SuggestionOut: {
+            /**
+             * Variant Id
+             * Format: uuid
+             */
+            variant_id: string;
+            /** Sku */
+            sku: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /** Base Unit */
+            base_unit: string;
+            /** On Hand */
+            on_hand: string;
+            /** Min Qty */
+            min_qty: string;
+            /** Max Qty */
+            max_qty: string | null;
+            /**
+             * Suggested Qty
+             * @description How much to order to get back to the maximum
+             */
+            suggested_qty: string;
+            /**
+             * Sold 30D
+             * @description Issued in the last 30 days: how fast it sells
+             */
+            sold_30d: string;
+            /**
+             * Unit Cost
+             * @description Last purchase cost, else average; empty if never bought
+             */
+            unit_cost: string | null;
+        };
+        /** SummaryOut */
+        SummaryOut: {
+            /**
+             * Business Id
+             * Format: uuid
+             */
+            business_id: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /**
+             * By
+             * @description party or item
+             */
+            by: string;
+            /** Rows */
+            rows: components["schemas"]["SummaryRowOut"][];
+            /** Net */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
+        };
+        /** SummaryRowOut */
+        SummaryRowOut: {
+            /**
+             * Key
+             * @description The customer, supplier or item
+             */
+            key: string | null;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /**
+             * Sku
+             * @description Items only
+             */
+            sku?: string | null;
+            /** Documents */
+            documents: number;
+            /**
+             * Qty Base
+             * @description Items only, in the base unit
+             */
+            qty_base?: string | null;
+            /** Net */
+            net: string;
+            /** Vat */
+            vat: string;
+            /** Total */
+            total: string;
+        };
         /** SupplierProfileIn */
         SupplierProfileIn: {
             /**
@@ -6525,6 +10625,19 @@ export interface components {
             status: string;
             /** Default Locale */
             default_locale: string;
+        };
+        /** TenderIn */
+        TenderIn: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "cash" | "card";
+            /**
+             * Amount
+             * @description Cash: what the customer handed over (may exceed the total). Card: exact.
+             */
+            amount: number | string;
         };
         /** TokenOut */
         TokenOut: {
@@ -10358,6 +14471,68 @@ export interface operations {
             };
         };
     };
+    close_fiscal_year: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalYearOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_fiscal_year: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FiscalYearOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_vouchers: {
         parameters: {
             query: {
@@ -10618,6 +14793,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartyLedgerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    party_statement_sheet: {
+        parameters: {
+            query: {
+                business_id: string;
+                side?: string;
+                view?: string;
+                from?: string | null;
+                to?: string | null;
+                include_settled?: boolean;
+                /** @description date, invoice, paid_for, type, narration, bill, paid, balance, due, days */
+                columns?: string | null;
+            };
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementSheetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    party_statement_sheet_file: {
+        parameters: {
+            query: {
+                business_id: string;
+                side?: string;
+                view?: string;
+                from?: string | null;
+                to?: string | null;
+                include_settled?: boolean;
+                /** @description date, invoice, paid_for, type, narration, bill, paid, balance, due, days */
+                columns?: string | null;
+                format?: string;
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
@@ -11992,6 +16249,37 @@ export interface operations {
             };
         };
     };
+    dashboard: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     profit_loss: {
         parameters: {
             query: {
@@ -12012,6 +16300,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProfitLossOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cash_flow: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CashFlowOut"];
                 };
             };
             /** @description Validation Error */
@@ -12078,6 +16399,206 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DayBookOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sales_register: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRegisterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    purchase_register: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentRegisterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sales_summary: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+                by?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    purchase_summary: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+                by?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_purchase_orders: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenOrdersOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_report: {
+        parameters: {
+            query: {
+                business_id: string;
+                format?: string;
+                from?: string | null;
+                to?: string | null;
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                report: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -12365,6 +16886,2787 @@ export interface operations {
             };
         };
     };
+    list_ai_tools: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiToolOut"][];
+                };
+            };
+        };
+    };
+    ai_chat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiChatOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ai_call: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiCallIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ai_actions: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiActionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_ai_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiDecideIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_ai_action: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                action_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiDecideIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiActionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bank_statements: {
+        parameters: {
+            query: {
+                business_id: string;
+                account_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_bank_statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_bank_statement"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bank_statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    auto_match_bank_statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                statement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoMatchOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    match_bank_line: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmatch_bank_line: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unmatched_book_lines: {
+        parameters: {
+            query: {
+                business_id: string;
+                date_to?: string | null;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookLineOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bank_reconciliation: {
+        parameters: {
+            query: {
+                business_id: string;
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                account_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BankReconciliationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_approval_rules: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_approval_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RuleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_approval_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_approval_requests: {
+        parameters: {
+            query: {
+                business_id: string;
+                request_status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_approval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_approval: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentApprovalOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stock_counts: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_stock_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_stock_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_stock_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_stock_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinishIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_stock_count: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reorder_levels: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderLevelDetailOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_reorder_level: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderLevelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderLevelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_reorder_level: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                level_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_suggestions: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_draft_po: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DraftPoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DraftPoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_cost_centres: {
+        parameters: {
+            query: {
+                business_id: string;
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCentreOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostCentreIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCentreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cost_centre_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CostCentrePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CostCentreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetDocumentIn"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_document_cost_centre: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profit_by_cost_centre: {
+        parameters: {
+            query: {
+                business_id: string;
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfitByCentreOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_einvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_einvoices: {
+        parameters: {
+            query: {
+                business_id: string;
+                submission_status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_einvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    einvoice_xml: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_einvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reminder_policy: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_reminder_policy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PolicyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PolicyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_reminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_reminder_now: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendNowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_statement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendNowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reminders: {
+        parameters: {
+            query: {
+                business_id: string;
+                party_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReminderOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_employees: {
+        parameters: {
+            query: {
+                business_id: string;
+                status?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_employee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_expiring_employee_documents: {
+        parameters: {
+            query: {
+                business_id: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExpiringDocumentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_employee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_employee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    employee_gratuity: {
+        parameters: {
+            query?: {
+                /** @description Default: the day they left, else today */
+                as_of?: string | null;
+            };
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GratuityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_employee_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                employee_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_employee_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeDocumentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeDocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_employee_document: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_payroll_settings: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_payroll_settings: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollSettingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollSettingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_payroll_runs: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_payroll_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_payroll_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_payroll_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_payroll_line: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                line_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayrollLinePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollLineOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_payroll_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_payroll_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_payroll_payment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_payroll_run: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayrollRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    payroll_sif_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pos_registers: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_pos_register: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegisterOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_pos_shifts: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OpenShiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                register_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSummaryOut"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_pos_shift: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseShiftIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftSummaryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pos_sale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PosSaleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosSaleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    find_pos_sale: {
+        parameters: {
+            query: {
+                business_id: string;
+                number: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaleLookupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pos_return: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PosReturnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PosReturnOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_push: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PushOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_pull: {
+        parameters: {
+            query: {
+                node_id: string;
+                after?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PullOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_checksum: {
+        parameters: {
+            query: {
+                business_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecksumOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sync_conflicts: {
+        parameters: {
+            query?: {
+                open_only?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConflictOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_sync_conflict: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conflict_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConflictOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     cancel_document: {
         parameters: {
             query?: never;
@@ -12631,6 +19933,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BackupOut"];
+                };
+            };
+        };
+    };
+    get_protection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProtectionOut"];
+                };
+            };
+        };
+    };
+    get_escrow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EscrowOut"];
+                };
+            };
+        };
+    };
+    request_key_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_key_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

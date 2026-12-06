@@ -9,9 +9,11 @@ import { Button } from "@/components/ui/button";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { LedgerTable } from "@/routes/accounts/ledger-table";
 import { accountName, useAccountLedger, useAccounts } from "@/routes/accounts/queries";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts → one account (M1.5): its ledger for a date range; a group shows every ledger inside it. */
 export function AccountPage() {
@@ -42,7 +44,7 @@ export function AccountPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
           {account ? (
             <>
               <CodeTag>{account.code}</CodeTag>
@@ -62,37 +64,25 @@ export function AccountPage() {
       {account?.archived_at && <p className="text-muted-foreground">{t("accounts.chart.archived")}</p>}
       {archive.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(archive.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", archive.error, "accounts.errors.generic")}
         </p>
       )}
       <div className="flex flex-wrap gap-3">
         <Field label={t("accounts.ledger.from")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} />
           )}
         </Field>
         <Field label={t("accounts.ledger.to")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={to} onChange={(e) => setTo(e.target.value)} />
           )}
         </Field>
       </div>
       {ledger.isPending && <p>{t("common.loading")}</p>}
       {ledger.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(ledger.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", ledger.error, "accounts.errors.generic")}
         </p>
       )}
       {ledger.data && <LedgerTable ledger={ledger.data} />}

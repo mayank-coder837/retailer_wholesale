@@ -58,7 +58,7 @@ test("profit and loss, balance sheet and day book agree", async ({ page, request
   await page.getByRole("button", { name: "Log in" }).click();
   await expect(page.getByRole("heading", { name: "Welcome, Report Owner" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Reports", exact: true }).click();
+  await page.goto("/#/reports");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/reports-en.png`, fullPage: true });
   await page.getByRole("region", { name: "Accounts" }).getByRole("link", { name: "Profit and loss" }).click();
   const pl = page.getByRole("table", { name: "Profit and loss" });

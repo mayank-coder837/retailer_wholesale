@@ -7,8 +7,10 @@ import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { todayIso, useFiscalYears, type FiscalPeriod } from "@/routes/accounts/queries";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts → fiscal periods (M1.5): lock a month so nothing more posts into it without the override. */
 export function PeriodsPage() {
@@ -46,12 +48,14 @@ export function PeriodsPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       <p className="text-sm text-muted-foreground">{t("accounts.periods.hint")}</p>
       {failure && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(failure)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", failure, "accounts.errors.generic")}
         </p>
       )}
       {years.isPending && <p>{t("common.loading")}</p>}
@@ -92,13 +96,7 @@ export function PeriodsPage() {
       >
         <Field label={t("accounts.periods.createFor")} hint={t("accounts.periods.createHint")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={day}
-              onChange={(e) => setDay(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={day} onChange={(e) => setDay(e.target.value)} />
           )}
         </Field>
         <Button type="submit" variant="outline" className="mt-6" disabled={create.isPending}>

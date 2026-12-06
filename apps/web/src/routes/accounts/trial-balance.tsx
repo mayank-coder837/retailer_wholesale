@@ -5,9 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Field, inputClass } from "@/components/field";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { accountName, money, useTrialBalance } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
+import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts → trial balance (M1.5): every account's balance on a day; the two columns are always equal. */
 export function TrialBalancePage() {
@@ -18,23 +19,19 @@ export function TrialBalancePage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       <Field label={t("accounts.tb.asOf")} hint={t("accounts.tb.asOfHint")} className="w-56">
         {(p) => (
-          <input
-            {...p}
-            type="date"
-            className={inputClass}
-            value={asOf}
-            onChange={(e) => setAsOf(e.target.value)}
-          />
+          <DateInput {...p} className={inputClass} value={asOf} onChange={(e) => setAsOf(e.target.value)} />
         )}
       </Field>
       {tb.isPending && <p>{t("common.loading")}</p>}
       {tb.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(tb.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", tb.error, "accounts.errors.generic")}
         </p>
       )}
       {tb.data && tb.data.rows.length === 0 && (

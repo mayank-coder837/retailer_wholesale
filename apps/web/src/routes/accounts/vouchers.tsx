@@ -11,8 +11,8 @@ import {
   type VoucherSummary,
   type VoucherType,
 } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const STATUSES: (VoucherSummary["status"] | null)[] = [null, "draft", "posted"];
 
@@ -26,7 +26,9 @@ export function VouchersPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       <div className="flex flex-wrap gap-2" aria-label={t("accounts.vouchers.new")} role="group">
         {VOUCHER_TYPES.map((kind) => (
@@ -67,7 +69,7 @@ export function VouchersPage() {
       {vouchers.isPending && <p>{t("common.loading")}</p>}
       {vouchers.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(vouchers.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", vouchers.error, "accounts.errors.generic")}
         </p>
       )}
       {vouchers.data && vouchers.data.length === 0 && (

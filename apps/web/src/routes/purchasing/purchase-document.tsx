@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { CodeTag } from "@/components/code-tag";
+import { CostCentreTag } from "@/components/cost-centre-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { useParty } from "@/routes/parties/queries";
 import { BackToPurchases } from "@/routes/purchasing/purchases";
 import { NEXT_STEPS, PURCHASE_KEYS, useOpenLines, usePurchaseDoc } from "@/routes/purchasing/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Purchases → one document (M1.7c): its lines and totals; a draft is posted or deleted; a posted one leads to
  * the next step (receive, bill, return) and can be cancelled or reversed. */
@@ -68,7 +70,7 @@ export function PurchaseDocumentPage() {
   if (doc.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`purchasing.errors.${errorCode(doc.error)}`, { defaultValue: t("purchasing.errors.generic") })}
+        {problemText(t, "purchasing.errors", doc.error, "purchasing.errors.generic")}
       </p>
     );
   const d = doc.data;
@@ -87,7 +89,7 @@ export function PurchaseDocumentPage() {
     <div className="flex max-w-5xl flex-col gap-5">
       <BackToPurchases />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold leading-9">
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
           {t(`purchasing.types.${d.doc_type}`)}{" "}
           <span className="font-mono" dir="ltr">
             {d.number ?? ""}
@@ -221,7 +223,7 @@ export function PurchaseDocumentPage() {
         </table>
       )}
       <dl
-        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm"
+        className="ms-auto grid w-full max-w-xs grid-cols-2 gap-1 rounded-lg border p-3 text-sm bg-card"
         aria-label={t("purchasing.doc.totals")}
       >
         <dt>{t("purchasing.doc.subtotal")}</dt>
@@ -256,6 +258,7 @@ export function PurchaseDocumentPage() {
 
       {d.status === "draft" ? (
         <div className="flex flex-col gap-3">
+          <CostCentreTag docId={d.id} />
           {lockReason !== null && (
             <Field label={t("accounts.voucher.lockReason")} hint={t("accounts.voucher.lockHint")}>
               {(p) => (
@@ -272,9 +275,7 @@ export function PurchaseDocumentPage() {
             <p role="alert" className="text-destructive">
               {t(`purchasing.errors.${errorCode(failure)}`, {
                 defaultValue: t(`inventory.errors.${errorCode(failure)}`, {
-                  defaultValue: t(`accounts.errors.${errorCode(failure)}`, {
-                    defaultValue: t("purchasing.errors.generic"),
-                  }),
+                  defaultValue: problemText(t, "accounts.errors", failure, "purchasing.errors.generic"),
                 }),
               })}
             </p>

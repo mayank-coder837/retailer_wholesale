@@ -19,6 +19,7 @@ from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.core.numbering import NotNumberOwnerError
 from app.modules.accounting import service as accounting
 from app.modules.accounting.models import Role
+from app.modules.approvals import service as approvals
 from app.modules.catalog import products as catalog
 from app.modules.catalog.models import ProductType
 from app.modules.documents.models import Document, DocumentLine, DocumentStatus, LineDirection
@@ -312,6 +313,7 @@ async def post(
     reuse_number: int | None = None,
 ) -> tuple[Document, list[StockWarning]]:
     doc = await _locked_draft(session, doc_id)
+    await approvals.require_approved(session, doc, user_id)
     data = await _stored_input(session, doc)
     checked = await _check(session, data)
     business = checked.business

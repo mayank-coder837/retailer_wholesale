@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core import audit
 from app.core.errors import ConflictError, NotFoundError, UnprocessableError
 from app.core.ids import new_id
+from app.core.search import ESCAPE, contains
 from app.modules.parties import credit
 from app.modules.parties.models import (
     CustomerGroup,
@@ -97,6 +98,16 @@ async def get_party_row(session: AsyncSession, party_id: uuid.UUID) -> Party:
     return party
 
 
+async def names(session: AsyncSession, party_ids: set[uuid.UUID]) -> dict[uuid.UUID, tuple[str, str]]:
+    """English and Arabic names of the parties, for reports that list many."""
+    if not party_ids:
+        return {}
+    rows = await session.execute(
+        select(Party.id, Party.name_en, Party.name_ar).where(Party.id.in_(party_ids))
+    )
+    return {pid: (en, ar) for pid, en, ar in rows.all()}
+
+
 async def get_party(session: AsyncSession, party_id: uuid.UUID) -> PartyOut:
     party = await get_party_row(session, party_id)
     addresses = await session.scalars(
@@ -149,15 +160,15 @@ async def list_parties(
         roles.append(Party.is_supplier.is_(True))
     query = query.where(or_(*roles))
     if q:
-        pattern = f"%{q.strip()}%"
+        pattern = contains(q)
         query = query.where(
             or_(
-                Party.code.ilike(pattern),
-                Party.name_en.ilike(pattern),
-                Party.name_ar.ilike(pattern),
+                Party.code.ilike(pattern, escape=ESCAPE),
+                Party.name_en.ilike(pattern, escape=ESCAPE),
+                Party.name_ar.ilike(pattern, escape=ESCAPE),
                 Party.trn == q.strip(),
-                Party.phone.ilike(pattern),
-                Party.whatsapp.ilike(pattern),
+                Party.phone.ilike(pattern, escape=ESCAPE),
+                Party.whatsapp.ilike(pattern, escape=ESCAPE),
             )
         )
     if not include_archived:

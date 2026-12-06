@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/use-api";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import {
   AMOUNT,
   EMIRATES,
@@ -26,6 +26,7 @@ import { AgeingTable } from "@/routes/accounts/ageing";
 import { useAgeing } from "@/routes/sales/queries";
 import { useCodeName } from "@/routes/tax/tax";
 import { TaxCodeField } from "@/routes/tax/tax-fields";
+import { problemText } from "@/lib/problem";
 
 /** Customers & suppliers → one party (M1.4): details, addresses, contacts, this business's terms, credit. */
 export function PartyPage() {
@@ -41,7 +42,9 @@ export function PartyPage() {
   return (
     <div className="flex max-w-5xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold leading-9">{partyName(p, i18n.language)}</h1>
+        <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+          {partyName(p, i18n.language)}
+        </h1>
         <p className="text-sm text-muted-foreground">
           <span dir="ltr" className="font-mono">
             {p.code}
@@ -86,7 +89,7 @@ function ErrorText({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-sm text-destructive">
-      {t(`parties.errors.${errorCode(error)}`, { defaultValue: t("parties.errors.generic") })}
+      {problemText(t, "parties.errors", error, "parties.errors.generic")}
     </p>
   );
 }

@@ -341,3 +341,34 @@ class TrialBalanceOut(BaseModel):
     rows: list[TrialBalanceRowOut]
     total_debit: Decimal
     total_credit: Decimal
+
+
+class SheetRowOut(BaseModel):
+    kind: str = Field(description="opening, bill, payment, discount, other or on_account")
+    day: date | None = Field(description="The date of the line (the column called date)")
+    invoice: str | None = Field(description="The invoice or bill number; a payment shows its own number")
+    paid_for: str | None = Field(description="Payments: the invoices it settled")
+    doc_type: str | None
+    narration: str | None
+    bill: Decimal | None = Field(description="What was invoiced")
+    paid: Decimal | None = Field(description="What was settled: payments, discounts, credit notes")
+    balance: Decimal | None = Field(
+        description="Still owed: running in a statement, per bill in a pending list"
+    )
+    due: date | None
+    days: int | None = Field(description="Days past the due date, for a bill still open")
+
+
+class StatementSheetOut(BaseModel):
+    """A party's statement sheet: the rows and the total, with the columns the person chose."""
+
+    party_id: uuid.UUID
+    name_en: str
+    name_ar: str
+    side: str = Field(description="customer or supplier")
+    view: str = Field(description="statement: every line; pending: only what is still unpaid")
+    currency: str
+    as_of: date
+    columns: list[str]
+    total_balance: Decimal
+    rows: list[SheetRowOut]

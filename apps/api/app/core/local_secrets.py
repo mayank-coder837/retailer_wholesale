@@ -10,6 +10,7 @@ import json
 import sys
 from ctypes import wintypes
 from pathlib import Path
+from typing import Any
 
 REQUIRED = ("jwt_secret", "db_password")
 
@@ -36,9 +37,9 @@ def unprotect(data: bytes) -> bytes:
         kernel32.LocalFree(blob_out.pbData)
 
 
-def read_secrets(path: Path) -> dict[str, str]:
+def read_secrets(path: Path) -> dict[str, Any]:
     secrets = json.loads(unprotect(path.read_bytes()).decode("utf-8"))
     missing = [k for k in REQUIRED if not secrets.get(k)]
     if missing:
         raise ValueError(f"secrets file lacks {missing}")
-    return {k: str(v) for k, v in secrets.items()}
+    return {k: v if isinstance(v, dict) else str(v) for k, v in secrets.items()}

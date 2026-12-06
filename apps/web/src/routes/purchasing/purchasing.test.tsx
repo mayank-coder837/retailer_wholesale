@@ -146,8 +146,9 @@ describe("Purchasing screens", () => {
     await waitFor(() =>
       expect(rows[1]).toHaveTextContent("2026-10-24PO-2026-00001Purchase orderSharjah MillsPosted798.00"),
     );
-    expect(screen.getByRole("link", { name: "New order" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /return/i })).toBeNull(); // a return starts from its source
+    const page = within(screen.getByRole("main"));
+    expect(page.getByRole("link", { name: "New order" })).toBeInTheDocument();
+    expect(page.queryByRole("link", { name: /return/i })).toBeNull(); // a return starts from its source
   });
 
   it("receives an order from its open lines, without VAT on the receipt", async () => {

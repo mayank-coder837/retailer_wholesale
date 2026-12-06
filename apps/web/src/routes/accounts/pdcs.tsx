@@ -19,8 +19,8 @@ import {
   type PdcStatus,
 } from "@/routes/accounts/pdc-queries";
 import { money, todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const PENDING_FILTER = "pending";
 
@@ -41,7 +41,9 @@ export function PdcRegisterPage() {
 
   return (
     <div className="flex max-w-5xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div role="group" aria-label={t("pdc.direction")} className="flex flex-wrap gap-1">
@@ -87,7 +89,7 @@ export function PdcRegisterPage() {
       {pdcs.isPending && <p>{t("common.loading")}</p>}
       {pdcs.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(pdcs.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", pdcs.error, "accounts.errors.generic")}
         </p>
       )}
       {pdcs.data && shown.length === 0 && <p className="text-muted-foreground">{t("pdc.none")}</p>}

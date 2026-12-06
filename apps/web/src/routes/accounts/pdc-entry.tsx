@@ -14,6 +14,7 @@ import { PartyPicker } from "@/routes/accounts/voucher-entry";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
 import { AMOUNT } from "@/routes/parties/queries";
 import { useBusiness } from "@/shell/use-business";
+import { DateInput } from "@/components/date-input";
 
 export function PdcEntryRoute() {
   const search = useSearch({ strict: false }) as { direction?: string };
@@ -88,7 +89,9 @@ export function PdcEntryPage({ direction }: { direction: PdcDirection }) {
 
   return (
     <div className="flex max-w-4xl flex-col gap-5">
-      <h1 className="text-2xl font-bold leading-9">{t("accounts.title")}</h1>
+      <h1 className="text-[clamp(1.5rem,1.1rem+1.1vw,2.25rem)] font-medium leading-[1.4] tracking-tight">
+        {t("accounts.title")}
+      </h1>
       <AccountsNav />
       <form
         className="flex flex-col gap-4"
@@ -154,9 +157,8 @@ export function PdcEntryPage({ direction }: { direction: PdcDirection }) {
           </Field>
           <Field label={t("pdc.chequeDate")} hint={t("pdc.chequeDateHint")}>
             {(p) => (
-              <input
+              <DateInput
                 {...p}
-                type="date"
                 className={inputClass}
                 value={chequeDate}
                 onChange={(e) => setChequeDate(e.target.value)}
