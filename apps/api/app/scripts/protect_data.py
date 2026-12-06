@@ -22,6 +22,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.core import crypto
 from app.core.config import get_settings
+from app.core.ids import new_id
 
 TABLES: dict[str, tuple[str, ...]] = {
     "employee": (
@@ -55,6 +56,27 @@ def convert(value: str | None, seal: bool, key: bytes, binding: str) -> str | No
     if seal:
         return None if crypto.is_encrypted(value) else crypto.encrypt_text(value, key, binding)
     return crypto.decrypt_text(value, key, binding) if crypto.is_encrypted(value) else None
+
+
+async def store_escrow(url: str, wrapped: str, fingerprint: str) -> int:
+    """One escrow row per business (the same wrapped key), unless already there. Returns rows added."""
+    engine = create_async_engine(url)
+    added = 0
+    insert_sql = (
+        "INSERT INTO key_escrow (id, tenant_id, wrapped_key, fingerprint) "
+        "SELECT CAST(:id AS uuid), CAST(:t AS uuid), CAST(:w AS text), CAST(:f AS varchar) WHERE NOT EXISTS "
+        "(SELECT 1 FROM key_escrow WHERE tenant_id = :t AND fingerprint = :f)"
+    )
+    try:
+        async with engine.begin() as conn:
+            for (tenant_id,) in (await conn.execute(text("SELECT id FROM tenant"))).all():
+                done = await conn.execute(
+                    text(insert_sql), {"id": new_id(), "t": tenant_id, "w": wrapped, "f": fingerprint}
+                )
+                added += done.rowcount
+    finally:
+        await engine.dispose()
+    return added
 
 
 async def run(mode: str, key: bytes, url: str, progress: Callable[[str], None] = print) -> int:
@@ -91,8 +113,13 @@ def main(argv: list[str]) -> int:
     if len(key) != crypto.KEY_BYTES:
         print("SMARTBIZ_DATA_KEY must be a 32-byte key (URL-safe base64)", file=sys.stderr)
         return 2
-    changed = asyncio.run(run(argv[0], key, get_settings().database_url))
+    url = get_settings().database_url
+    changed = asyncio.run(run(argv[0], key, url))
     print(f"{changed} rows changed")
+    wrapped = os.environ.get("SMARTBIZ_ESCROW_WRAPPED")
+    fingerprint = os.environ.get("SMARTBIZ_ESCROW_FINGERPRINT")
+    if argv[0] == "seal" and wrapped and fingerprint:
+        print(f"{asyncio.run(store_escrow(url, wrapped, fingerprint))} escrow copies stored")
     return 0
 
 

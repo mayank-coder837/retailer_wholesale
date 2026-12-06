@@ -3,6 +3,7 @@
 
 // The manager's data-protection steps with a fake runner and host: no PostgreSQL, no Windows services.
 const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
@@ -153,4 +154,33 @@ test("a plain backup restores as before, and the recovery-key file name is check
     () => cli.keyOutPath("smartbiz-key-0b6f7e0e-2c1d-4e57-9a3b-8f1d2c3e4a5b.txt"),
     /not a recovery key/,
   );
+});
+
+test("with an escrow public key, the wrapped data key goes to the script, and only the private key opens it", async () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 2048 });
+  const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
+  const t = await setup({});
+  try {
+    await manager.protect({ ...t.ctx, escrowPublicKey: pem });
+    const script = t.calls.find((c) => c.args.includes("app.scripts.protect_data"));
+    const key = sealing.decodeKey(/** @type {string} */ (t.state.secrets.data_key));
+    const wrapped = Buffer.from(String(script?.env?.SMARTBIZ_ESCROW_WRAPPED), "base64");
+    const opened = crypto.privateDecrypt(
+      { key: privateKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
+      wrapped,
+    );
+    assert.ok(opened.equals(key));
+    assert.equal(script?.env?.SMARTBIZ_ESCROW_FINGERPRINT, sealing.escrowFingerprint(pem));
+    assert.ok(!String(script?.env?.SMARTBIZ_ESCROW_WRAPPED).includes(sealing.encodeKey(key)));
+  } finally {
+    t.api.close();
+  }
+  const without = await setup({});
+  try {
+    await manager.protect({ ...without.ctx, escrowPublicKey: null }); // no key configured: protection still works
+    const script = without.calls.find((c) => c.args.includes("app.scripts.protect_data"));
+    assert.equal(script?.env?.SMARTBIZ_ESCROW_WRAPPED, undefined);
+  } finally {
+    without.api.close();
+  }
 });

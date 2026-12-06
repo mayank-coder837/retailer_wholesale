@@ -23,7 +23,7 @@ const { generateSecrets, readSecrets, writeSecrets } = require("./secrets.cjs");
  * @typedef {import("./runner.cjs").Runner} Runner
  * @typedef {import("./hosts.cjs").Host} Host
  * @typedef {ReturnType<typeof import("./layout.cjs").layout>} Layout
- * @typedef {{ runner: Runner, host: Host, layout: Layout, log?: (message: string) => void, healthTimeoutMs?: number }} Context
+ * @typedef {{ runner: Runner, host: Host, layout: Layout, log?: (message: string) => void, healthTimeoutMs?: number, escrowPublicKey?: string | null }} Context
  */
 
 const BACKUP_PREFIX = "smartbiz-";
@@ -515,6 +515,7 @@ async function restore(ctx, file, options = {}) {
  * @param {Context} ctx @returns {Promise<{ recoveryKey: string, sealedRows: number, sealedBackups: number }>}
  */
 async function protect(ctx) {
+  const escrowPem = ctx.escrowPublicKey === undefined ? product.escrowPublicKey : ctx.escrowPublicKey;
   const l = ctx.layout;
   const log = ctx.log ?? (() => {});
   const config = readConfig(l.configFile);
@@ -537,6 +538,13 @@ async function protect(ctx) {
         SMARTBIZ_DATABASE_URL: pg.databaseUrl(pg.OWNER, config.dbPort, secrets.owner_password),
         SMARTBIZ_PRODUCT_CONFIG_PATH: rt.productConfig,
         SMARTBIZ_DATA_KEY: /** @type {string} */ (secrets.data_key),
+        // A copy of the key that only the platform administrator's private key can open (lost recovery key).
+        ...(escrowPem
+          ? {
+              SMARTBIZ_ESCROW_WRAPPED: sealing.wrapForEscrow(key, escrowPem),
+              SMARTBIZ_ESCROW_FINGERPRINT: sealing.escrowFingerprint(escrowPem),
+            }
+          : {}),
       },
     });
     sealedRows = Number(/(\d+) rows changed/.exec(stdout)?.[1] ?? 0);

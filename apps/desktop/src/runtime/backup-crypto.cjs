@@ -218,7 +218,26 @@ function openFile(source, target, key) {
   }
 }
 
+// --- escrow: the data key wrapped for the platform administrator (RSA-OAEP, SHA-256), as apps/api crypto.py --------
+
+/** SHA-256 of the public key's DER form: names which key a wrapped value belongs to. @param {string} publicPem */
+function escrowFingerprint(publicPem) {
+  const der = crypto.createPublicKey(publicPem).export({ type: "spki", format: "der" });
+  return crypto.createHash("sha256").update(der).digest("hex");
+}
+
+/** @param {Buffer} key @param {string} publicPem */
+function wrapForEscrow(key, publicPem) {
+  const wrapped = crypto.publicEncrypt(
+    { key: publicPem, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: "sha256" },
+    key,
+  );
+  return wrapped.toString("base64");
+}
+
 module.exports = {
+  escrowFingerprint,
+  wrapForEscrow,
   SealError,
   newKey,
   encodeKey,

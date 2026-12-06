@@ -258,4 +258,43 @@ describe("Settings → This PC", () => {
     await userEvent.click(screen.getByRole("button", { name: "Restore this backup" }));
     expect(runtime.restore).toHaveBeenCalledWith("smartbiz-20261011-020000.dump", "AAAA-BBBB");
   });
+
+  it("lets the owner ask for a lost recovery key, shows the wait, and cancels", async () => {
+    bridge("main");
+    const on = {
+      fields_protected: true,
+      backups_sealed: true,
+      backups: 0,
+      backups_sealed_count: 0,
+      backups_plain_count: 0,
+    };
+    const pending = {
+      id: "r1",
+      reason: "The old PC was stolen",
+      status: "pending",
+      created_at: "2026-12-07T08:00:00Z",
+      release_after: "2026-12-09T08:00:00Z",
+      released_at: null,
+    };
+    const none = { active: true, fingerprint: "ab".repeat(32), wait_hours: 48, requests: [] };
+    const { api, calls } = shopApi({
+      signedIn: true,
+      "GET /system/backups": { status: 200, body: { keep: 14, backups: [] } },
+      "GET /system/protection": { status: 200, body: on },
+      "GET /system/protection/escrow": { status: 200, body: none },
+      "POST /system/protection/recovery-requests": { status: 201, body: pending },
+    });
+    render(<App api={api} />);
+
+    const panel = await screen.findByRole("region", { name: "Lost the recovery key?" });
+    expect(within(panel).getByText(/you wait 48 hours first/)).toBeInTheDocument();
+    await userEvent.click(within(panel).getByRole("button", { name: "I lost the recovery key" }));
+    const send = within(panel).getByRole("button", { name: "Send the request" });
+    expect(send).toBeDisabled(); // a reason of at least a sentence is required
+    await userEvent.type(within(panel).getByLabelText(/What happened/), "The old PC was stolen last week");
+    await userEvent.click(send);
+    expect(calls.some((c) => c.method === "POST" && c.path === "/system/protection/recovery-requests")).toBe(
+      true,
+    );
+  });
 });

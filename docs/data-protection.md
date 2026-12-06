@@ -27,9 +27,9 @@ sealed amount; for the same reason nobody can run a database query over salaries
 - The **recovery key** is that same key written as `XXXXXXXX-XXXXXXXX-…` (60 characters with a check at the end,
   so a typing mistake is caught). It is shown when the owner turns protection on, and again at any time from
   Settings → This PC → Data protection → *Show the recovery key* (needs Windows admin approval).
-- **If the recovery key is lost and the PC is lost too, sealed data and sealed backups cannot be recovered by
-  anyone, including us.** That is the price of protection that holds. Print it, keep it with the BitLocker key in
-  a safe, and say so in the setup guide.
+- **If the recovery key is lost and the PC is lost too,** the owner asks for it back (next section). Without an
+  escrow copy, sealed data and sealed backups cannot be recovered by anyone. Print the key, keep it with the
+  BitLocker key in a safe, and say so in the setup guide.
 
 ## Turning it on (the owner, once)
 
@@ -50,6 +50,43 @@ From then on every new backup is sealed as it is made (the plain dump exists on 
   and new data is sealed with the same key.
 - A sealed backup with a wrong key fails with "wrong key, or it is damaged" and changes nothing.
 - If an upgrade fails and rolls back, the pre-upgrade backup (sealed) is opened with the PC's own key.
+
+## Lost recovery key: the administrator override
+
+When the owner turns protection on, the app also stores a copy of the data key **wrapped with the platform
+administrator's public key** (RSA-4096 OAEP) in the `key_escrow` table; it syncs to the cloud with everything else.
+It is useless without the matching private key, which only the platform administrator holds, offline.
+
+**One-time setup (platform administrator):**
+
+1. On an offline PC: `python -m app.scripts.escrow keygen --out escrow-private.pem`. It prints the public key and
+   its fingerprint.
+2. Keep `escrow-private.pem` in two places (for example two encrypted USB sticks in two safes). **If this key is lost,
+   every escrowed key is unrecoverable; if it leaks, every customer's sealed data is exposed.** Never commit it.
+3. Paste the public key into `packages/config/product.json` as `escrowPublicKey` and build the installer. Until
+   that is set, protection works but no escrow copy is made (the screen says so).
+
+**When an owner loses the key and the PC:**
+
+1. The owner signs in on the web, Settings → This PC → Data protection → *I lost the recovery key*, and writes
+   what happened. Only the owner (`protection.create`, held by the Owner role only) can ask, and only for their own
+   business. The request waits **48 hours** (`escrow_wait_hours`) and the owner can cancel it meanwhile: this is
+   the protection against someone who has taken over the owner's sign-in.
+2. You check who they are by a route that is not the account itself (a call to the number on the trade licence,
+   Emirates ID, a video call), and write that down.
+3. After the waiting period, on the offline PC with the owner database login in `SMARTBIZ_DATABASE_URL`:
+   `python -m app.scripts.escrow list`, then
+   `python -m app.scripts.escrow release <request id> --private-key escrow-private.pem --verified "<how you checked>"`.
+4. The tool refuses unless the request is still waiting, the wait is over, a real identity note is given and the
+   private key is the one the data key was wrapped for. It prints the recovery key **once**, marks the request
+   released, and writes an audit row (`override`, with your note; the key is never logged).
+5. Give the key to the verified owner by a safe route (not email or chat), who then restores as above.
+
+The administrator check is therefore the private key itself plus the owner-only request, the waiting period and the
+identity note. The server cannot release a key on its own, and a stolen database alone gives an attacker nothing.
+
+**Say it in the customer terms:** the platform administrator can recover a business's key when the owner proves
+who they are. That is what makes a lost key recoverable, and it is also a power the platform holds.
 
 ## Cloud and sync
 

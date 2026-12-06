@@ -35,6 +35,10 @@ RESOURCES: dict[str, tuple[str, ...]] = {
     "import": (VIEW, CREATE, POST),  # import wizards (M1.12): upload and check, then import
     "ai_assistant": (VIEW, CREATE),  # the assistant (M1.13): see its history, ask it to do things
     "sync": (VIEW, POST),  # cloud sync (M2.1): a branch pulls (view) and pushes (post) as this account
+    "protection": (
+        VIEW,
+        CREATE,
+    ),  # data protection: see it, ask for the lost recovery key (owner only by default)
     "backup": (VIEW, CREATE),  # local runtime: list backups, back up now (restores need Windows admin)
     # Masters
     "unit": _MASTER,

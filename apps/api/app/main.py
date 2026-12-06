@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
-from app.core import backup, discovery, health, pairing, protection
+from app.core import backup, discovery, escrow, health, pairing, protection
 from app.core.config import Environment, JobsBackend, Settings, get_settings
 from app.core.csp import API_POLICY, web_policy
 from app.core.db import create_engine, create_sessionmaker
@@ -155,6 +155,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(pairing.router)
     app.include_router(backup.router)
     app.include_router(protection.router)
+    app.include_router(escrow.router)
     if settings.web_dir is not None:
         # The main PC's API also serves the app itself: one origin for the main PC and office PCs (M0.6).
         # Mounted last, so every API route above takes precedence.

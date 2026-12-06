@@ -19,12 +19,15 @@ it can be read out and typed back.
 """
 
 import base64
+import hashlib
 import os
 import struct
 from collections.abc import Iterator
 from typing import BinaryIO
 
 from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 FIELD_PREFIX = "enc1:"
@@ -171,3 +174,46 @@ def chunks(source: BinaryIO, key: bytes) -> Iterator[bytes]:
 def decrypt_stream(source: BinaryIO, target: BinaryIO, key: bytes) -> None:
     for plain in chunks(source, key):
         target.write(plain)
+
+
+# --- escrow: the data key wrapped for the platform administrator ---------------------------
+# RSA-OAEP (SHA-256) with the platform's public key. Only whoever holds the matching private key, kept
+# offline, can open it. The desktop app wraps with Node's equivalent call (``backup-crypto.cjs``).
+
+_OAEP = padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
+
+
+def make_escrow_keypair() -> tuple[bytes, bytes]:
+    """(private PEM, public PEM). Done once, offline, by the platform administrator."""
+    private = rsa.generate_private_key(public_exponent=65537, key_size=4096)
+    private_pem = private.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    )
+    public_pem = private.public_key().public_bytes(
+        serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+    )
+    return private_pem, public_pem
+
+
+def escrow_fingerprint(public_pem: bytes) -> str:
+    """SHA-256 of the public key's DER form: names which key a wrapped value belongs to."""
+    public = serialization.load_pem_public_key(public_pem)
+    der = public.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+    return hashlib.sha256(der).hexdigest()
+
+
+def wrap_for_escrow(key: bytes, public_pem: bytes) -> str:
+    public = serialization.load_pem_public_key(public_pem)
+    if not isinstance(public, rsa.RSAPublicKey):
+        raise DecryptionError("The escrow key must be an RSA public key.")
+    return base64.b64encode(public.encrypt(key, _OAEP)).decode("ascii")
+
+
+def unwrap_from_escrow(wrapped: str, private_pem: bytes) -> bytes:
+    private = serialization.load_pem_private_key(private_pem, password=None)
+    if not isinstance(private, rsa.RSAPrivateKey):
+        raise DecryptionError("The escrow key must be an RSA private key.")
+    try:
+        return private.decrypt(base64.b64decode(wrapped), _OAEP)
+    except ValueError as error:
+        raise DecryptionError("This private key does not open that escrow record.") from error

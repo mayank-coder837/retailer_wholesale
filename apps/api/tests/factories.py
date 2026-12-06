@@ -8,7 +8,7 @@ tenant context; every tenant table must have an entry (tests/test_tenant_isolati
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -17,6 +17,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import jobs, numbering
+from app.core.escrow_models import KeyEscrow, KeyRecoveryRequest
 from app.core.ids import new_id
 from app.core.platform_models import Attachment, AuditLog, IdempotencyKey, IndustryPackApplication, Setting
 from app.core.security import hash_password
@@ -955,6 +956,26 @@ async def _employee_document(session: AsyncSession, seed: TenantSeed) -> Any:
     return row.id
 
 
+async def _key_escrow(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = KeyEscrow(id=new_id(), tenant_id=seed.tenant_id, wrapped_key="wrapped", fingerprint="f" * 64)
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
+async def _key_recovery_request(session: AsyncSession, seed: TenantSeed) -> Any:
+    row = KeyRecoveryRequest(
+        id=new_id(),
+        tenant_id=seed.tenant_id,
+        requested_by=seed.user_id,
+        reason="The old PC was stolen",
+        release_after=datetime(2030, 1, 1, tzinfo=UTC),
+    )
+    session.add(row)
+    await session.flush()
+    return row.id
+
+
 async def _payroll_setting(session: AsyncSession, seed: TenantSeed) -> Any:
     row = PayrollSetting(
         id=new_id(),
@@ -1248,6 +1269,8 @@ ISOLATION_FACTORIES: dict[str, Factory] = {
     "cost_centre": _cost_centre,
     "employee": _employee,
     "employee_document": _employee_document,
+    "key_escrow": _key_escrow,
+    "key_recovery_request": _key_recovery_request,
     "payroll_setting": _payroll_setting,
     "payroll_run": _payroll_run,
     "payroll_line": _payroll_line,

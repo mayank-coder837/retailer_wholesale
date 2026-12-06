@@ -92,7 +92,7 @@ real app: no blocked resource), HSTS over HTTPS, the API's `/docs` hidden in pro
 ### Recommended next, in this order
 
 1. ~~**BitLocker** on every main PC and backup drive~~ **Guide written: `bitlocker.md`** (a person has to do it on each PC).
-2. ~~**Encrypt the backup files**~~ **Done 2026-12-06** (`data-protection.md`), with a printed recovery key.
+2. ~~**Encrypt the backup files**~~ **Done 2026-12-06** (`data-protection.md`), with a printed recovery key and an escrow copy the platform administrator can release after identity checks (48 h wait, owner can cancel).
 3. **Two-step sign-in (an authenticator code)** for owner and accountant roles, the accounts that can see money.
 4. ~~**Encrypt the most sensitive fields**~~ **Done 2026-12-06** (salaries, payroll amounts, IBAN, person code, document numbers).
 5. **Cloud hosting checklist** before real customer data leaves the PCs: **written as `cloud-hosting-checklist.md`**; nothing on it is done yet.

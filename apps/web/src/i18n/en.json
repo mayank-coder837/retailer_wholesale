@@ -3043,5 +3043,21 @@
     "restoreKeyLabel": "Recovery key (leave empty to use this PC's own key)",
     "restoreKeyConfirm": "Restore this backup",
     "cancel": "Cancel"
+  },
+  "recovery": {
+    "title": "Lost the recovery key?",
+    "noEscrow": "No emergency copy of the key is held for this business, so a lost key cannot be recovered.",
+    "intro": "If the printed key and the PC are both lost, you can ask the platform administrator to release it. The administrator checks your identity, and you wait {{hours}} hours first, so you can cancel a request you did not make.",
+    "released": "The key was released to you on {{date}}.",
+    "lost": "I lost the recovery key",
+    "reasonLabel": "What happened? (at least a short sentence)",
+    "send": "Send the request",
+    "waiting": "Request sent. The key cannot be released before {{date}}. If you did not ask for this, cancel it now and change your password.",
+    "cancel": "Cancel the request",
+    "errors": {
+      "failed": "The request could not be sent.",
+      "recovery_already_requested": "A request is already waiting.",
+      "no_escrow": "No emergency copy of the key exists."
+    }
   }
 }

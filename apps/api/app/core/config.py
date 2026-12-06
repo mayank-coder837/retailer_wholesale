@@ -116,6 +116,7 @@ class Settings(BaseSettings):
     # Keys that protect stored data (core/keyring.py). On a main PC they come from the secrets file; a cloud
     # node sets them here: per business id, a 32-byte key as URL-safe base64. ``backup_key`` seals backups.
     data_key: str | None = None  # one key for every business on this PC
+    escrow_wait_hours: int = 48  # a recovery request waits this long, so the real owner can cancel it
     data_keys: dict[str, str] = {}
     backup_key: str | None = None  # defaults to ``data_key``
     access_token_ttl_s: int = 15 * 60

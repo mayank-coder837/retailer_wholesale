@@ -1,6 +1,10 @@
 """Imports every module's models so ``Base.metadata`` is complete (Alembic autogenerate, tests)."""
 
-from app.core import platform_models, sync  # noqa: F401
+from app.core import (  # noqa: F401
+    escrow_models,
+    platform_models,
+    sync,
+)
 from app.core.models import Base
 from app.modules.accounting import models as accounting_models  # noqa: F401
 from app.modules.ai import models as ai_models  # noqa: F401

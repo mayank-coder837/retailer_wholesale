@@ -3793,6 +3793,60 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/system/protection/escrow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Escrow */
+        get: operations["get_escrow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/protection/recovery-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Request Recovery */
+        post: operations["request_key_recovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/system/protection/recovery-requests/{request_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Recovery
+         * @description The real owner stops a request they did not make (or no longer need) during the waiting period.
+         */
+        post: operations["cancel_key_recovery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6178,6 +6232,17 @@ export interface components {
              * @description When the edit really happened
              */
             edited_at?: string | null;
+        };
+        /** EscrowOut */
+        EscrowOut: {
+            /** Active */
+            active: boolean;
+            /** Fingerprint */
+            fingerprint: string | null;
+            /** Wait Hours */
+            wait_hours: number;
+            /** Requests */
+            requests: components["schemas"]["RecoveryRequestOut"][];
         };
         /** ExpiringDocumentOut */
         ExpiringDocumentOut: {
@@ -8853,6 +8918,35 @@ export interface components {
             lines?: components["schemas"]["CountedLine"][];
             /** Found */
             found?: components["schemas"]["FoundLine"][];
+        };
+        /** RecoveryRequestIn */
+        RecoveryRequestIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** RecoveryRequestOut */
+        RecoveryRequestOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Reason */
+            reason: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Release After
+             * Format: date-time
+             */
+            release_after: string;
+            /** Released At */
+            released_at: string | null;
         };
         /** RefreshIn */
         RefreshIn: {
@@ -19859,6 +19953,90 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProtectionOut"];
+                };
+            };
+        };
+    };
+    get_escrow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EscrowOut"];
+                };
+            };
+        };
+    };
+    request_key_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecoveryRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_key_recovery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecoveryRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

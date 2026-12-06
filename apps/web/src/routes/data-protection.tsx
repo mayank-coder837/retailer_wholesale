@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { Button } from "@/components/ui/button";
+import { KeyRecovery } from "@/routes/key-recovery";
 
 /** Settings → This PC → Data protection: sealed salaries, IBANs and backups, and the recovery key the owner prints. */
 export function DataProtection({ onProblem }: { onProblem: (code: string | null) => void }) {
@@ -86,6 +87,7 @@ export function DataProtection({ onProblem }: { onProblem: (code: string | null)
           </div>
         </div>
       )}
+      {on && <KeyRecovery />}
     </section>
   );
 }
