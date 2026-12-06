@@ -5,15 +5,17 @@ and branch. Anyone who may enter a voucher may read the chart (to pick accounts)
 """
 
 import uuid
+from dataclasses import asdict
 from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response, status
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.authz import PermissionDeniedError, PermissionSet
 from app.core.deps import PrincipalDep, TenantSessionDep
 from app.modules.accounting import accounts as chart
-from app.modules.accounting import periods, service, vouchers
+from app.modules.accounting import periods, service, statement_sheet, statement_xlsx, vouchers
 from app.modules.accounting.models import FiscalPeriod, FiscalYear, Role
 from app.modules.accounting.posting import VoucherType
 from app.modules.accounting.schemas import (
@@ -30,11 +32,14 @@ from app.modules.accounting.schemas import (
     LedgerOut,
     PartyLedgerOut,
     PostIn,
+    SheetRowOut,
+    StatementSheetOut,
     TrialBalanceOut,
     VoucherIn,
     VoucherOut,
     VoucherSummary,
 )
+from app.modules.accounting.statement_sheet import Sheet
 from app.modules.documents.models import DocumentStatus
 from app.modules.identity.authz import get_permissions, require
 from app.modules.parties import service as parties
@@ -387,6 +392,103 @@ async def party_ledger(
     await _may_see_party(perms, session, party_id, business_id)
     await tenancy.get_business(session, business_id)
     return await service.party_ledger(session, business_id, party_id, date_from, date_to)
+
+
+SHEET_COLUMNS = "date, invoice, paid_for, type, narration, bill, paid, balance, due, days"
+
+
+async def _sheet(
+    perms: PermissionSet,
+    session: AsyncSession,
+    party_id: uuid.UUID,
+    business_id: uuid.UUID,
+    side: str,
+    view: str,
+    date_from: date | None,
+    date_to: date | None,
+    include_settled: bool,
+    columns: str | None,
+) -> tuple[Sheet, list[str]]:
+    await _may_see_party(perms, session, party_id, business_id)
+    chosen = statement_sheet.pick_columns([c.strip() for c in columns.split(",")] if columns else None)
+    sheet = await statement_sheet.build(
+        session,
+        business_id,
+        party_id,
+        side=side,  # type: ignore[arg-type]  # checked by the query pattern
+        view=view,  # type: ignore[arg-type]
+        date_from=date_from,
+        date_to=date_to,
+        include_settled=include_settled,
+    )
+    return sheet, chosen
+
+
+@router.get("/parties/{party_id}/statement-sheet", operation_id="party_statement_sheet")
+async def party_statement_sheet(
+    party_id: uuid.UUID,
+    perms: Signed,
+    session: TenantSessionDep,
+    business_id: uuid.UUID,
+    side: Annotated[str, Query(pattern="^(customer|supplier)$")] = "customer",
+    view: Annotated[str, Query(pattern="^(statement|pending)$")] = "statement",
+    date_from: Annotated[date | None, Query(alias="from")] = None,
+    date_to: Annotated[date | None, Query(alias="to")] = None,
+    include_settled: bool = False,
+    columns: Annotated[str | None, Query(description=SHEET_COLUMNS)] = None,
+) -> StatementSheetOut:
+    """The account of one customer or supplier as a running statement, or only what is still unpaid, with the
+    columns chosen. The Excel file (``/file``) has exactly these rows."""
+    sheet, chosen = await _sheet(
+        perms, session, party_id, business_id, side, view, date_from, date_to, include_settled, columns
+    )
+    return StatementSheetOut(
+        party_id=sheet.party_id,
+        name_en=sheet.name_en,
+        name_ar=sheet.name_ar,
+        side=sheet.side,
+        view=sheet.view,
+        currency=sheet.currency,
+        as_of=sheet.as_of,
+        columns=chosen,
+        total_balance=sheet.total_balance,
+        rows=[SheetRowOut(**asdict(r)) for r in sheet.rows],
+    )
+
+
+@router.get("/parties/{party_id}/statement-sheet/file", operation_id="party_statement_sheet_file")
+async def party_statement_sheet_file(
+    party_id: uuid.UUID,
+    perms: Signed,
+    session: TenantSessionDep,
+    business_id: uuid.UUID,
+    side: Annotated[str, Query(pattern="^(customer|supplier)$")] = "customer",
+    view: Annotated[str, Query(pattern="^(statement|pending)$")] = "statement",
+    date_from: Annotated[date | None, Query(alias="from")] = None,
+    date_to: Annotated[date | None, Query(alias="to")] = None,
+    include_settled: bool = False,
+    columns: Annotated[str | None, Query(description=SHEET_COLUMNS)] = None,
+    file_format: Annotated[str, Query(alias="format", pattern="^(xlsx|csv)$")] = "xlsx",
+    lang: Annotated[str, Query(pattern="^(en|ar)$")] = "en",
+) -> Response:
+    """The statement sheet as an Excel (or CSV) file: a yellow total band, a black header, one line each."""
+    perms.require_see("report.export", business_id)
+    sheet, chosen = await _sheet(
+        perms, session, party_id, business_id, side, view, date_from, date_to, include_settled, columns
+    )
+    if file_format == "csv":
+        return Response(
+            content=statement_xlsx.to_csv(sheet, chosen, lang),
+            media_type="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{statement_xlsx.file_name(sheet, "csv")}"'
+            },
+        )
+    return Response(
+        content=statement_xlsx.to_xlsx(sheet, chosen, lang),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{statement_xlsx.file_name(sheet, "xlsx")}"'},
+    )
 
 
 @router.get("/receivables/ageing", operation_id="receivables_ageing")

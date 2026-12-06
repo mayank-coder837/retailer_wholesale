@@ -382,6 +382,51 @@ async def open_bills(
     return list((await session.scalars(stmt.order_by(Bill.bill_date, Bill.created_at))).all())
 
 
+async def bills_by_document(
+    session: AsyncSession, document_ids: Sequence[uuid.UUID], account_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, list[Bill]]:
+    """The bills each document opened on the given accounts (an invoice opens one)."""
+    if not document_ids:
+        return {}
+    rows = await session.scalars(
+        select(Bill)
+        .where(Bill.document_id.in_(document_ids), Bill.account_id.in_(account_ids))
+        .order_by(Bill.bill_date, Bill.created_at)
+    )
+    out: dict[uuid.UUID, list[Bill]] = {}
+    for bill in rows:
+        if bill.document_id is not None:
+            out.setdefault(bill.document_id, []).append(bill)
+    return out
+
+
+async def settled_references(
+    session: AsyncSession, document_ids: Sequence[uuid.UUID]
+) -> dict[uuid.UUID, list[str]]:
+    """For each document, the references of the bills its lines settled (a receipt's "paid for")."""
+    if not document_ids:
+        return {}
+    undone = select(BillAllocation.reversal_of_id).where(BillAllocation.reversal_of_id.is_not(None))
+    rows = await session.execute(
+        select(JournalEntry.source_document_id, Bill.reference)
+        .select_from(BillAllocation)
+        .join(Bill, Bill.id == BillAllocation.bill_id)
+        .join(JournalLine, JournalLine.id == BillAllocation.journal_line_id)
+        .join(JournalEntry, JournalEntry.id == JournalLine.entry_id)
+        .where(
+            BillAllocation.amount > 0,
+            BillAllocation.id.not_in(undone),
+            JournalEntry.source_document_id.in_(document_ids),
+        )
+        .order_by(Bill.bill_date, Bill.reference)
+    )
+    out: dict[uuid.UUID, list[str]] = {}
+    for document_id, reference in rows.all():
+        if document_id is not None and reference not in out.setdefault(document_id, []):
+            out[document_id].append(reference)
+    return out
+
+
 async def open_bills_on(
     session: AsyncSession, business_id: uuid.UUID, account_type: AccountType
 ) -> list[Bill]:

@@ -1402,6 +1402,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/parties/{party_id}/statement-sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Party Statement Sheet
+         * @description The account of one customer or supplier as a running statement, or only what is still unpaid, with the
+         *     columns chosen. The Excel file (``/file``) has exactly these rows.
+         */
+        get: operations["party_statement_sheet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parties/{party_id}/statement-sheet/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Party Statement Sheet File
+         * @description The statement sheet as an Excel (or CSV) file: a yellow total band, a black header, one line each.
+         */
+        get: operations["party_statement_sheet_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/receivables/ageing": {
         parameters: {
             query?: never;
@@ -9673,6 +9714,55 @@ export interface components {
             /** Value */
             value: unknown;
         };
+        /** SheetRowOut */
+        SheetRowOut: {
+            /**
+             * Kind
+             * @description opening, bill, payment, discount, other or on_account
+             */
+            kind: string;
+            /**
+             * Day
+             * @description The date of the line (the column called date)
+             */
+            day: string | null;
+            /**
+             * Invoice
+             * @description The invoice or bill number; a payment shows its own number
+             */
+            invoice: string | null;
+            /**
+             * Paid For
+             * @description Payments: the invoices it settled
+             */
+            paid_for: string | null;
+            /** Doc Type */
+            doc_type: string | null;
+            /** Narration */
+            narration: string | null;
+            /**
+             * Bill
+             * @description What was invoiced
+             */
+            bill: string | null;
+            /**
+             * Paid
+             * @description What was settled: payments, discounts, credit notes
+             */
+            paid: string | null;
+            /**
+             * Balance
+             * @description Still owed: running in a statement, per bill in a pending list
+             */
+            balance: string | null;
+            /** Due */
+            due: string | null;
+            /**
+             * Days
+             * @description Days past the due date, for a bill still open
+             */
+            days: number | null;
+        };
         /** ShiftOut */
         ShiftOut: {
             /**
@@ -9918,6 +10008,44 @@ export interface components {
              * @description As the section reads it: income and liabilities credit-positive
              */
             amount: string;
+        };
+        /**
+         * StatementSheetOut
+         * @description A party's statement sheet: the rows and the total, with the columns the person chose.
+         */
+        StatementSheetOut: {
+            /**
+             * Party Id
+             * Format: uuid
+             */
+            party_id: string;
+            /** Name En */
+            name_en: string;
+            /** Name Ar */
+            name_ar: string;
+            /**
+             * Side
+             * @description customer or supplier
+             */
+            side: string;
+            /**
+             * View
+             * @description statement: every line; pending: only what is still unpaid
+             */
+            view: string;
+            /** Currency */
+            currency: string;
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Columns */
+            columns: string[];
+            /** Total Balance */
+            total_balance: string;
+            /** Rows */
+            rows: components["schemas"]["SheetRowOut"][];
         };
         /** StockDocIn */
         StockDocIn: {
@@ -14536,6 +14664,88 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PartyLedgerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    party_statement_sheet: {
+        parameters: {
+            query: {
+                business_id: string;
+                side?: string;
+                view?: string;
+                from?: string | null;
+                to?: string | null;
+                include_settled?: boolean;
+                /** @description date, invoice, paid_for, type, narration, bill, paid, balance, due, days */
+                columns?: string | null;
+            };
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatementSheetOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    party_statement_sheet_file: {
+        parameters: {
+            query: {
+                business_id: string;
+                side?: string;
+                view?: string;
+                from?: string | null;
+                to?: string | null;
+                include_settled?: boolean;
+                /** @description date, invoice, paid_for, type, narration, bill, paid, balance, due, days */
+                columns?: string | null;
+                format?: string;
+                lang?: string;
+            };
+            header?: never;
+            path: {
+                party_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
