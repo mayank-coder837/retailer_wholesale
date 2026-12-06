@@ -16,6 +16,7 @@ import { useParty } from "@/routes/parties/queries";
 import { BackToPurchases } from "@/routes/purchasing/purchases";
 import { NEXT_STEPS, PURCHASE_KEYS, useOpenLines, usePurchaseDoc } from "@/routes/purchasing/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Purchases → one document (M1.7c): its lines and totals; a draft is posted or deleted; a posted one leads to
  * the next step (receive, bill, return) and can be cancelled or reversed. */
@@ -69,7 +70,7 @@ export function PurchaseDocumentPage() {
   if (doc.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`purchasing.errors.${errorCode(doc.error)}`, { defaultValue: t("purchasing.errors.generic") })}
+        {problemText(t, "purchasing.errors", doc.error, "purchasing.errors.generic")}
       </p>
     );
   const d = doc.data;
@@ -274,9 +275,7 @@ export function PurchaseDocumentPage() {
             <p role="alert" className="text-destructive">
               {t(`purchasing.errors.${errorCode(failure)}`, {
                 defaultValue: t(`inventory.errors.${errorCode(failure)}`, {
-                  defaultValue: t(`accounts.errors.${errorCode(failure)}`, {
-                    defaultValue: t("purchasing.errors.generic"),
-                  }),
+                  defaultValue: problemText(t, "accounts.errors", failure, "purchasing.errors.generic"),
                 }),
               })}
             </p>

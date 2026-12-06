@@ -5,7 +5,6 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { money, useAccounts, useBranches } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useWarehouses } from "@/routes/inventory/queries";
 import { ZReportSlip } from "@/routes/pos/slips";
 import { OfflineBanner } from "@/routes/pos/offline-banner";
@@ -21,12 +20,13 @@ import {
   type ShiftSummary,
 } from "@/routes/pos/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`till.errors.${errorCode(error)}`, { defaultValue: t("till.errors.generic") })}
+      {problemText(t, "till.errors", error, "till.errors.generic")}
     </p>
   );
 }

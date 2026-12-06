@@ -83,7 +83,10 @@ test("a sale at the till: price, VAT, cash and change; the X report and the clos
   await page.getByRole("button", { name: "Complete the sale" }).click();
 
   await expect(page.getByTestId("change-due")).toContainText("Give change: AED 9.00");
-  await expect(page.getByText(/INV-\d{4}-\d{5}/)).toBeVisible();
+  // The receipt slip printed for the roll holds the number too, so look in the sale-complete panel.
+  await expect(
+    page.getByRole("region", { name: "Sale complete" }).getByText(/INV-\d{4}-\d{5}/),
+  ).toBeVisible();
   await page.getByRole("button", { name: "New sale" }).click();
 
   // The X report now has the sale: 21.00 sold, 21.00 kept in cash after change, 9.00 given back.

@@ -19,8 +19,8 @@ import {
   type PdcStatus,
 } from "@/routes/accounts/pdc-queries";
 import { money, todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const PENDING_FILTER = "pending";
 
@@ -89,7 +89,7 @@ export function PdcRegisterPage() {
       {pdcs.isPending && <p>{t("common.loading")}</p>}
       {pdcs.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(pdcs.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", pdcs.error, "accounts.errors.generic")}
         </p>
       )}
       {pdcs.data && shown.length === 0 && <p className="text-muted-foreground">{t("pdc.none")}</p>}

@@ -5,10 +5,11 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/use-api";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { CustomerGroups } from "@/routes/parties/customer-groups";
 import { showMoney, usePriceLists, usePromotions } from "@/routes/pricing/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Settings → Pricing (M1.3): the business's price lists and promotions. Prices themselves are set per product. */
 export function PricingSettingsPage() {
@@ -143,7 +144,7 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
         </label>
         {add.isError && (
           <p role="alert" className="text-sm text-destructive">
-            {t(`pricing.errors.${errorCode(add.error)}`, { defaultValue: t("catalog.errors.generic") })}
+            {problemText(t, "pricing.errors", add.error, "catalog.errors.generic")}
           </p>
         )}
         <Button type="submit" className="self-start" disabled={add.isPending}>

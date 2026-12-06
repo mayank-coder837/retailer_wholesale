@@ -4,8 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/use-api";
 import { inputClass } from "@/components/field";
 import { cn } from "@/lib/utils";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /**
  * The cost centre a draft document carries: pick one (or none) and everything the document posts is labelled with
@@ -60,7 +61,7 @@ export function CostCentreTag({ docId }: { docId: string }) {
       </select>
       {set.isError && (
         <span role="alert" className="text-xs text-destructive">
-          {t(`costCentres.errors.${errorCode(set.error)}`, { defaultValue: t("costCentres.errors.generic") })}
+          {problemText(t, "costCentres.errors", set.error, "costCentres.errors.generic")}
         </span>
       )}
     </label>

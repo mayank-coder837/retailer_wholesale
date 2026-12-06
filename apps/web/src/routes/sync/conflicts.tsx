@@ -4,7 +4,8 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { Button } from "@/components/ui/button";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 function useConflicts(openOnly: boolean) {
   const api = useApi();
@@ -66,9 +67,7 @@ export function SyncConflictsPage() {
       </label>
       {conflicts.isError && (
         <p role="alert" className="text-destructive">
-          {t(`syncConflicts.errors.${errorCode(conflicts.error)}`, {
-            defaultValue: t("syncConflicts.errors.generic"),
-          })}
+          {problemText(t, "syncConflicts.errors", conflicts.error, "syncConflicts.errors.generic")}
         </p>
       )}
       {conflicts.data && conflicts.data.length === 0 && (
@@ -122,9 +121,7 @@ export function SyncConflictsPage() {
       )}
       {restore.isError && (
         <p role="alert" className="text-destructive">
-          {t(`syncConflicts.errors.${errorCode(restore.error)}`, {
-            defaultValue: t("syncConflicts.errors.generic"),
-          })}
+          {problemText(t, "syncConflicts.errors", restore.error, "syncConflicts.errors.generic")}
         </p>
       )}
     </div>

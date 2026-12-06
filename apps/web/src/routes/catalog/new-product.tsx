@@ -15,7 +15,6 @@ import {
   type ProductDraft,
 } from "@/routes/catalog/product-form";
 import {
-  errorCode,
   unwrap,
   useAttributes,
   useBrands,
@@ -24,6 +23,7 @@ import {
   useUnits,
   type CustomField,
 } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 /** Inventory → New product (M1.2): units with exact factors, variants from attribute values, custom fields. */
 export function NewProductPage() {
@@ -68,7 +68,7 @@ export function NewProductPage() {
       </h1>
       {create.isError && (
         <p role="alert" className="text-destructive">
-          {t(`catalog.errors.${errorCode(create.error)}`, { defaultValue: t("catalog.errors.generic") })}
+          {problemText(t, "catalog.errors", create.error, "catalog.errors.generic")}
         </p>
       )}
 

@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 
 import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { errorCode } from "@/routes/catalog/queries";
 import { partyName, roleLabel, useParties, type Role } from "@/routes/parties/queries";
 import { cn } from "@/lib/utils";
+import { problemText } from "@/lib/problem";
 
 const FILTERS: (Role | null)[] = [null, "customer", "supplier"];
 
@@ -52,7 +52,7 @@ export function PartiesPage() {
       {parties.isPending && <p>{t("common.loading")}</p>}
       {parties.isError && (
         <p role="alert" className="text-destructive">
-          {t(`parties.errors.${errorCode(parties.error)}`, { defaultValue: t("parties.errors.generic") })}
+          {problemText(t, "parties.errors", parties.error, "parties.errors.generic")}
         </p>
       )}
       {parties.isSuccess && parties.data.length === 0 && (

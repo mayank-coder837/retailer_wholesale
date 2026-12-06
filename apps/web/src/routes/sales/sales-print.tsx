@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { Button } from "@/components/ui/button";
-import { errorCode } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 type Lang = "en" | "ar";
 
@@ -72,7 +72,7 @@ export function SalesPrintPage() {
       {html.isPending && <p>{t("common.loading")}</p>}
       {html.isError && (
         <p role="alert" className="text-destructive">
-          {t(`print.errors.${errorCode(html.error)}`, { defaultValue: t("print.errors.generic") })}
+          {problemText(t, "print.errors", html.error, "print.errors.generic")}
         </p>
       )}
       {html.data && (

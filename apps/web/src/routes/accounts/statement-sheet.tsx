@@ -5,7 +5,6 @@ import { useApi } from "@/api/use-api";
 import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { errorCode } from "@/routes/catalog/queries";
 import { StatementSheetGrid } from "@/routes/accounts/statement-sheet-grid";
 import {
   DEFAULT_COLUMNS,
@@ -17,6 +16,7 @@ import {
 } from "@/routes/accounts/statement-sheet-queries";
 import { partyName, useParties } from "@/routes/parties/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 function Choice<T extends string>({
   label,
@@ -195,7 +195,7 @@ export function StatementSheetPage() {
       {!choice.partyId && <p className="text-muted-foreground">{t("sheet.choosePrompt")}</p>}
       {sheet.isError && (
         <p role="alert" className="text-destructive">
-          {t(`sheet.errors.${errorCode(sheet.error)}`, { defaultValue: t("sheet.errors.generic") })}
+          {problemText(t, "sheet.errors", sheet.error, "sheet.errors.generic")}
         </p>
       )}
       {sheet.data && (
@@ -221,7 +221,7 @@ export function StatementSheetPage() {
             </label>
             {saveError !== null && (
               <span role="alert" className="text-sm text-destructive">
-                {t(`sheet.errors.${errorCode(saveError)}`, { defaultValue: t("sheet.errors.generic") })}
+                {problemText(t, "sheet.errors", saveError, "sheet.errors.generic")}
               </span>
             )}
           </div>

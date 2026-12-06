@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { LedgerTable } from "@/routes/accounts/ledger-table";
 import { accountName, useAccountLedger, useAccounts } from "@/routes/accounts/queries";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
+import { problemText } from "@/lib/problem";
 
 /** Accounts → one account (M1.5): its ledger for a date range; a group shows every ledger inside it. */
 export function AccountPage() {
@@ -62,7 +63,7 @@ export function AccountPage() {
       {account?.archived_at && <p className="text-muted-foreground">{t("accounts.chart.archived")}</p>}
       {archive.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(archive.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", archive.error, "accounts.errors.generic")}
         </p>
       )}
       <div className="flex flex-wrap gap-3">
@@ -92,7 +93,7 @@ export function AccountPage() {
       {ledger.isPending && <p>{t("common.loading")}</p>}
       {ledger.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(ledger.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", ledger.error, "accounts.errors.generic")}
         </p>
       )}
       {ledger.data && <LedgerTable ledger={ledger.data} />}

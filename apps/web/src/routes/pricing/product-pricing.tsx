@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { errorCode, unwrap, type Product } from "@/routes/catalog/queries";
 import { showMoney, splitSource, usePriceLists, type Quote } from "@/routes/pricing/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Product page → Pricing (M1.3): base and minimum price per unit, list prices, promotions, a price check. */
 export function ProductPricing({
@@ -35,7 +36,7 @@ function Problem({ error }: { error: unknown }) {
   return (
     <p role="alert" className="text-sm text-destructive">
       {t(`pricing.errors.${errorCode(error)}`, {
-        defaultValue: t(`catalog.errors.${errorCode(error)}`, { defaultValue: t("catalog.errors.generic") }),
+        defaultValue: problemText(t, "catalog.errors", error, "catalog.errors.generic"),
       })}
     </p>
   );

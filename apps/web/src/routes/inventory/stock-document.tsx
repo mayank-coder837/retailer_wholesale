@@ -20,6 +20,7 @@ import {
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
+import { problemText } from "@/lib/problem";
 
 /** Inventory → one stock document (M1.6): its lines and what they moved; a draft can be posted or deleted. */
 export function StockDocumentPage() {
@@ -71,7 +72,7 @@ export function StockDocumentPage() {
   if (doc.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`inventory.errors.${errorCode(doc.error)}`, { defaultValue: t("inventory.errors.generic") })}
+        {problemText(t, "inventory.errors", doc.error, "inventory.errors.generic")}
       </p>
     );
   const d = doc.data;
@@ -194,9 +195,7 @@ export function StockDocumentPage() {
           {failure && !(errorCode(failure) === "period_locked" && lockReason !== null) && (
             <p role="alert" className="text-destructive">
               {t(`inventory.errors.${errorCode(failure)}`, {
-                defaultValue: t(`accounts.errors.${errorCode(failure)}`, {
-                  defaultValue: t("inventory.errors.generic"),
-                }),
+                defaultValue: problemText(t, "accounts.errors", failure, "inventory.errors.generic"),
               })}
             </p>
           )}

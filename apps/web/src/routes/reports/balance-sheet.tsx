@@ -3,11 +3,11 @@ import { useTranslation } from "react-i18next";
 
 import { Field, inputClass } from "@/components/field";
 import { todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBalanceSheet } from "@/routes/reports/queries";
 import { ExportBar } from "@/routes/reports/export-bar";
 import { ReportsNav, ResultRow, SectionRows } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Reports → balance sheet (M1.11b): what the business owns and owes on a date, and the owners' share. */
 export function BalanceSheetPage() {
@@ -37,7 +37,7 @@ export function BalanceSheetPage() {
       {bs.isPending && asOf && <p>{t("common.loading")}</p>}
       {bs.isError && (
         <p role="alert" className="text-destructive">
-          {t(`reports.errors.${errorCode(bs.error)}`, { defaultValue: t("reports.errors.generic") })}
+          {problemText(t, "reports.errors", bs.error, "reports.errors.generic")}
         </p>
       )}
       {bs.data && (

@@ -19,14 +19,14 @@ import {
   type BookLine,
   type StatementLine,
 } from "@/routes/bank/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`bank.errors.${errorCode(error)}`, { defaultValue: t("bank.errors.generic") })}
+      {problemText(t, "bank.errors", error, "bank.errors.generic")}
     </p>
   );
 }

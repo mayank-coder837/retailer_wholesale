@@ -6,10 +6,10 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { todayIso, useBranches } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useStartCount, useStockCounts } from "@/routes/counting/queries";
 import { useWarehouses } from "@/routes/inventory/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /**
  * Stock counts (P2.6): start a count of one warehouse, then count against the sheet. The differences become a
@@ -99,7 +99,7 @@ export function StockCountsPage() {
         </Button>
         {start.isError && (
           <p role="alert" className="basis-full text-destructive">
-            {t(`counting.errors.${errorCode(start.error)}`, { defaultValue: t("counting.errors.generic") })}
+            {problemText(t, "counting.errors", start.error, "counting.errors.generic")}
           </p>
         )}
       </form>

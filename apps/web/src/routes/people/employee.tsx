@@ -6,7 +6,6 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { amount, type EmployeeFields } from "@/routes/people/employee-fields";
 import { EmployeeForm } from "@/routes/people/employee-form";
 import { ExpiryText } from "@/routes/people/employees";
@@ -18,6 +17,7 @@ import {
   useUpdateEmployee,
   type EmployeeDetail,
 } from "@/routes/people/queries";
+import { problemText } from "@/lib/problem";
 
 const DOC_TYPES = [
   "passport",
@@ -35,7 +35,7 @@ function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`people.errors.${errorCode(error)}`, { defaultValue: t("people.errors.generic") })}
+      {problemText(t, "people.errors", error, "people.errors.generic")}
     </p>
   );
 }

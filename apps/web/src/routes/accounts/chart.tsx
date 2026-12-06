@@ -17,9 +17,10 @@ import {
   type AccountRole,
   type AccountType,
 } from "@/routes/accounts/queries";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
+import { problemText } from "@/lib/problem";
 
 /** Ledger types that fit under each nature (as the API checks). */
 const TYPES_BY_NATURE: Record<Account["nature"], AccountType[]> = {
@@ -69,7 +70,7 @@ export function ChartPage() {
       {accounts.isPending && <p>{t("common.loading")}</p>}
       {accounts.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(accounts.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", accounts.error, "accounts.errors.generic")}
         </p>
       )}
       {accounts.data && (
@@ -238,7 +239,7 @@ function NewAccount({
       </Field>
       {save.isError && (
         <p role="alert" className="text-destructive sm:col-span-2">
-          {t(`accounts.errors.${errorCode(save.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", save.error, "accounts.errors.generic")}
         </p>
       )}
       <div className="flex gap-2 sm:col-span-2">
@@ -280,7 +281,7 @@ function RolesSection({ businessId, accounts }: { businessId: string; accounts: 
       <p className="mt-2 text-sm text-muted-foreground">{t("accounts.roles.hint")}</p>
       {change.isError && (
         <p role="alert" className="mt-2 text-sm text-destructive">
-          {t(`accounts.errors.${errorCode(change.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", change.error, "accounts.errors.generic")}
         </p>
       )}
       <div className="mt-3 grid gap-3 sm:grid-cols-2">

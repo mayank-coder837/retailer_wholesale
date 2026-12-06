@@ -10,11 +10,12 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useBranches } from "@/routes/accounts/queries";
-import { errorCode, unwrap, useProducts } from "@/routes/catalog/queries";
+import { unwrap, useProducts } from "@/routes/catalog/queries";
 import { useWarehouses } from "@/routes/inventory/queries";
 import { partyName, useParties } from "@/routes/parties/queries";
 import { parseScaled } from "@/routes/pos/pos-math";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 type Level = components["schemas"]["ReorderLevelDetailOut"];
 type Suggestion = components["schemas"]["SuggestionOut"];
@@ -75,7 +76,7 @@ function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`reorder.errors.${errorCode(error)}`, { defaultValue: t("reorder.errors.generic") })}
+      {problemText(t, "reorder.errors", error, "reorder.errors.generic")}
     </p>
   );
 }

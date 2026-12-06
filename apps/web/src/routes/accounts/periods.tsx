@@ -7,8 +7,9 @@ import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { todayIso, useFiscalYears, type FiscalPeriod } from "@/routes/accounts/queries";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Accounts → fiscal periods (M1.5): lock a month so nothing more posts into it without the override. */
 export function PeriodsPage() {
@@ -53,7 +54,7 @@ export function PeriodsPage() {
       <p className="text-sm text-muted-foreground">{t("accounts.periods.hint")}</p>
       {failure && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(failure)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", failure, "accounts.errors.generic")}
         </p>
       )}
       {years.isPending && <p>{t("common.loading")}</p>}

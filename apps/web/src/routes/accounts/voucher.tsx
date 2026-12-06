@@ -13,6 +13,7 @@ import { CodeTag } from "@/components/code-tag";
 import { CostCentreTag } from "@/components/cost-centre-tag";
 import { CorrectionPanel } from "@/components/correction-panel";
 import { useParty } from "@/routes/parties/queries";
+import { problemText } from "@/lib/problem";
 
 /** Accounts → one voucher (M1.5): what it posted; a draft can be posted or deleted here. */
 export function VoucherPage() {
@@ -58,7 +59,7 @@ export function VoucherPage() {
   if (voucher.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`accounts.errors.${errorCode(voucher.error)}`, { defaultValue: t("accounts.errors.generic") })}
+        {problemText(t, "accounts.errors", voucher.error, "accounts.errors.generic")}
       </p>
     );
   const v = voucher.data;
@@ -152,7 +153,7 @@ export function VoucherPage() {
           )}
           {failure && !(errorCode(failure) === "period_locked" && lockReason !== null) && (
             <p role="alert" className="text-destructive">
-              {t(`accounts.errors.${errorCode(failure)}`, { defaultValue: t("accounts.errors.generic") })}
+              {problemText(t, "accounts.errors", failure, "accounts.errors.generic")}
             </p>
           )}
           <div className="flex gap-2">

@@ -4,10 +4,10 @@ import { useTranslation } from "react-i18next";
 import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { errorCode } from "@/routes/catalog/queries";
 import { fmt, parseScaled } from "@/routes/pos/pos-math";
 import { useFindSale, useGiveBack, type PosReturn } from "@/routes/pos/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /**
  * Taking a sale back at the till: find it by invoice number, say how much of each line comes back, and the
@@ -118,7 +118,7 @@ export function ReturnsPanel({ shiftId, hasCard }: { shiftId: string; hasCard: b
           </form>
           {find.isError && (
             <p role="alert" className="text-sm text-destructive">
-              {t(`till.errors.${errorCode(find.error)}`, { defaultValue: t("till.errors.generic") })}
+              {problemText(t, "till.errors", find.error, "till.errors.generic")}
             </p>
           )}
           {sale && sale.lines.length === 0 && (
@@ -200,7 +200,7 @@ export function ReturnsPanel({ shiftId, hasCard }: { shiftId: string; hasCard: b
               </div>
               {giveBack.isError && (
                 <p role="alert" className="text-sm text-destructive">
-                  {t(`till.errors.${errorCode(giveBack.error)}`, { defaultValue: t("till.errors.generic") })}
+                  {problemText(t, "till.errors", giveBack.error, "till.errors.generic")}
                 </p>
               )}
             </>

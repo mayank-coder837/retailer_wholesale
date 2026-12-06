@@ -5,9 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Field, inputClass } from "@/components/field";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { accountName, money, useTrialBalance } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
+import { problemText } from "@/lib/problem";
 
 /** Accounts → trial balance (M1.5): every account's balance on a day; the two columns are always equal. */
 export function TrialBalancePage() {
@@ -36,7 +36,7 @@ export function TrialBalancePage() {
       {tb.isPending && <p>{t("common.loading")}</p>}
       {tb.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(tb.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", tb.error, "accounts.errors.generic")}
         </p>
       )}
       {tb.data && tb.data.rows.length === 0 && (

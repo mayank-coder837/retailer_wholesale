@@ -6,7 +6,6 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { amount, EMPTY_FIELDS, type EmployeeFields } from "@/routes/people/employee-fields";
 import { EmployeeForm } from "@/routes/people/employee-form";
 import {
@@ -16,6 +15,7 @@ import {
   type ExpiringDocument,
 } from "@/routes/people/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** "Expired 5 days ago", "Expires today", "Expires in 20 days". */
 export function ExpiryText({ daysLeft }: { daysLeft: number }) {
@@ -125,7 +125,7 @@ export function EmployeesPage() {
           />
           {create.isError && (
             <p role="alert" className="text-destructive">
-              {t(`people.errors.${errorCode(create.error)}`, { defaultValue: t("people.errors.generic") })}
+              {problemText(t, "people.errors", create.error, "people.errors.generic")}
             </p>
           )}
         </section>
@@ -159,7 +159,7 @@ export function EmployeesPage() {
         </div>
         {employees.isError && (
           <p role="alert" className="text-destructive">
-            {t(`people.errors.${errorCode(employees.error)}`, { defaultValue: t("people.errors.generic") })}
+            {problemText(t, "people.errors", employees.error, "people.errors.generic")}
           </p>
         )}
         {employees.data && employees.data.length === 0 && (

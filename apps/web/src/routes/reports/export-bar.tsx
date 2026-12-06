@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { useApi } from "@/api/use-api";
 import { Button } from "@/components/ui/button";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 /** Saves a report as an Excel or CSV file; the API builds and names it. */
 async function download(
@@ -68,7 +69,7 @@ export function ExportBar({
       </Button>
       {error !== null && (
         <span role="alert" className="text-sm text-destructive">
-          {t(`reports.errors.${errorCode(error)}`, { defaultValue: t("reports.errors.generic") })}
+          {problemText(t, "reports.errors", error, "reports.errors.generic")}
         </span>
       )}
     </div>

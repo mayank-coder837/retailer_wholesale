@@ -11,8 +11,8 @@ import {
   type VoucherSummary,
   type VoucherType,
 } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const STATUSES: (VoucherSummary["status"] | null)[] = [null, "draft", "posted"];
 
@@ -69,7 +69,7 @@ export function VouchersPage() {
       {vouchers.isPending && <p>{t("common.loading")}</p>}
       {vouchers.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(vouchers.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", vouchers.error, "accounts.errors.generic")}
         </p>
       )}
       {vouchers.data && vouchers.data.length === 0 && (

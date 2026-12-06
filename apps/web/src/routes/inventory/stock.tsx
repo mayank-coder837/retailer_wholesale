@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 
 import { inputClass } from "@/components/field";
 import { money, useBranches } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { InventoryNav } from "@/routes/inventory/inventory-nav";
 import {
   qty,
@@ -19,6 +18,7 @@ import {
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
 import { cn } from "@/lib/utils";
+import { problemText } from "@/lib/problem";
 
 /** Quantity and value per item, warehouse and batch, each linking to the item's stock ledger. */
 export function BalanceTable({ rows, warehouses }: { rows: Balance[]; warehouses: Warehouse[] | undefined }) {
@@ -142,9 +142,7 @@ export function StockPage() {
       {balances.isPending && <p>{t("common.loading")}</p>}
       {balances.isError && (
         <p role="alert" className="text-destructive">
-          {t(`inventory.errors.${errorCode(balances.error)}`, {
-            defaultValue: t("inventory.errors.generic"),
-          })}
+          {problemText(t, "inventory.errors", balances.error, "inventory.errors.generic")}
         </p>
       )}
       {balances.data?.length === 0 && (
@@ -177,9 +175,7 @@ export function NegativeStockPage() {
       {negative.isPending && <p>{t("common.loading")}</p>}
       {negative.isError && (
         <p role="alert" className="text-destructive">
-          {t(`inventory.errors.${errorCode(negative.error)}`, {
-            defaultValue: t("inventory.errors.generic"),
-          })}
+          {problemText(t, "inventory.errors", negative.error, "inventory.errors.generic")}
         </p>
       )}
       {negative.data?.length === 0 && <p className="text-muted-foreground">{t("inventory.negative.none")}</p>}

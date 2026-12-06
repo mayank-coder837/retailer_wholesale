@@ -5,7 +5,6 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { partyName, useParties } from "@/routes/parties/queries";
 import {
   parseStages,
@@ -18,12 +17,13 @@ import {
   type ReminderPolicy,
 } from "@/routes/reminders/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`reminders.errors.${errorCode(error)}`, { defaultValue: t("reminders.errors.generic") })}
+      {problemText(t, "reminders.errors", error, "reminders.errors.generic")}
     </p>
   );
 }

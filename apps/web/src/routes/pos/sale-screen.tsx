@@ -6,7 +6,7 @@ import { useApi } from "@/api/use-api";
 import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { errorCode, unwrap, useProducts } from "@/routes/catalog/queries";
+import { unwrap, useProducts } from "@/routes/catalog/queries";
 import {
   cartTotals,
   parseScaled,
@@ -23,6 +23,7 @@ import { ReceiptSlip, type SlipLine } from "@/routes/pos/slips";
 import { useSell, type PosSale, type PosSaleIn, type Product, type Quote } from "@/routes/pos/queries";
 import { useCodeInfo } from "@/routes/tax/tax";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 type Line = CartItem;
 
@@ -633,7 +634,7 @@ export function SaleScreen({
         {paid.cardTooMuch && <p className="text-sm text-destructive">{t("till.pay.cardTooMuch")}</p>}
         {sell.isError && (
           <p role="alert" className="text-sm text-destructive">
-            {t(`till.errors.${errorCode(sell.error)}`, { defaultValue: t("till.errors.generic") })}
+            {problemText(t, "till.errors", sell.error, "till.errors.generic")}
           </p>
         )}
         <Button size="lg" disabled={!canSell} onClick={ring}>

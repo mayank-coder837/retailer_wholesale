@@ -7,9 +7,9 @@ import type { components } from "@smartbiz/api-client";
 import { Button } from "@/components/ui/button";
 import { AccountsNav } from "@/routes/accounts/accounts-nav";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useAgeing } from "@/routes/sales/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 type Buckets = components["schemas"]["AgeingBuckets"];
 const COLUMNS = [
@@ -53,7 +53,7 @@ export function AgeingPage() {
       {ageing.isPending && <p>{t("common.loading")}</p>}
       {ageing.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(ageing.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", ageing.error, "accounts.errors.generic")}
         </p>
       )}
       {ageing.data && (

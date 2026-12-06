@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { ExportBar } from "@/routes/reports/export-bar";
 import { presetPeriod, useProfitLoss, type Period, type Preset } from "@/routes/reports/queries";
 import { PeriodPicker, ReportsNav, ResultRow, SectionRows } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Reports → profit and loss (M1.11b): sales − cost of goods sold = gross profit; + other income − expenses. */
 export function ProfitLossPage() {
@@ -38,7 +38,7 @@ export function ProfitLossPage() {
       {period && pl.isPending && <p>{t("common.loading")}</p>}
       {pl.isError && (
         <p role="alert" className="text-destructive">
-          {t(`reports.errors.${errorCode(pl.error)}`, { defaultValue: t("reports.errors.generic") })}
+          {problemText(t, "reports.errors", pl.error, "reports.errors.generic")}
         </p>
       )}
       {period && pl.data && (

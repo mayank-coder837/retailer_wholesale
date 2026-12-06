@@ -6,8 +6,8 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/use-api";
 import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
-import { serverFieldErrors } from "@/lib/problem";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { serverFieldErrors, problemText } from "@/lib/problem";
+import { unwrap } from "@/routes/catalog/queries";
 import { EMPTY_PARTY, PARTY_FIELD_OF, partyFormErrors, type PartyForm } from "@/routes/parties/party-form";
 import { EMIRATES, type AddressIn, type Emirate, type PartyIn } from "@/routes/parties/queries";
 
@@ -253,7 +253,7 @@ export function NewPartyPage() {
                   .map((k) => t(FIELD_LABEL[k as keyof PartyForm] ?? "parties.errors.generic"))
                   .join(", "),
               })
-            : t(`parties.errors.${errorCode(save.error)}`, { defaultValue: t("parties.errors.generic") })}
+            : problemText(t, "parties.errors", save.error, "parties.errors.generic")}
         </p>
       )}
       <div>

@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next";
+
 /**
  * Reads the field-by-field reasons out of a rejected request. The API answers a request it cannot accept with
  * `code: "validation_error"` and an `errors` list: where (`loc`, ending in the field's name) and why (`type`).
@@ -30,4 +32,33 @@ export function serverFieldErrors<K extends string>(
     if (key && !out[key]) out[key] = reasonKey(e.type);
   }
   return out;
+}
+
+/** "credit_days" as "credit days", for a field that has no translated name. */
+function humanName(name: string): string {
+  return name.replace(/_/g, " ");
+}
+
+/**
+ * The text of a failed request for a form: the message for its error code, and for a rejected request the fields
+ * that were refused and why ("Check: email (not a valid email address), phone (too long)"). `base` is the
+ * namespace of that screen's error messages (e.g. "reminders.errors"), `genericKey` its fallback message.
+ */
+export function problemText(t: TFunction, base: string, error: unknown, genericKey: string): string {
+  const raw = (error as { code?: unknown } | undefined)?.code;
+  const code = typeof raw === "string" ? raw : "generic";
+  const text = t(`${base}.${code}`, { defaultValue: t(genericKey) });
+  const list = (error as { errors?: ProblemError[] } | undefined)?.errors;
+  if (code !== "validation_error" || !Array.isArray(list)) return text;
+  const seen = new Set<string>();
+  const parts: string[] = [];
+  for (const e of list) {
+    const name = String(e.loc[e.loc.length - 1] ?? "");
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    parts.push(
+      `${t(`problem.fields.${name}`, { defaultValue: humanName(name) })} (${t(`problem.reason.${reasonKey(e.type)}`)})`,
+    );
+  }
+  return parts.length === 0 ? text : `${text} ${t("problem.check", { fields: parts.join(", ") })}`;
 }

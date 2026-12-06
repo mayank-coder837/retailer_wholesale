@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { localName } from "@/routes/catalog/product-form";
 import {
-  errorCode,
   unwrap,
   useAttributes,
   useBrands,
@@ -16,6 +15,7 @@ import {
   useCustomFields,
   useUnits,
 } from "@/routes/catalog/queries";
+import { problemText } from "@/lib/problem";
 
 const TABS = ["units", "categories", "brands", "attributes", "fields"] as const;
 type Tab = (typeof TABS)[number];
@@ -83,7 +83,7 @@ function AddForm({
       <div className="grid gap-3 sm:grid-cols-2">{children}</div>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {t(`catalog.errors.${errorCode(error)}`, { defaultValue: t("catalog.errors.generic") })}
+          {problemText(t, "catalog.errors", error, "catalog.errors.generic")}
         </p>
       ) : null}
       <Button type="submit" className="self-start" disabled={pending}>

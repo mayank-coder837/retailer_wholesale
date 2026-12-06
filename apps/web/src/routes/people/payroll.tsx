@@ -6,16 +6,16 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { money, useBranches } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { monthName } from "@/routes/people/month";
 import { useCreateRun, usePayrollRuns, usePayrollSettings, usePutSettings } from "@/routes/people/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`payroll.errors.${errorCode(error)}`, { defaultValue: t("payroll.errors.generic") })}
+      {problemText(t, "payroll.errors", error, "payroll.errors.generic")}
     </p>
   );
 }

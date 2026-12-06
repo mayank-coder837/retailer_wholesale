@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import { CodeTag } from "@/components/code-tag";
 import { accountName, money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useReconciliation } from "@/routes/imports/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const isZero = (amount: string) => Number(amount) === 0;
 
@@ -27,7 +27,7 @@ export function ReconciliationPage() {
       {recon.isPending && <p>{t("common.loading")}</p>}
       {recon.isError && (
         <p role="alert" className="text-destructive">
-          {t(`import.errors.${errorCode(recon.error)}`, { defaultValue: t("import.errors.generic") })}
+          {problemText(t, "import.errors", recon.error, "import.errors.generic")}
         </p>
       )}
       {data && !data.imported && (

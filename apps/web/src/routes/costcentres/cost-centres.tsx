@@ -9,10 +9,11 @@ import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { money, todayIso } from "@/routes/accounts/queries";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { presetPeriod, type Period, type Preset } from "@/routes/reports/queries";
 import { PeriodPicker } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 type CostCentre = components["schemas"]["CostCentreOut"];
 
@@ -73,7 +74,7 @@ function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`costCentres.errors.${errorCode(error)}`, { defaultValue: t("costCentres.errors.generic") })}
+      {problemText(t, "costCentres.errors", error, "costCentres.errors.generic")}
     </p>
   );
 }

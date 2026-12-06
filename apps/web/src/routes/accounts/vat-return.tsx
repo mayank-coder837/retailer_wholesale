@@ -21,6 +21,7 @@ import {
 } from "@/routes/accounts/vat-queries";
 import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 type Length = "quarter" | "month" | "custom";
 const SECTIONS = [
@@ -127,9 +128,7 @@ export function VatReturnPage() {
       {vat.isError && (
         <p role="alert" className="text-destructive">
           {t(`vat.errors.${errorCode(vat.error)}`, {
-            defaultValue: t(`accounts.errors.${errorCode(vat.error)}`, {
-              defaultValue: t("accounts.errors.generic"),
-            }),
+            defaultValue: problemText(t, "accounts.errors", vat.error, "accounts.errors.generic"),
           })}
         </p>
       )}

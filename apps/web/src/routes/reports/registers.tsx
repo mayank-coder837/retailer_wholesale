@@ -8,11 +8,12 @@ import type { components } from "@smartbiz/api-client";
 import { useApi } from "@/api/use-api";
 import { cn } from "@/lib/utils";
 import { money, todayIso } from "@/routes/accounts/queries";
-import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { unwrap } from "@/routes/catalog/queries";
 import { ExportBar } from "@/routes/reports/export-bar";
 import { presetPeriod, type Period, type Preset } from "@/routes/reports/queries";
 import { PeriodPicker, ReportsNav } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 export type Side = "sales" | "purchases";
 type By = "party" | "item";
@@ -48,7 +49,7 @@ function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`reports.errors.${errorCode(error)}`, { defaultValue: t("reports.errors.generic") })}
+      {problemText(t, "reports.errors", error, "reports.errors.generic")}
     </p>
   );
 }

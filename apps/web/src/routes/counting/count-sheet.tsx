@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { errorCode } from "@/routes/catalog/queries";
 import {
   useCancelCount,
   useFinishCount,
@@ -14,6 +13,7 @@ import {
   type CountLine,
   type Uncounted,
 } from "@/routes/counting/queries";
+import { problemText } from "@/lib/problem";
 
 /** Quantities are shown without trailing zeros: "6.000000" reads as 6. */
 function qty(value: string | null | undefined): string {
@@ -154,7 +154,7 @@ export function CountSheetPage() {
 
       {error !== undefined && (
         <p role="alert" className="text-destructive">
-          {t(`counting.errors.${errorCode(error)}`, { defaultValue: t("counting.errors.generic") })}
+          {problemText(t, "counting.errors", error, "counting.errors.generic")}
         </p>
       )}
 

@@ -12,6 +12,7 @@ import { usePdc, type Pdc } from "@/routes/accounts/pdc-queries";
 import { money, todayIso, useAccounts } from "@/routes/accounts/queries";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
 import { AMOUNT } from "@/routes/parties/queries";
+import { problemText } from "@/lib/problem";
 
 type Action = "deposit" | "clear" | "bounce" | "return" | "cancel";
 
@@ -39,7 +40,7 @@ export function PdcPage() {
       {pdc.isPending && <p>{t("common.loading")}</p>}
       {pdc.isError && (
         <p role="alert" className="text-destructive">
-          {t(`accounts.errors.${errorCode(pdc.error)}`, { defaultValue: t("accounts.errors.generic") })}
+          {problemText(t, "accounts.errors", pdc.error, "accounts.errors.generic")}
         </p>
       )}
       {pdc.data && (

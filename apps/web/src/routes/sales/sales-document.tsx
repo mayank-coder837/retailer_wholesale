@@ -24,6 +24,7 @@ import {
 } from "@/routes/sales/queries";
 import { BackToSales } from "@/routes/sales/sales";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 /** Documents with a printed form (M1.10c): the tax invoice and the tax credit note. */
 const PRINTABLE = ["sales_invoice", "sales_return"];
@@ -99,7 +100,7 @@ export function SalesDocumentPage() {
   if (doc.isError)
     return (
       <p role="alert" className="text-destructive">
-        {t(`sales.errors.${errorCode(doc.error)}`, { defaultValue: t("sales.errors.generic") })}
+        {problemText(t, "sales.errors", doc.error, "sales.errors.generic")}
       </p>
     );
   const d = doc.data;
@@ -343,9 +344,7 @@ export function SalesDocumentPage() {
               <p role="alert" className="text-destructive">
                 {t(`sales.errors.${errorCode(failure)}`, {
                   defaultValue: t(`inventory.errors.${errorCode(failure)}`, {
-                    defaultValue: t(`accounts.errors.${errorCode(failure)}`, {
-                      defaultValue: t("sales.errors.generic"),
-                    }),
+                    defaultValue: problemText(t, "accounts.errors", failure, "sales.errors.generic"),
                   }),
                 })}
               </p>

@@ -7,9 +7,10 @@ import { useApi } from "@/api/use-api";
 import { besideField, Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { localName } from "@/routes/catalog/product-form";
-import { errorCode, unwrap, useProduct, type Product } from "@/routes/catalog/queries";
+import { unwrap, useProduct, type Product } from "@/routes/catalog/queries";
 import { ProductPricing } from "@/routes/pricing/product-pricing";
 import { TaxCodeField } from "@/routes/tax/tax-fields";
+import { problemText } from "@/lib/problem";
 
 /** Inventory → product (M1.2): units, variants and barcodes. */
 export function ProductPage() {
@@ -21,7 +22,7 @@ export function ProductPage() {
   if (product.isError) {
     return (
       <p role="alert" className="text-destructive">
-        {t(`catalog.errors.${errorCode(product.error)}`, { defaultValue: t("catalog.errors.generic") })}
+        {problemText(t, "catalog.errors", product.error, "catalog.errors.generic")}
       </p>
     );
   }
@@ -139,7 +140,7 @@ function ProductTax({ product }: { product: Product }) {
       <p className="text-sm text-muted-foreground">{t("tax.productHint")}</p>
       {save.isError && (
         <p role="alert" className="text-sm text-destructive">
-          {t(`catalog.errors.${errorCode(save.error)}`, { defaultValue: t("catalog.errors.generic") })}
+          {problemText(t, "catalog.errors", save.error, "catalog.errors.generic")}
         </p>
       )}
     </section>
@@ -264,9 +265,7 @@ function Barcodes({
       </form>
       {(add.isError || remove.isError) && (
         <p role="alert" className="text-sm text-destructive">
-          {t(`catalog.errors.${errorCode(add.error ?? remove.error)}`, {
-            defaultValue: t("catalog.errors.generic"),
-          })}
+          {problemText(t, "catalog.errors", add.error ?? remove.error, "catalog.errors.generic")}
         </p>
       )}
     </section>

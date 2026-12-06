@@ -16,8 +16,8 @@ import {
   type ApprovalRequest,
 } from "@/routes/approvals/queries";
 import { money } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 const FILTERS = ["pending", "approved", "rejected", "all"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -79,7 +79,7 @@ function ErrorLine({ error }: { error: unknown }) {
   const { t } = useTranslation();
   return (
     <p role="alert" className="text-destructive">
-      {t(`approvals.errors.${errorCode(error)}`, { defaultValue: t("approvals.errors.generic") })}
+      {problemText(t, "approvals.errors", error, "approvals.errors.generic")}
     </p>
   );
 }

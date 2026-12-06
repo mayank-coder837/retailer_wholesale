@@ -2979,5 +2979,47 @@
       "generic": "Something went wrong. Try again.",
       "permission_denied": "You do not have access to this."
     }
+  },
+  "problem": {
+    "check": "Check: {{fields}}.",
+    "reason": {
+      "required": "required",
+      "tooShort": "too short",
+      "tooLong": "too long",
+      "format": "wrong format",
+      "email": "not a valid email address",
+      "invalid": "not valid"
+    },
+    "fields": {
+      "name_en": "English name",
+      "name_ar": "Arabic name",
+      "email": "email",
+      "phone": "phone",
+      "whatsapp": "WhatsApp",
+      "trn": "TRN",
+      "code": "code",
+      "sku": "SKU",
+      "qty": "quantity",
+      "unit_price": "unit price",
+      "amount": "amount",
+      "debit": "debit",
+      "credit": "credit",
+      "doc_date": "date",
+      "due_date": "due date",
+      "join_date": "joining date",
+      "expiry_date": "expiry date",
+      "reason": "reason",
+      "narration": "notes",
+      "reference": "reference",
+      "iban": "IBAN",
+      "min_qty": "minimum",
+      "max_qty": "maximum",
+      "opening_float": "opening float",
+      "counted_cash": "counted cash",
+      "credit_days": "credit days",
+      "credit_limit": "credit limit",
+      "line1": "address",
+      "city": "city"
+    }
   }
 }

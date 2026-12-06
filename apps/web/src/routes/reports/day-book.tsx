@@ -5,11 +5,11 @@ import type { TFunction } from "i18next";
 import { CodeTag } from "@/components/code-tag";
 import { DocLink } from "@/components/correction-panel";
 import { todayIso } from "@/routes/accounts/queries";
-import { errorCode } from "@/routes/catalog/queries";
 import { presetPeriod, useDayBook, type Period, type Preset } from "@/routes/reports/queries";
 import { ExportBar } from "@/routes/reports/export-bar";
 import { Amount, PeriodPicker, ReportsNav } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
+import { problemText } from "@/lib/problem";
 
 function docTypeName(t: TFunction, docType: string | null): string {
   if (!docType) return t("reports.dayBook.entry");
@@ -51,7 +51,7 @@ export function DayBookPage() {
       {period && book.isPending && <p>{t("common.loading")}</p>}
       {book.isError && (
         <p role="alert" className="text-destructive">
-          {t(`reports.errors.${errorCode(book.error)}`, { defaultValue: t("reports.errors.generic") })}
+          {problemText(t, "reports.errors", book.error, "reports.errors.generic")}
         </p>
       )}
       {period && book.data && book.data.entries.length === 0 && (
