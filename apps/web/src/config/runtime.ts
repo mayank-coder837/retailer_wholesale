@@ -9,6 +9,7 @@
 export const DEFAULT_API_URL = "http://localhost:8000";
 
 export type RuntimeResult = { ok: true } | { ok: false; code: string };
+export type ProtectResult = { ok: true; recoveryKey: string } | { ok: false; code: string };
 
 /** This PC's server, from the desktop app on the main PC (M0.6). */
 export interface RuntimeInfo {
@@ -47,7 +48,9 @@ export interface DesktopBridge {
     setLan(enabled: boolean): Promise<RuntimeResult>;
     openPairing(): Promise<PairingResult>;
     closePairing(): Promise<RuntimeResult>;
-    restore(name: string): Promise<RuntimeResult>;
+    restore(name: string, recoveryKey?: string): Promise<RuntimeResult>;
+    /** Turns data protection on, or shows the recovery key again (admin). */
+    protect(): Promise<ProtectResult>;
     /** Founder decision L1: asks for a folder (USB drive, NAS); every new backup is also copied there. */
     chooseBackupCopy(): Promise<RuntimeResult>;
     stopBackupCopy(): Promise<RuntimeResult>;

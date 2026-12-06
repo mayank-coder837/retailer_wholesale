@@ -1,6 +1,7 @@
 // @ts-check
 "use strict";
 
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -369,14 +370,32 @@ function startApp() {
         ? { ok: true, folder }
         : { ok: false, code: code === UAC_CANCELLED ? "uac_cancelled" : "failed" };
     });
-    ipcMain.handle("smartbiz:runtime:restore", async (event, name) => {
+    ipcMain.handle("smartbiz:runtime:restore", async (event, name, recoveryKey) => {
       fromTrustedPage(event);
       backupPath(l, String(name)); // rejects anything that is not a backup file name
-      const code = await elevated({ command: "restore", name: String(name) });
+      const code = await elevated({
+        command: "restore",
+        name: String(name),
+        ...(typeof recoveryKey === "string" && recoveryKey.trim() ? { recoveryKey: recoveryKey.trim() } : {}),
+      });
       if (code === EXIT.ok) openForCurrentRole();
       return code === EXIT.ok
         ? { ok: true }
         : { ok: false, code: code === UAC_CANCELLED ? "uac_cancelled" : "failed" };
+    });
+
+    // Turns data protection on (or shows the recovery key again). The elevated process writes the key into a new
+    // file in this user's temp folder; it is read once here, handed to the page, and the file is deleted.
+    ipcMain.handle("smartbiz:runtime:protect", async (event) => {
+      fromTrustedPage(event);
+      const keyOut = path.join(os.tmpdir(), `smartbiz-key-${crypto.randomUUID()}.txt`);
+      try {
+        const code = await elevated({ command: "protect", keyOut });
+        if (code !== EXIT.ok) return { ok: false, code: code === UAC_CANCELLED ? "uac_cancelled" : "failed" };
+        return { ok: true, recoveryKey: fs.readFileSync(keyOut, "utf8").trim() };
+      } finally {
+        fs.rmSync(keyOut, { force: true });
+      }
     });
 
     // Office PC: forget the main PC.

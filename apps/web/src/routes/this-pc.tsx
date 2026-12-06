@@ -6,6 +6,7 @@ import type { components } from "@smartbiz/api-client";
 
 import { useApi } from "@/api/use-api";
 import { Button } from "@/components/ui/button";
+import { DataProtection } from "@/routes/data-protection";
 import type { PairingResult, RuntimeResult } from "@/config/runtime";
 
 type Backup = components["schemas"]["BackupOut"];
@@ -147,6 +148,8 @@ function MainPc() {
         {pairing && <PairingCode pairing={pairing} onClose={() => closePairing.mutate()} />}
       </Section>
 
+      <DataProtection onProblem={setProblem} />
+
       <Backups onProblem={setProblem} />
     </>
   );
@@ -212,8 +215,13 @@ function Backups({ onProblem }: { onProblem: (code: string | null) => void }) {
     },
     onError: (error) => onProblem(error.message),
   });
+  const [asking, setAsking] = useState<string | null>(null);
+  const [recoveryKey, setRecoveryKey] = useState("");
   const restore = useMutation({
-    mutationFn: (name: string) => window.smartbiz!.runtime!.restore(name),
+    mutationFn: (name: string) =>
+      recoveryKey
+        ? window.smartbiz!.runtime!.restore(name, recoveryKey)
+        : window.smartbiz!.runtime!.restore(name),
     onSuccess: (result) => onProblem(result.ok ? null : result.code),
   });
 
@@ -258,18 +266,51 @@ function Backups({ onProblem }: { onProblem: (code: string | null) => void }) {
                   <span>
                     {date(b)}{" "}
                     <span className="text-muted-foreground">· {t("thisPc.sizeMb", { size: size(b) })}</span>
+                    {b.sealed && (
+                      <span className="text-muted-foreground"> · {t("protection.sealedBadge")}</span>
+                    )}
                   </span>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    disabled={restore.isPending}
-                    onClick={() => {
-                      if (window.confirm(t("thisPc.restoreConfirm", { date: date(b) })))
-                        restore.mutate(b.name);
-                    }}
-                  >
-                    {t("thisPc.restore")}
-                  </Button>
+                  {asking === b.name ? (
+                    <span className="flex flex-wrap items-center gap-2">
+                      <input
+                        dir="ltr"
+                        className="w-72 rounded-md border bg-background px-2 py-1 font-mono text-xs"
+                        aria-label={t("protection.restoreKeyLabel")}
+                        placeholder={t("protection.restoreKeyLabel")}
+                        value={recoveryKey}
+                        onChange={(e) => setRecoveryKey(e.target.value)}
+                      />
+                      <Button
+                        size="sm"
+                        disabled={restore.isPending}
+                        onClick={() => {
+                          if (window.confirm(t("thisPc.restoreConfirm", { date: date(b) })))
+                            restore.mutate(b.name);
+                        }}
+                      >
+                        {t("protection.restoreKeyConfirm")}
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => setAsking(null)}>
+                        {t("protection.cancel")}
+                      </Button>
+                    </span>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={restore.isPending}
+                      onClick={() => {
+                        if (b.sealed) {
+                          setRecoveryKey("");
+                          setAsking(b.name);
+                        } else if (window.confirm(t("thisPc.restoreConfirm", { date: date(b) }))) {
+                          restore.mutate(b.name);
+                        }
+                      }}
+                    >
+                      {t("thisPc.restore")}
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>

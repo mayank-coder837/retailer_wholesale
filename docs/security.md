@@ -77,10 +77,10 @@ Checked and tested:
 | **Passwords** | argon2id hashes, never stored or logged in clear |
 | **Sign-in tokens** | Short-lived signed access tokens; refresh tokens are stored only as hashes, rotate on use, and reuse of an old one revokes the family; refresh cookie is HttpOnly |
 | **Secrets on the main PC** (JWT secret, database password) | Windows DPAPI-encrypted file, never in plain configuration |
-| **Database files and the attachments folder** | **Not encrypted by the app.** They are as safe as the PC. Turn on Windows **BitLocker** on every main PC |
-| **Backups** (and their USB/NAS copies) | **Not encrypted.** A stolen USB stick is readable. See the recommendations |
+| **Database files and the attachments folder** | **Not encrypted by the app.** Turn on Windows **BitLocker** on every main PC and backup drive: step by step in `bitlocker.md` |
+| **Backups** (and their USB/NAS copies) | **Sealed with AES-256-GCM** once the owner turns on data protection (Settings → This PC); recovery key printed by the owner. See `data-protection.md` |
 | **Cloud database at rest** | Encrypted by Supabase (AES-256) |
-| **Sensitive fields** (salaries, IBANs, TRNs, phone numbers) | Plain in the database; protected by tenant isolation and permissions (`employee.*`, `payroll.*`), not by field encryption |
+| **Sensitive fields** | Salaries, payroll amounts, IBANs, person codes and document numbers are **sealed** (AES-256-GCM, bound to the business, never in the audit log) once protection is on. Names, phones and TRNs are not (they are searched and printed) |
 
 In place besides encryption: row-level security forced on all 80-odd tenant tables, an append-only audit log of
 who did what, permissions on every route, per-tenant isolation tests for every table, upload size limits,
@@ -91,15 +91,11 @@ real app: no blocked resource), HSTS over HTTPS, the API's `/docs` hidden in pro
 
 ### Recommended next, in this order
 
-1. **BitLocker on every main PC and on backup USB drives** (no code; put it in the install guide and the
-   first-run check). This covers the database, files and backups at rest at once.
-2. **Encrypt the backup files themselves** (AES-256-GCM), with a **recovery key shown to the owner to print**.
-   Needs a decision: if the key is lost the backups are unreadable, so the owner must keep a copy.
+1. ~~**BitLocker** on every main PC and backup drive~~ **Guide written: `bitlocker.md`** (a person has to do it on each PC).
+2. ~~**Encrypt the backup files**~~ **Done 2026-12-06** (`data-protection.md`), with a printed recovery key.
 3. **Two-step sign-in (an authenticator code)** for owner and accountant roles, the accounts that can see money.
-4. **Encrypt the most sensitive fields** (IBAN, person code, salaries) with a per-business key, so a copied
-   database file or a Supabase breach does not expose them. Same key-recovery question as (2).
-5. **Cloud hosting checklist** before real customer data leaves the PCs: region (R19), TLS only, a reverse proxy
-   with its own limits, `sslmode=require` to the database, separate roles, log shipping and alerts.
+4. ~~**Encrypt the most sensitive fields**~~ **Done 2026-12-06** (salaries, payroll amounts, IBAN, person code, document numbers).
+5. **Cloud hosting checklist** before real customer data leaves the PCs: **written as `cloud-hosting-checklist.md`**; nothing on it is done yet.
 6. **Session controls**: list and revoke devices, sign out everywhere, an idle timeout for the till.
 7. **Independent penetration test** before public launch, and a dependency audit in CI (the two audits ran clean
    on 2026-12-06 but nothing re-runs them yet).

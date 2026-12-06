@@ -15128,6 +15128,32 @@
           }
         ]
       }
+    },
+    "/system/protection": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Get Protection",
+        "operationId": "get_protection",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProtectionOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -16681,6 +16707,11 @@
             "type": "string",
             "format": "date-time",
             "title": "Created At"
+          },
+          "sealed": {
+            "type": "boolean",
+            "title": "Sealed",
+            "default": false
           }
         },
         "type": "object",
@@ -27035,6 +27066,39 @@
           "brand"
         ],
         "title": "PromotionScope"
+      },
+      "ProtectionOut": {
+        "properties": {
+          "fields_protected": {
+            "type": "boolean",
+            "title": "Fields Protected"
+          },
+          "backups_sealed": {
+            "type": "boolean",
+            "title": "Backups Sealed"
+          },
+          "backups": {
+            "type": "integer",
+            "title": "Backups"
+          },
+          "backups_sealed_count": {
+            "type": "integer",
+            "title": "Backups Sealed Count"
+          },
+          "backups_plain_count": {
+            "type": "integer",
+            "title": "Backups Plain Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fields_protected",
+          "backups_sealed",
+          "backups",
+          "backups_sealed_count",
+          "backups_plain_count"
+        ],
+        "title": "ProtectionOut"
       },
       "PullOut": {
         "properties": {

@@ -3025,5 +3025,23 @@
   "date": {
     "placeholder": "dd/mm/yyyy",
     "pick": "Open the calendar"
+  },
+  "protection": {
+    "title": "Data protection",
+    "intro": "Seals salaries, payroll amounts, IBANs and every backup file, so a stolen disk or USB stick shows nothing. Turn it on once. Keep the printed recovery key safe: without it, sealed data cannot be recovered if this PC is lost.",
+    "on": "Protection is on.",
+    "off": "Protection is off: salaries, IBANs and backups are stored as plain text.",
+    "plainBackups": "{{count}} older backup(s) are not sealed yet. Press the button below to seal them.",
+    "turnOn": "Turn on data protection",
+    "showKey": "Show the recovery key",
+    "keyTitle": "Recovery key",
+    "keyHelp": "Print this key and keep it somewhere safe, away from this PC. Do not photograph it or send it by message.",
+    "print": "Print",
+    "saved": "I have printed it and put it somewhere safe",
+    "done": "Done",
+    "sealedBadge": "Sealed",
+    "restoreKeyLabel": "Recovery key (leave empty to use this PC's own key)",
+    "restoreKeyConfirm": "Restore this backup",
+    "cancel": "Cancel"
   }
 }

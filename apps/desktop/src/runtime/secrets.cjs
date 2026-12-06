@@ -8,7 +8,11 @@ const fs = require("node:fs");
 
 const { powershell, psQuote } = require("./runner.cjs");
 
-/** @typedef {{ jwt_secret: string, db_password: string, owner_password: string, backup_password: string }} Secrets */
+/**
+ * `data_key` exists only once the owner has turned on data protection (see manager.protect): the key that seals
+ * salaries, IBANs, payroll amounts and backup files, as URL-safe base64.
+ * @typedef {{ jwt_secret: string, db_password: string, owner_password: string, backup_password: string, data_key?: string }} Secrets
+ */
 
 /** @returns {Secrets} */
 function generateSecrets() {

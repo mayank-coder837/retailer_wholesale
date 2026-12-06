@@ -23,7 +23,8 @@ const CLI_ARG = "--runtime-cli=";
  *   | { command: "lan", enabled: boolean }
  *   | { command: "backup-copy", folder: string | null }
  *   | { command: "network-private" }
- *   | { command: "restore", name: string }) & { root?: string }} CliRequest
+ *   | { command: "restore", name: string, recoveryKey?: string }
+ *   | { command: "protect", keyOut: string }) & { root?: string }} CliRequest
  */
 
 /** Exit codes the installer and the app understand. */
@@ -44,9 +45,16 @@ function parseCli(argv) {
   if (!arg) return null;
   const request = JSON.parse(Buffer.from(arg.slice(CLI_ARG.length), "base64url").toString("utf8"));
   if (
-    !["setup", "upgrade", "uninstall", "lan", "restore", "backup-copy", "network-private"].includes(
-      request?.command,
-    )
+    ![
+      "setup",
+      "upgrade",
+      "uninstall",
+      "lan",
+      "restore",
+      "backup-copy",
+      "network-private",
+      "protect",
+    ].includes(request?.command)
   ) {
     throw new Error(`unknown runtime command: ${request?.command}`);
   }
@@ -60,6 +68,17 @@ function parseCli(argv) {
 function backupPath(l, name) {
   if (!/^smartbiz-\d{8}-\d{6}\.dump$/.test(name)) throw new Error(`not a backup name: ${name}`);
   return path.join(l.backups, name);
+}
+
+/**
+ * Where the recovery key is written: a new file named like `smartbiz-key-<uuid>.txt`, never an existing one.
+ * @param {string} file
+ */
+function keyOutPath(file) {
+  if (!/^smartbiz-key-[0-9a-f-]{36}\.txt$/.test(path.basename(file)) || !path.isAbsolute(file)) {
+    throw new Error("not a recovery key file name");
+  }
+  return file;
 }
 
 /**
@@ -101,8 +120,14 @@ async function runCli(request, ctx) {
         await manager.setLan(withLog, request.enabled);
         break;
       case "restore":
-        await manager.restore(withLog, backupPath(l, request.name));
+        await manager.restore(withLog, backupPath(l, request.name), { recoveryKey: request.recoveryKey });
         break;
+      case "protect": {
+        const done = await manager.protect(withLog);
+        // The recovery key goes to a file the app made for it and reads once; this process never prints it.
+        fs.writeFileSync(keyOutPath(request.keyOut), `${done.recoveryKey}\n`, { flag: "wx" });
+        break;
+      }
       case "backup-copy":
         await manager.setBackupCopy(withLog, request.folder);
         break;
@@ -125,4 +150,12 @@ async function runCli(request, ctx) {
   }
 }
 
-module.exports = { parseCli, runCli, encodeRequest, backupPath, EXIT, CLI_ARG };
+module.exports = {
+  keyOutPath,
+  parseCli,
+  runCli,
+  encodeRequest,
+  backupPath,
+  EXIT,
+  CLI_ARG,
+};

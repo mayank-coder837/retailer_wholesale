@@ -3776,6 +3776,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/system/protection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Protection */
+        get: operations["get_protection"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4441,6 +4458,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Sealed
+             * @default false
+             */
+            sealed: boolean;
         };
         /** BackupsOut */
         BackupsOut: {
@@ -8364,6 +8386,19 @@ export interface components {
          * @enum {string}
          */
         PromotionScope: "variant" | "product" | "category" | "brand";
+        /** ProtectionOut */
+        ProtectionOut: {
+            /** Fields Protected */
+            fields_protected: boolean;
+            /** Backups Sealed */
+            backups_sealed: boolean;
+            /** Backups */
+            backups: number;
+            /** Backups Sealed Count */
+            backups_sealed_count: number;
+            /** Backups Plain Count */
+            backups_plain_count: number;
+        };
         /** PullOut */
         PullOut: {
             /** Entries */
@@ -19804,6 +19839,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BackupOut"];
+                };
+            };
+        };
+    };
+    get_protection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProtectionOut"];
                 };
             };
         };
