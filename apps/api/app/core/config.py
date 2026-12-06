@@ -113,6 +113,11 @@ class Settings(BaseSettings):
 
     # Auth (ADR 0007)
     jwt_secret: str = DEV_JWT_SECRET
+    # Keys that protect stored data (core/keyring.py). On a main PC they come from the secrets file; a cloud
+    # node sets them here: per business id, a 32-byte key as URL-safe base64. ``backup_key`` seals backups.
+    data_key: str | None = None  # one key for every business on this PC
+    data_keys: dict[str, str] = {}
+    backup_key: str | None = None  # defaults to ``data_key``
     access_token_ttl_s: int = 15 * 60
     refresh_token_ttl_days: int = 30
     refresh_cookie_secure: bool = False
@@ -127,6 +132,13 @@ class Settings(BaseSettings):
 
             secrets = read_secrets(self.secrets_file)
             self.jwt_secret = secrets["jwt_secret"]
+            keys = secrets.get("data_keys")
+            if isinstance(keys, dict):
+                self.data_keys = {**self.data_keys, **{str(k): str(v) for k, v in keys.items()}}
+            if secrets.get("data_key"):
+                self.data_key = str(secrets["data_key"])
+            if secrets.get("backup_key"):
+                self.backup_key = str(secrets["backup_key"])
             self.database_url = with_password(self.database_url, secrets["db_password"])
             if self.backup_database_url is not None and "backup_password" in secrets:
                 self.backup_database_url = with_password(self.backup_database_url, secrets["backup_password"])

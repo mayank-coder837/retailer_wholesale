@@ -22,6 +22,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.models import Base, TenantScoped
+from app.core.protected import ProtectedDecimal, ProtectedText
 
 DOCUMENT_TYPES = (
     "passport",
@@ -41,11 +42,6 @@ class Employee(TenantScoped, Base):
         UniqueConstraint("business_id", "code"),
         ForeignKeyConstraint(["tenant_id", "business_id"], ["business.tenant_id", "business.id"]),
         CheckConstraint("status IN ('active', 'left')", name="status"),
-        CheckConstraint(
-            "basic_salary >= 0 AND housing_allowance >= 0 AND transport_allowance >= 0 "
-            "AND other_allowance >= 0",
-            name="salary_not_negative",
-        ),
         CheckConstraint("(status = 'left') = (end_date IS NOT NULL)", name="left_has_an_end_date"),
         Index("ix_employee_business_status", "business_id", "status"),
     )
@@ -63,14 +59,14 @@ class Employee(TenantScoped, Base):
     end_date: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(10), server_default="active")
     # Salary: the current structure (monthly, in the business's currency).
-    basic_salary: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
-    housing_allowance: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
-    transport_allowance: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
-    other_allowance: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    basic_salary: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
+    housing_allowance: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
+    transport_allowance: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
+    other_allowance: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
     # How the salary reaches them (WPS): the MOHRE person code, the bank's routing code, the IBAN.
-    person_code: Mapped[str | None] = mapped_column(String(20))
+    person_code: Mapped[str | None] = mapped_column(ProtectedText())
     bank_routing_code: Mapped[str | None] = mapped_column(String(20))
-    iban: Mapped[str | None] = mapped_column(String(34))
+    iban: Mapped[str | None] = mapped_column(ProtectedText())
 
 
 class EmployeeDocument(TenantScoped, Base):
@@ -83,7 +79,7 @@ class EmployeeDocument(TenantScoped, Base):
 
     employee_id: Mapped[uuid.UUID]
     doc_type: Mapped[str] = mapped_column(String(20))
-    number: Mapped[str | None] = mapped_column(String(60))
+    number: Mapped[str | None] = mapped_column(ProtectedText())
     issue_date: Mapped[date | None] = mapped_column(Date)
     expiry_date: Mapped[date | None] = mapped_column(Date)
     note: Mapped[str | None] = mapped_column(String(300))
@@ -145,26 +141,22 @@ class PayrollLine(TenantScoped, Base):
         ForeignKeyConstraint(["tenant_id", "run_id"], ["payroll_run.tenant_id", "payroll_run.id"]),
         ForeignKeyConstraint(["tenant_id", "employee_id"], ["employee.tenant_id", "employee.id"]),
         UniqueConstraint("run_id", "employee_id"),
-        CheckConstraint(
-            "basic >= 0 AND housing >= 0 AND transport >= 0 AND other >= 0 AND additions >= 0 "
-            "AND advance_recovery >= 0 AND unpaid_days >= 0 AND unpaid_deduction >= 0",
-            name="amounts_not_negative",
-        ),
+        CheckConstraint("unpaid_days >= 0", name="unpaid_days_not_negative"),
     )
 
     run_id: Mapped[uuid.UUID]
     employee_id: Mapped[uuid.UUID]
     # Copied from the employee when the run is made; later changes to their pay do not touch this run.
-    basic: Mapped[Decimal] = mapped_column(Numeric(19, 4))
-    housing: Mapped[Decimal] = mapped_column(Numeric(19, 4))
-    transport: Mapped[Decimal] = mapped_column(Numeric(19, 4))
-    other: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    basic: Mapped[Decimal] = mapped_column(ProtectedDecimal())
+    housing: Mapped[Decimal] = mapped_column(ProtectedDecimal())
+    transport: Mapped[Decimal] = mapped_column(ProtectedDecimal())
+    other: Mapped[Decimal] = mapped_column(ProtectedDecimal())
     # This month's changes.
-    additions: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    additions: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
     unpaid_days: Mapped[Decimal] = mapped_column(Numeric(19, 6), server_default="0")
-    unpaid_deduction: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
-    advance_recovery: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
-    gross: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
-    net: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
-    gratuity_accrual: Mapped[Decimal] = mapped_column(Numeric(19, 4), server_default="0")
+    unpaid_deduction: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
+    advance_recovery: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
+    gross: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
+    net: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
+    gratuity_accrual: Mapped[Decimal] = mapped_column(ProtectedDecimal(), server_default="0.0000")
     note: Mapped[str | None] = mapped_column(String(300))

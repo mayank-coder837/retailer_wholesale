@@ -1,10 +1,15 @@
 """Nightly database backups on the main PC (M0.6, ADR 0008).
 
-``pg_dump -Fc`` of the whole database into ``backup_dir``, newest ``backup_keep`` kept, nightly and on demand
-(``POST /system/backups``). pg_dump logs in as the read-only backup role (``backup_database_url``): the API's
-own login cannot see past row-level security. The password goes through ``PGPASSWORD``, never the command
-line. Restores are done by the desktop app with Windows admin rights, because the API service must be stopped.
-Backups never leave the main PC through the API: it lists them and makes new ones, nothing else.
+``pg_dump -Fc`` of the whole database into ``backup_dir``, newest ``backup_keep`` kept, nightly and on
+demand (``POST /system/backups``). pg_dump logs in as the read-only backup role
+(``backup_database_url``): the API's own login cannot see past row-level security. The password goes
+through ``PGPASSWORD``, never the command line. Restores are done by the desktop app with Windows admin
+rights, because the API service must be stopped. Backups never leave the main PC through the API: it
+lists them and makes new ones, nothing else.
+
+With a backup key (docs/data-protection.md) every backup is sealed with AES-256-GCM before it gets its
+final name, so the USB copy and the files on disk are unreadable without the key or the printed recovery
+key. The file keeps its ``.dump`` name; the first bytes say whether it is sealed (``is_sealed``).
 """
 
 import asyncio
@@ -23,10 +28,12 @@ from fastapi import APIRouter, status
 from pydantic import BaseModel
 from sqlalchemy import make_url
 
+from app.core import crypto
 from app.core.authz import PermissionSet
 from app.core.config import Settings
 from app.core.deps import SettingsDep
 from app.core.errors import ConflictError, DomainError
+from app.core.keyring import keyring
 from app.modules.identity.authz import require
 
 log = logging.getLogger(__name__)
@@ -89,11 +96,32 @@ async def run_backup(
     if await runner(command, env) != 0:
         partial.unlink(missing_ok=True)
         raise RuntimeError("pg_dump failed")
+    if keyring.backup_key is not None:
+        await asyncio.to_thread(seal_file, partial, keyring.backup_key)
     partial.replace(target)  # only complete dumps ever carry the .dump name
     rotate(settings.backup_dir, settings.backup_keep)
     if settings.backup_copy_dir is not None:
         await asyncio.to_thread(copy_out, target, settings.backup_copy_dir, settings.backup_keep)
     return target
+
+
+def seal_file(path: Path, key: bytes) -> None:
+    """Replaces a finished dump with its sealed form; the plain bytes exist only until this returns."""
+    sealed = path.with_suffix(".sealing")
+    try:
+        with path.open("rb") as source, sealed.open("wb") as target:
+            crypto.encrypt_stream(source, target, key)
+        sealed.replace(path)
+    finally:
+        sealed.unlink(missing_ok=True)
+
+
+def is_sealed(path: Path) -> bool:
+    try:
+        with path.open("rb") as handle:
+            return handle.read(len(crypto.MAGIC)) == crypto.MAGIC
+    except OSError:
+        return False
 
 
 COPY_STATUS = "copy-status.json"
@@ -193,6 +221,7 @@ class BackupOut(BaseModel):
     name: str
     size_bytes: int
     created_at: datetime
+    sealed: bool = False
 
 
 class BackupCopyOut(BaseModel):
@@ -213,7 +242,10 @@ class BackupsOut(BaseModel):
 def _describe(path: Path) -> BackupOut:
     stat = path.stat()
     return BackupOut(
-        name=path.name, size_bytes=stat.st_size, created_at=datetime.fromtimestamp(stat.st_mtime, UTC)
+        name=path.name,
+        size_bytes=stat.st_size,
+        created_at=datetime.fromtimestamp(stat.st_mtime, UTC),
+        sealed=is_sealed(path),
     )
 
 

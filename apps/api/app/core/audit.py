@@ -19,6 +19,7 @@ from sqlalchemy.orm import InstanceState, Session, UOWTransaction
 from app.core.ids import new_id
 from app.core.models import TenantScoped
 from app.core.platform_models import AuditLog
+from app.core.protected import PROTECTED_TYPES
 
 AUDIT_KEY = "audit_context"
 # Bookkeeping columns: maintained by the database, never interesting as "changes".
@@ -68,9 +69,17 @@ def _state(obj: TenantScoped) -> InstanceState[Any]:
     return cast("InstanceState[Any]", inspect(obj))
 
 
+REDACTED = "[protected]"
+
+
+def _protected(attr: Any) -> bool:
+    """A column kept encrypted: the audit log records that it changed, never what it held."""
+    return isinstance(attr.columns[0].type, PROTECTED_TYPES)
+
+
 def _row_dict(obj: TenantScoped) -> dict[str, Any]:
     return {
-        attr.key: jsonable(getattr(obj, attr.key))
+        attr.key: REDACTED if _protected(attr) else jsonable(getattr(obj, attr.key))
         for attr in _state(obj).mapper.column_attrs
         if attr.key not in IGNORED and attr.key in obj.__dict__
     }
@@ -87,7 +96,7 @@ def _changes(obj: TenantScoped) -> dict[str, list[Any]]:
             old = history.deleted[0] if history.deleted else None
             new = history.added[0] if history.added else None
             if old != new:
-                out[attr.key] = [jsonable(old), jsonable(new)]
+                out[attr.key] = [REDACTED, REDACTED] if _protected(attr) else [jsonable(old), jsonable(new)]
     return out
 
 

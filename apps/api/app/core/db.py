@@ -14,6 +14,7 @@ from sqlalchemy import event, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import Settings
+from app.core.keyring import current_tenant
 
 
 def create_engine(settings: Settings, *, as_app_role: bool = True) -> AsyncEngine:
@@ -62,6 +63,7 @@ async def apply_context(
     node_id: uuid.UUID | None = None,
 ) -> None:
     """Scopes the current transaction to one tenant. Must be called inside a transaction."""
+    current_tenant.set(tenant_id)  # the business whose data key protects what this request reads and writes
     await session.execute(
         text(
             "SELECT set_config('app.tenant_id', :tenant, true), "

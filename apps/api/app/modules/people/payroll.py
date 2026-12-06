@@ -16,7 +16,7 @@ import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -175,17 +175,12 @@ async def detail(session: AsyncSession, run: PayrollRun) -> PayrollRunDetailOut:
 
 
 async def _refresh_totals(session: AsyncSession, run: PayrollRun) -> None:
-    totals = (
-        await session.execute(
-            select(
-                func.coalesce(func.sum(PayrollLine.gross), ZERO),
-                func.coalesce(func.sum(PayrollLine.advance_recovery), ZERO),
-                func.coalesce(func.sum(PayrollLine.net), ZERO),
-                func.coalesce(func.sum(PayrollLine.gratuity_accrual), ZERO),
-            ).where(PayrollLine.run_id == run.id)
-        )
-    ).one()
-    run.total_gross, run.total_recovery, run.total_net, run.total_gratuity = totals
+    """The run's totals. Added up here, not by the database: the per-person amounts are stored protected."""
+    lines = list(await session.scalars(select(PayrollLine).where(PayrollLine.run_id == run.id)))
+    run.total_gross = sum((x.gross for x in lines), ZERO)
+    run.total_recovery = sum((x.advance_recovery for x in lines), ZERO)
+    run.total_net = sum((x.net for x in lines), ZERO)
+    run.total_gratuity = sum((x.gratuity_accrual for x in lines), ZERO)
     await session.flush()
 
 

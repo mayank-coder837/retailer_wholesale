@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app import __version__
-from app.core import backup, discovery, health, pairing
+from app.core import backup, discovery, health, pairing, protection
 from app.core.config import Environment, JobsBackend, Settings, get_settings
 from app.core.csp import API_POLICY, web_policy
 from app.core.db import create_engine, create_sessionmaker
@@ -18,6 +18,7 @@ from app.core.errors import register_error_handlers
 from app.core.hardening import HardeningMiddleware
 from app.core.idempotency import IdempotencyMiddleware
 from app.core.jobs import Worker
+from app.core.keyring import keyring
 from app.core.ratelimit import RateLimitMiddleware
 from app.core.request_id import RequestIdMiddleware
 from app.core.storage import LocalStorage
@@ -97,6 +98,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if docs_on else None,
     )
     app.dependency_overrides[get_settings] = lambda: settings
+    keyring.load(settings.data_keys, settings.data_key, settings.backup_key)
     # Last added runs first: rate limit → hardening → request id → CORS → idempotency → routes.
     app.add_middleware(IdempotencyMiddleware, settings=settings)
     app.add_middleware(
@@ -152,6 +154,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(documents_router.router)
     app.include_router(pairing.router)
     app.include_router(backup.router)
+    app.include_router(protection.router)
     if settings.web_dir is not None:
         # The main PC's API also serves the app itself: one origin for the main PC and office PCs (M0.6).
         # Mounted last, so every API route above takes precedence.
