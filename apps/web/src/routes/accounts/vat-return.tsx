@@ -22,6 +22,7 @@ import {
 import { errorCode } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 type Length = "quarter" | "month" | "custom";
 const SECTIONS = [
@@ -82,9 +83,8 @@ export function VatReturnPage() {
           <>
             <Field label={t("vat.from")} className="w-44">
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   value={custom.from}
                   onChange={(e) => choose(() => setCustom({ ...custom, from: e.target.value }))}
@@ -93,9 +93,8 @@ export function VatReturnPage() {
             </Field>
             <Field label={t("vat.to")} className="w-44">
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   value={custom.to}
                   onChange={(e) => choose(() => setCustom({ ...custom, to: e.target.value }))}

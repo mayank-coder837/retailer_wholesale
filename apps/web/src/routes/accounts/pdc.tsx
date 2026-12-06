@@ -13,6 +13,7 @@ import { money, todayIso, useAccounts } from "@/routes/accounts/queries";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
 import { AMOUNT } from "@/routes/parties/queries";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 type Action = "deposit" | "clear" | "bounce" | "return" | "cancel";
 
@@ -242,9 +243,8 @@ function Actions({ p }: { p: Pdc }) {
             {dated && (
               <Field label={t(`pdc.dates.${mode}`)}>
                 {(f) => (
-                  <input
+                  <DateInput
                     {...f}
-                    type="date"
                     className={inputClass}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}

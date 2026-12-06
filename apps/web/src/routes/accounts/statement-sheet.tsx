@@ -17,6 +17,7 @@ import {
 import { partyName, useParties } from "@/routes/parties/queries";
 import { useBusiness } from "@/shell/use-business";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 function Choice<T extends string>({
   label,
@@ -150,8 +151,7 @@ export function StatementSheetPage() {
         <div className="flex flex-wrap items-end gap-3">
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t("sheet.from")}
-            <input
-              type="date"
+            <DateInput
               className={cn(inputClass, "w-44")}
               value={choice.from}
               disabled={choice.view === "pending"}
@@ -160,8 +160,7 @@ export function StatementSheetPage() {
           </label>
           <label className="flex flex-col gap-1.5 text-sm font-medium">
             {t("sheet.to")}
-            <input
-              type="date"
+            <DateInput
               className={cn(inputClass, "w-44")}
               value={choice.to}
               onChange={(e) => set({ to: e.target.value })}

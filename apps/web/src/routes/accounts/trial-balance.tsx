@@ -8,6 +8,7 @@ import { accountName, money, useTrialBalance } from "@/routes/accounts/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts → trial balance (M1.5): every account's balance on a day; the two columns are always equal. */
 export function TrialBalancePage() {
@@ -24,13 +25,7 @@ export function TrialBalancePage() {
       <AccountsNav />
       <Field label={t("accounts.tb.asOf")} hint={t("accounts.tb.asOfHint")} className="w-56">
         {(p) => (
-          <input
-            {...p}
-            type="date"
-            className={inputClass}
-            value={asOf}
-            onChange={(e) => setAsOf(e.target.value)}
-          />
+          <DateInput {...p} className={inputClass} value={asOf} onChange={(e) => setAsOf(e.target.value)} />
         )}
       </Field>
       {tb.isPending && <p>{t("common.loading")}</p>}

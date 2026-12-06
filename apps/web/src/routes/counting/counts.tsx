@@ -10,6 +10,7 @@ import { useStartCount, useStockCounts } from "@/routes/counting/queries";
 import { useWarehouses } from "@/routes/inventory/queries";
 import { useBusiness } from "@/shell/use-business";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /**
  * Stock counts (P2.6): start a count of one warehouse, then count against the sheet. The differences become a
@@ -78,8 +79,7 @@ export function StockCountsPage() {
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("counting.date")}
-          <input
-            type="date"
+          <DateInput
             className={cn(inputClass, "w-44")}
             value={date}
             onChange={(e) => setDate(e.target.value)}

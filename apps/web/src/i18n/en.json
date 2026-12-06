@@ -3021,5 +3021,9 @@
       "line1": "address",
       "city": "city"
     }
+  },
+  "date": {
+    "placeholder": "dd/mm/yyyy",
+    "pick": "Open the calendar"
   }
 }

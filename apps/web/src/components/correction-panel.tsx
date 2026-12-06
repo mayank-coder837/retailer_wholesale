@@ -11,6 +11,7 @@ import { Field, inputClass } from "@/components/field";
 import { Button } from "@/components/ui/button";
 import { todayIso } from "@/routes/accounts/queries";
 import { errorCode, unwrap } from "@/routes/catalog/queries";
+import { DateInput } from "@/components/date-input";
 
 type DocState = components["schemas"]["CorrectedOut"];
 type Linked = components["schemas"]["LinkedDocOut"];
@@ -155,9 +156,8 @@ export function CorrectionPanel({ docId }: { docId: string }) {
             {mode === "reverse" && (
               <Field label={t("corrections.date")} hint={t("corrections.dateHint")}>
                 {(p) => (
-                  <input
+                  <DateInput
                     {...p}
-                    type="date"
                     className={inputClass}
                     min={s.doc_date}
                     value={date}

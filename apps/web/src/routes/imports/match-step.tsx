@@ -16,6 +16,7 @@ import {
   type Mapping,
   type Upload,
 } from "@/routes/imports/queries";
+import { DateInput } from "@/components/date-input";
 
 /** Step 3: which column of the file is which field, and the choices that apply to the whole file. */
 export function MatchStep({
@@ -174,13 +175,7 @@ function OptionControl({
     <Field label={name}>
       {(p) =>
         option.kind === "date" ? (
-          <input
-            {...p}
-            type="date"
-            className={inputClass}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-          />
+          <DateInput {...p} className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} />
         ) : option.kind === "branch" ? (
           <select {...p} className={inputClass} value={value} onChange={(e) => onChange(e.target.value)}>
             <option value="">{t("import.defaultBranch")}</option>

@@ -10,6 +10,7 @@ import { CustomerGroups } from "@/routes/parties/customer-groups";
 import { showMoney, usePriceLists, usePromotions } from "@/routes/pricing/queries";
 import { useBusiness } from "@/shell/use-business";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Settings → Pricing (M1.3): the business's price lists and promotions. Prices themselves are set per product. */
 export function PricingSettingsPage() {
@@ -113,10 +114,9 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
           </Field>
           <Field label={t("pricing.validFrom")}>
             {(p) => (
-              <input
+              <DateInput
                 {...p}
                 className={inputClass}
-                type="date"
                 value={form.from}
                 onChange={(e) => setForm({ ...form, from: e.target.value })}
               />
@@ -124,10 +124,9 @@ function PriceLists({ businessId, currency }: { businessId: string; currency: st
           </Field>
           <Field label={t("pricing.validTo")}>
             {(p) => (
-              <input
+              <DateInput
                 {...p}
                 className={inputClass}
-                type="date"
                 value={form.to}
                 onChange={(e) => setForm({ ...form, to: e.target.value })}
               />

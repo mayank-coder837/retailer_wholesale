@@ -10,6 +10,7 @@ import { todayIso, useFiscalYears, type FiscalPeriod } from "@/routes/accounts/q
 import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts → fiscal periods (M1.5): lock a month so nothing more posts into it without the override. */
 export function PeriodsPage() {
@@ -95,13 +96,7 @@ export function PeriodsPage() {
       >
         <Field label={t("accounts.periods.createFor")} hint={t("accounts.periods.createHint")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={day}
-              onChange={(e) => setDay(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={day} onChange={(e) => setDay(e.target.value)} />
           )}
         </Field>
         <Button type="submit" variant="outline" className="mt-6" disabled={create.isPending}>

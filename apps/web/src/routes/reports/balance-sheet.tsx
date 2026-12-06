@@ -8,6 +8,7 @@ import { ExportBar } from "@/routes/reports/export-bar";
 import { ReportsNav, ResultRow, SectionRows } from "@/routes/reports/report-parts";
 import { useBusiness } from "@/shell/use-business";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Reports → balance sheet (M1.11b): what the business owns and owes on a date, and the owners' share. */
 export function BalanceSheetPage() {
@@ -24,13 +25,7 @@ export function BalanceSheetPage() {
       <ReportsNav />
       <Field label={t("reports.asOf")} className="w-56">
         {(p) => (
-          <input
-            {...p}
-            type="date"
-            className={inputClass}
-            value={asOf}
-            onChange={(e) => setAsOf(e.target.value)}
-          />
+          <DateInput {...p} className={inputClass} value={asOf} onChange={(e) => setAsOf(e.target.value)} />
         )}
       </Field>
       {asOf && current && <ExportBar report="balance-sheet" businessId={current.id} to={asOf} />}

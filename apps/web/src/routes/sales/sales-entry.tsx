@@ -41,6 +41,7 @@ import {
 } from "@/routes/tax/tax";
 import { PriceModeFields, TaxCodeField } from "@/routes/tax/tax-fields";
 import { useBusiness } from "@/shell/use-business";
+import { DateInput } from "@/components/date-input";
 
 interface Fixed {
   sku: string | null;
@@ -453,9 +454,8 @@ function SalesEntryPage({
         <div className="grid items-start gap-3 sm:grid-cols-4">
           <Field label={t("sales.doc.date")}>
             {(p) => (
-              <input
+              <DateInput
                 {...p}
-                type="date"
                 className={inputClass}
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
@@ -535,9 +535,8 @@ function SalesEntryPage({
           {(kind === "quotation" || kind === "proforma_invoice") && (
             <Field label={t("sales.doc.validUntil")} hint={t("common.optional")}>
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   min={date}
                   value={validUntil}
@@ -549,9 +548,8 @@ function SalesEntryPage({
           {isInvoice && !cashSale && (
             <Field label={t("sales.doc.dueDate")} hint={t("sales.entry.dueHint")}>
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   min={date}
                   value={dueDate}

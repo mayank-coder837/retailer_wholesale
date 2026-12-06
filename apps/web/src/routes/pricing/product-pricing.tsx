@@ -9,6 +9,7 @@ import { errorCode, unwrap, type Product } from "@/routes/catalog/queries";
 import { showMoney, splitSource, usePriceLists, type Quote } from "@/routes/pricing/queries";
 import { useBusiness } from "@/shell/use-business";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Product page → Pricing (M1.3): base and minimum price per unit, list prices, promotions, a price check. */
 export function ProductPricing({
@@ -377,10 +378,9 @@ function NewPromotion({
         <span />
         <Field label={t("pricing.validFrom")}>
           {(p) => (
-            <input
+            <DateInput
               {...p}
               className={inputClass}
-              type="date"
               value={form.from}
               onChange={(e) => setForm({ ...form, from: e.target.value })}
             />
@@ -388,10 +388,9 @@ function NewPromotion({
         </Field>
         <Field label={t("pricing.validTo")}>
           {(p) => (
-            <input
+            <DateInput
               {...p}
               className={inputClass}
-              type="date"
               value={form.to}
               onChange={(e) => setForm({ ...form, to: e.target.value })}
             />

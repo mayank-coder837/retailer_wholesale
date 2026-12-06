@@ -13,6 +13,7 @@ import { unwrap } from "@/routes/catalog/queries";
 import { useBusiness } from "@/shell/use-business";
 import { CodeTag } from "@/components/code-tag";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts → one account (M1.5): its ledger for a date range; a group shows every ledger inside it. */
 export function AccountPage() {
@@ -69,24 +70,12 @@ export function AccountPage() {
       <div className="flex flex-wrap gap-3">
         <Field label={t("accounts.ledger.from")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={from}
-              onChange={(e) => setFrom(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={from} onChange={(e) => setFrom(e.target.value)} />
           )}
         </Field>
         <Field label={t("accounts.ledger.to")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={to}
-              onChange={(e) => setTo(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={to} onChange={(e) => setTo(e.target.value)} />
           )}
         </Field>
       </div>

@@ -18,6 +18,7 @@ import {
   type EmployeeDetail,
 } from "@/routes/people/queries";
 import { problemText } from "@/lib/problem";
+import { DateInput } from "@/components/date-input";
 
 const DOC_TYPES = [
   "passport",
@@ -163,8 +164,7 @@ function Documents({ employee }: { employee: EmployeeDetail }) {
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("people.docs.issued")}
-          <input
-            type="date"
+          <DateInput
             className={cn(inputClass, "w-44")}
             value={issued}
             onChange={(e) => setIssued(e.target.value)}
@@ -172,8 +172,7 @@ function Documents({ employee }: { employee: EmployeeDetail }) {
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("people.docs.expires")}
-          <input
-            type="date"
+          <DateInput
             className={cn(inputClass, "w-44")}
             value={expires}
             onChange={(e) => setExpires(e.target.value)}
@@ -202,8 +201,7 @@ function GratuityPanel({ employee }: { employee: EmployeeDetail }) {
       <div className="flex flex-wrap items-end gap-4 rounded-[1.25rem] border-[1.5px] bg-card p-4">
         <label className="flex flex-col gap-1 text-sm font-medium">
           {t("people.gratuity.asOf")}
-          <input
-            type="date"
+          <DateInput
             className={cn(inputClass, "w-44")}
             value={asOf}
             onChange={(e) => setAsOf(e.target.value)}
@@ -250,8 +248,7 @@ function Leaving({ employee }: { employee: EmployeeDetail }) {
         >
           <label className="flex flex-col gap-1 text-sm font-medium">
             {t("people.leaving.lastDay")}
-            <input
-              type="date"
+            <DateInput
               className={cn(inputClass, "w-44")}
               value={end}
               onChange={(e) => setEnd(e.target.value)}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { allocationsOf, type BillWise, type BillWiseMode } from "@/routes/accounts/bill-wise-model";
 import { fromFils, money, toFils, useOpenBills } from "@/routes/accounts/queries";
 import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/date-input";
 
 /**
  * The bill-wise picker for one party line. ``side`` is the line's side: a credit settles the party's
@@ -129,8 +130,7 @@ export function BillWisePicker({
             onChange={(e) => set({ reference: e.target.value })}
           />
           {value.mode === "new_ref" && (
-            <input
-              type="date"
+            <DateInput
               className={cn(inputClass, "w-44")}
               aria-label={t("accounts.billWise.due")}
               value={value.dueDate}

@@ -39,6 +39,7 @@ import { ComingSoon } from "@/routes/coming-soon";
 import { partyName, useParties, type Role } from "@/routes/parties/queries";
 import { useBusiness } from "@/shell/use-business";
 import { cn } from "@/lib/utils";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts a single-entry line may not use (the API refuses them too). */
 const NOT_ON_LINES: Partial<Record<VoucherType, AccountType[]>> = {
@@ -291,13 +292,7 @@ export function VoucherEntryPage({ kind }: { kind: VoucherType }) {
       <div className="grid gap-3 sm:grid-cols-4">
         <Field label={t("accounts.voucher.date")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={date} onChange={(e) => setDate(e.target.value)} />
           )}
         </Field>
         {(branches.data?.length ?? 0) > 1 && (

@@ -39,6 +39,7 @@ import {
 } from "@/routes/tax/tax";
 import { PriceModeFields, TaxCodeField } from "@/routes/tax/tax-fields";
 import { useBusiness } from "@/shell/use-business";
+import { DateInput } from "@/components/date-input";
 
 /** Accounts an expense or service line may debit (the API refuses cash, bank, control, tax and stock). */
 const EXPENSE_TYPES = ["expense", "cogs", "current_asset", "fixed_asset"];
@@ -370,13 +371,7 @@ function PurchaseEntryPage({
       <div className="grid items-start gap-3 sm:grid-cols-4">
         <Field label={t("purchasing.doc.date")}>
           {(p) => (
-            <input
-              {...p}
-              type="date"
-              className={inputClass}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <DateInput {...p} className={inputClass} value={date} onChange={(e) => setDate(e.target.value)} />
           )}
         </Field>
         <Field label={t("purchasing.doc.supplier")} className="sm:col-span-2">
@@ -461,9 +456,8 @@ function PurchaseEntryPage({
             </Field>
             <Field label={t("purchasing.doc.dueDate")} hint={t("purchasing.entry.dueHint")}>
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   min={date}
                   value={dueDate}
@@ -885,9 +879,8 @@ function PurchaseLine({
           {line.trackExpiry && (
             <Field label={t("inventory.doc.expiry")} className="w-44">
               {(p) => (
-                <input
+                <DateInput
                   {...p}
-                  type="date"
                   className={inputClass}
                   value={line.expiry}
                   onChange={(e) => onChange({ expiry: e.target.value })}
