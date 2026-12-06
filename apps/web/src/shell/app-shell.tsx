@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Navigate, Outlet, useNavigate } from "@tanstack/react-router";
+import { Link, Navigate, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -126,6 +126,7 @@ function SignedInShell() {
   const businessName = (b: Business) => (i18n.language === "ar" ? b.legal_name_ar : b.legal_name_en);
   const memberships = me.data?.memberships ?? [];
   const dir = i18n.dir();
+  const pagePath = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <BusinessContext.Provider value={businessValue}>
@@ -222,7 +223,9 @@ function SignedInShell() {
           className="mx-auto flex w-full max-w-[120rem] flex-1 flex-wrap items-start gap-6 px-[clamp(1rem,2.2vw,2rem)] py-6"
         >
           <main dir={dir} className="min-w-0 flex-[999_1_36rem]">
-            <Outlet />
+            <div key={pagePath} className="page-enter">
+              <Outlet />
+            </div>
           </main>
           <div
             ref={railRef}

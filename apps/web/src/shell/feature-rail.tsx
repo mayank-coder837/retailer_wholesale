@@ -68,7 +68,7 @@ export function FeatureRail({ query }: { query: string }) {
               aria-controls={panelId}
               onClick={() => setSaved((s) => ({ ...s, [group.id]: !open }))}
               className={cn(
-                "flex w-full items-center gap-2.5 rounded-2xl px-2 py-2 text-start transition-colors hover:bg-muted",
+                "flex w-full items-center gap-2.5 rounded-2xl px-2 py-2 text-start transition-colors duration-200 hover:bg-muted active:scale-[0.99]",
                 open && "bg-muted",
               )}
             >
@@ -92,45 +92,58 @@ export function FeatureRail({ query }: { query: string }) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden
-                className={cn("flex-none transition-transform", open && "rotate-180")}
+                className={cn(
+                  "flex-none transition-transform duration-300 ease-[var(--ease-soft)]",
+                  open && "rotate-180",
+                )}
               >
                 <path d="M6 9l6 6 6-6" />
               </svg>
             </button>
-            {open && (
-              <ul id={panelId} className="mb-1.5 mt-1 flex list-none flex-col gap-0.5 p-0 ps-1.5">
-                {features.map((f) => {
-                  const on = f.id === current?.id;
-                  const soon = !f.target;
-                  return (
-                    <li key={f.id}>
-                      <Link
-                        to={featurePath(f)}
-                        aria-current={on ? "page" : undefined}
-                        className={cn(
-                          "flex items-center gap-2.5 rounded-2xl py-1.5 pe-2.5 ps-2 text-sm font-semibold transition-colors hover:bg-muted",
-                          on &&
-                            "bg-accent-soft/60 shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-accent-soft/60",
-                        )}
-                      >
-                        <img src={ICONS[f.icon]} alt="" width={34} height={34} className="block flex-none" />
-                        <span className="min-w-0 flex-1">{t(`features.${f.id}.title`)}</span>
-                        {soon && (
-                          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.625rem] font-bold text-accent-foreground">
-                            {t("rail.soon")}
-                          </span>
-                        )}
-                        {f.key && (
-                          <kbd className="rounded-md border bg-card px-1.5 text-[0.6875rem] font-bold text-muted-foreground">
-                            {f.key}
-                          </kbd>
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            {/* The panel is always drawn and its height eases between 0 and its content, so it slides instead of
+                appearing; while closed it is inert, so its links cannot be tabbed to or read out. */}
+            <div className="rail-panel" data-open={open} aria-hidden={!open} inert={!open}>
+              <div>
+                <ul id={panelId} className="flex list-none flex-col gap-0.5 pb-1.5 pe-0 ps-1.5 pt-1">
+                  {features.map((f) => {
+                    const on = f.id === current?.id;
+                    const soon = !f.target;
+                    return (
+                      <li key={f.id}>
+                        <Link
+                          to={featurePath(f)}
+                          aria-current={on ? "page" : undefined}
+                          className={cn(
+                            "flex items-center gap-2.5 rounded-2xl py-1.5 pe-2.5 ps-2 text-sm font-semibold transition-[background-color,box-shadow,transform] duration-200 hover:bg-muted hover:translate-x-0.5 rtl:hover:-translate-x-0.5",
+                            on &&
+                              "bg-accent-soft/60 shadow-[inset_0_0_0_1.5px_var(--accent)] hover:bg-accent-soft/60",
+                          )}
+                        >
+                          <img
+                            src={ICONS[f.icon]}
+                            alt=""
+                            width={34}
+                            height={34}
+                            className="block flex-none"
+                          />
+                          <span className="min-w-0 flex-1">{t(`features.${f.id}.title`)}</span>
+                          {soon && (
+                            <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[0.625rem] font-bold text-accent-foreground">
+                              {t("rail.soon")}
+                            </span>
+                          )}
+                          {f.key && (
+                            <kbd className="rounded-md border bg-card px-1.5 text-[0.6875rem] font-bold text-muted-foreground">
+                              {f.key}
+                            </kbd>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
           </div>
         );
       })}

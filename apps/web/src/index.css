@@ -144,3 +144,114 @@ html {
     font-size: 9px;
   }
 }
+
+/*
+ * Motion. One easing and a few short durations, used everywhere, so the whole product moves the same way: a
+ * quick start that settles softly. Everything here is switched off for people who ask for reduced motion.
+ */
+:root {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* A page change: the new page rises a few pixels as it fades in. */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-enter {
+  animation: page-enter 280ms var(--ease-soft) both;
+}
+
+/* Messages that appear (errors, confirmations, results) ease in instead of snapping into place. */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[role="alert"],
+[role="status"] {
+  animation: pop-in 240ms var(--ease-soft) both;
+}
+
+/* The feature rail's groups: the panel's height eases between closed and open. */
+.rail-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 320ms var(--ease-soft),
+    opacity 220ms ease;
+}
+.rail-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.rail-panel > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Rows of a table light up gently under the pointer. */
+tbody tr {
+  transition: background-color 150ms ease;
+}
+tbody tr:hover {
+  background-color: color-mix(in srgb, var(--muted) 55%, transparent);
+}
+
+/* The theme switch fades instead of flashing. */
+body {
+  transition:
+    background-color 250ms ease,
+    color 250ms ease;
+}
+
+/* A <details> panel (settings, advanced options) slides open where the browser can animate it. */
+details {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 300ms var(--ease-soft),
+    opacity 220ms ease,
+    content-visibility 300ms allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+details > summary {
+  transition: color 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}
